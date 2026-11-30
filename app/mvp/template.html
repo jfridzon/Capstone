@@ -1,17 +1,236 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arena Guide · AI model selection</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#182d29;font:16px/1.5 system-ui,-apple-system,sans-serif}header{background:#163b32;color:white}header>div,main,footer{max-width:1160px;margin:auto;padding:0 32px}header>div{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:20px;font-weight:750;letter-spacing:-.7px}.mark{display:inline-block;color:#c8ef92;font-size:25px;vertical-align:-1px;margin-right:9px}nav{display:flex;gap:5px}button,select{font:inherit}button{cursor:pointer}nav button{background:transparent;color:#d9e7dd;border:0;padding:8px 14px;border-radius:8px}nav button[aria-pressed=true]{background:#36574c;color:white}main{padding-top:38px}h1{font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.055em;margin:8px 0 12px}h2{font-size:25px;letter-spacing:-.04em;margin:4px 0 12px}p{margin:5px 0 16px}.sub,small,footer{color:#52655e}.layout{display:grid;grid-template-columns:minmax(230px,310px) 1fr;gap:24px;margin-top:26px}.panel,article{background:white;border:1px solid #d8e0d8;border-radius:16px;padding:21px}.panel{align-self:start}label,legend{font-weight:650}select{width:100%;margin:5px 0 16px;padding:10px;border:1px solid #aebeb4;border-radius:7px;background:white;color:inherit}fieldset{border:0;padding:0;margin:4px 0}.checks{display:grid;gap:4px}.checks label{font-size:14px;font-weight:450;display:flex;align-items:center;gap:8px;padding:3px 0}.checks input{accent-color:#286447;width:16px;height:16px}.clear{border:0;background:none;text-decoration:underline;color:#285d42;padding:6px 0}.card{margin:0 0 12px}.card:first-child{background:#e8f2de;border-color:#b5ce9f}.cardtop,.metrics{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rank{border-radius:50%;background:#234d40;color:white;width:34px;height:34px;display:grid;place-items:center;font-weight:bold}.model{font-size:clamp(16px,2vw,22px);font-weight:700;overflow-wrap:anywhere}.cardtop small{margin-left:auto}.metrics{margin:13px 0 4px;gap:26px}.metrics strong{display:block;font-size:20px}.metrics small{display:block}.source{color:#315c45;font-size:13px}.resulthead{margin-bottom:12px}.summary{font-size:14px;color:#445b50}details{margin-top:15px}summary{cursor:pointer;font-weight:650}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}.kpis strong{display:block;font-size:32px}.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:10px;border-bottom:1px solid #dbe1db}.bar{display:inline-block;vertical-align:middle;background:#4e8059;height:9px;border-radius:6px}footer{font-size:13px;padding-top:28px;padding-bottom:24px}a{color:#255f43}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a76d14;outline-offset:2px}[hidden]{display:none!important}@media(max-width:720px){main,header>div,footer{padding-left:16px;padding-right:16px}.layout,.kpis{grid-template-columns:1fr}.kpis{gap:6px}.kpis article{padding:12px}.checks{grid-template-columns:1fr 1fr}.metrics{gap:12px}.panel,article{padding:16px}nav button{padding:7px}.brand{font-size:17px}}
-.comparisons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:30px}.chartrow{margin:12px 0}.chartrow strong{float:right}.track{height:7px;background:#e7ebe4;margin-top:4px;border-radius:4px}.track i{display:block;height:100%;background:#4e8059;border-radius:4px}</style>
-<header><div><span class="brand"><span class="mark" aria-hidden="true">◒</span>Arena Guide</span><nav aria-label="Views"><button id="choose" aria-pressed="true">Model finder</button><button id="validate" aria-pressed="false">Dashboard</button></nav></div></header>
-<main><section id="finder"><h1>Find a model for your task.</h1><p class="sub">Compare human preference and historical API prices across AI models.</p>
-<div class="layout"><aside class="panel"><label for="preset">Task preset</label><select id="preset"><option value="is_code">Coding</option><option value="math">Math</option><option value="creative_writing">Creative writing</option><option value="">All questions</option><option value="custom" disabled>Custom selection</option></select>
-<label for="budget">Maximum output rate</label><select id="budget"><option value="2">Up to $2 / million tokens</option><option value="0.5">Up to $0.50 / million tokens</option><option value="10">Up to $10 / million tokens</option><option value="Infinity">Any recorded rate</option></select>
-<fieldset><legend>Question features</legend><div class="checks" id="labels"></div></fieldset><button class="clear" id="clear">Clear features</button></aside>
-<div><div class="resulthead"><h2>Recommended models</h2><div class="summary" id="summary" role="status"></div></div><div id="cards"></div>
-<details><summary>How these rankings work</summary><p>Each score averages one model’s estimated chance of winning over historical questions with every selected feature. Clearing the features includes all eligible questions. The 48 regressions use decisive human votes from April–July 2025. The shortlist requires a recorded official output rate and at least 100 July appearances.</p><p>Rates are USD per million tokens and carry their own dates. Your bill depends on both input and output usage.</p></details></div></div></section>
-<section id="dashboard" hidden><h1>How well does it predict?</h1><p class="sub">Five-fold validation on voting sessions held out from training. Each vote compares two AI models.</p><div class="kpis" id="kpis"></div><article style="margin-bottom:16px"><label for="period">Validation view</label><select id="period" style="max-width:230px;display:block"><option value="mean">Five-fold average</option></select><div class="comparisons"><div><h2>Per vote</h2><p class="sub">Predicting which of two models wins.</p><div id="votechart"></div></div><div><h2>Per AI model</h2><p class="sub">Separating each model’s wins from its losses.</p><div id="modelchart"></div></div></div></article><article><h2>Results by fold</h2><p>Higher AUC means better separation of wins and losses. A score of 0.5 corresponds to chance.</p><div class="tablebox"><table><thead><tr><th>Fold</th><th>Votes</th><th>Task-aware AUC</th><th>General ranking AUC</th></tr></thead><tbody id="folds"></tbody></table></div></article><details open><summary>What the comparison tells us</summary><p>The task-aware regressions improve slightly over the fixed ranking. AUC measures how well scores order outcomes. The model finder uses fitted preference scores to shortlist models within your price limit.</p></details></section></main>
+/* Shared layout. Colors and the look of each version live in app/mvp/temas/. */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
+h1,h2,h3{font-family:var(--head);line-height:1.12;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.6vw,50px);margin:8px 0 10px}
+h2{font-size:23px;margin:4px 0 10px}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:5px 0 14px}
+header{background:var(--bar);color:var(--bar-ink)}
+.headin{max-width:1180px;margin:auto;padding:12px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.5px}
+.logo{display:inline-block;color:var(--logo);font-size:24px;margin-right:9px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:transparent;color:var(--bar-ink);border:0;padding:8px 12px;border-radius:var(--radius-s)}
+nav button[aria-pressed=true]{background:var(--bar-active);color:var(--bar-active-ink)}
+main,footer{max-width:1180px;margin:auto;padding:0 28px}
+main{padding-top:30px}
+footer{font-size:13px;color:var(--muted);padding-top:30px;padding-bottom:26px}
+.sub,small{color:var(--muted)}
+.sub{max-width:76ch}
+.layout{display:grid;grid-template-columns:minmax(230px,310px) minmax(0,1fr);gap:22px;margin-top:20px;align-items:start}
+.panel,article{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
+article{margin:0 0 14px}
+label,legend{font-weight:650}
+select,input[type=search]{width:100%;margin:5px 0 14px;padding:10px;border:1px solid var(--field-line);border-radius:var(--radius-s);background:var(--field)}
+fieldset{border:0;padding:0;margin:4px 0}
+.checks{display:grid;gap:3px}
+.checks label{font-size:14px;font-weight:450;display:flex;align-items:center;gap:8px;padding:3px 0}
+.checks input{accent-color:var(--accent);width:17px;height:17px;flex:none}
+.checks .bit{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:750;color:var(--muted)}
+.checks input:checked~.bit{color:var(--accent)}
+.link{border:0;background:none;text-decoration:underline;color:var(--link);padding:6px 0}
+.btn{border:1px solid var(--field-line);background:var(--field);border-radius:var(--radius-s);padding:8px 13px}
+.card.top{background:var(--top);border-color:var(--top-line)}
+.cardtop,.metrics{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rank{border-radius:50%;background:var(--accent);color:var(--accent-ink);width:34px;height:34px;display:grid;place-items:center;font-weight:bold;flex:none}
+.title{min-width:0}
+.model{display:block;font-size:clamp(17px,2vw,22px);font-weight:700;line-height:1.25}
+.tech{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.company{margin-left:auto}
+.metrics{margin:13px 0 4px;gap:30px}
+.metrics strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.metrics small{display:block}
+.scorebar,.track{background:var(--track);border-radius:6px;overflow:hidden}
+.scorebar{height:8px;margin:8px 0}
+.scorebar i,.track i{display:block;height:100%;background:var(--accent)}
+.source{font-size:13px}
+.summary{font-size:14px;color:var(--muted);margin-bottom:10px}
+.note{border-left:4px solid var(--accent);padding:9px 13px;background:var(--soft);border-radius:var(--radius-s);font-size:14px}
+.note.warn{border-left-color:var(--warn)}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:650}
+details.how>summary,details.math>summary{font-size:13px;color:var(--link);font-weight:600}
+details.how>div,details.math>div{background:var(--soft);border-radius:var(--radius-s);padding:12px 14px;margin-top:6px;font-size:14px}
+dl{margin:0}
+dt{font-weight:700;margin-top:6px}
+dd{margin:0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;overflow-wrap:anywhere;margin:8px 0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 8px}
+.kpis article{margin:0}
+.kpis strong{display:block;font-size:32px;font-variant-numeric:tabular-nums}
+.tablebox{overflow:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.total td{font-weight:750;border-top:2px solid var(--ink)}
+th button{border:0;background:none;padding:0;font-weight:700;text-align:inherit}
+th[aria-sort] button::after{content:" ↓"}
+th[aria-sort=ascending] button::after{content:" ↑"}
+#auctable td:first-child,#auctable th:first-child{position:sticky;left:0;background:var(--card);min-width:180px}
+.comparisons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:30px}
+.chartrow{margin:12px 0}
+.chartrow strong{float:right;font-variant-numeric:tabular-nums}
+.track{height:8px;margin-top:4px}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.versus strong{display:block;font-size:clamp(30px,5vw,54px);line-height:1.1;font-variant-numeric:tabular-nums}
+.versus>div:last-child{text-align:right}
+.split{height:16px;display:flex;border-radius:8px;overflow:hidden;background:var(--track);margin:12px 0}
+.split i{display:block;background:var(--accent)}
+.flow{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:step}
+.flow li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;counter-increment:step}
+.flow li::before{content:counter(step);font-size:12px;font-weight:750;color:var(--accent)}
+.flow strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.flow span{font-size:13.5px;color:var(--muted)}
+.downloads{display:flex;flex-wrap:wrap;gap:8px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:720px){
+ main,footer,.headin{padding-left:14px;padding-right:14px}
+ .layout,.kpis,.flow{grid-template-columns:minmax(0,1fr)}
+ .checks{grid-template-columns:1fr 1fr;column-gap:12px}
+ .panel,article{padding:15px}
+ nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+ nav button{white-space:nowrap;padding:7px 10px}
+ .metrics{gap:16px}
+ .company{margin-left:0}
+ th,td{padding:7px 6px;font-size:13.5px}
+}
+@media(max-width:420px){.checks{grid-template-columns:1fr}}
+</style>
+<style>
+/* THEME */
+</style>
+</head>
+<body>
+<header><div class="headin"><span class="brand"><span class="logo" aria-hidden="true">◒</span>Arena Guide</span>
+<nav aria-label="Views">
+<button id="choose" aria-pressed="true">Model finder</button>
+<button id="calc" aria-pressed="false">0/1 calculator</button>
+<button id="versusbtn" aria-pressed="false">A vs B</button>
+<button id="validate" aria-pressed="false">Dashboard</button>
+<button id="aucbtn" aria-pressed="false">48 AUCs</button>
+<button id="methodbtn" aria-pressed="false">Method</button>
+</nav></div></header>
+<main>
+
+<section id="finder">
+<h1>Find a model for your task.</h1>
+<p class="sub">Pick the features of your question and a price limit. You get the 3 AI models with the highest preference score on the historical questions that have those features.</p>
+<p class="note"><strong>Preference score</strong>: the regression’s estimate that this AI model wins a vote on this kind of question, against the opponents it typically faced in the data. It is not its raw win percentage, and the scores of different models do not add up to 100%.</p>
+<div class="layout">
+<aside class="panel">
+<label for="preset">Task preset</label>
+<select id="preset"><option value="is_code">Coding</option><option value="math">Math</option><option value="creative_writing">Creative writing</option><option value="">All questions</option><option value="custom" disabled>Custom selection</option></select>
+<label for="budget">Maximum output price</label>
+<select id="budget"><option value="2">Up to $2 / million tokens</option><option value="0.5">Up to $0.50 / million tokens</option><option value="10">Up to $10 / million tokens</option><option value="Infinity">Any recorded price</option></select>
+<fieldset><legend>Question features (selected = must have)</legend><div class="checks" id="labels"></div></fieldset>
+<button class="link" id="clear">Clear features</button>
+</aside>
+<div>
+<h2>Recommended models</h2>
+<div class="summary" id="summary" role="status"></div>
+<div id="cards"></div>
+</div>
+</div>
+</section>
+
+<section id="calculator" hidden>
+<h1>0/1 calculator.</h1>
+<p class="sub">Set each of the 11 variables to 1 or 0. Every model’s score comes straight from its own regression coefficients, and the full arithmetic is shown under each result.</p>
+<p class="note">This is one exact question profile: checked = 1, unchecked = 0. The <strong>Model finder</strong> is different: there, unchecked means “either one”, and the score is an average over real questions. That is why the two screens can show different numbers for the same checkboxes.</p>
+<div class="layout">
+<aside class="panel">
+<label for="calcbudget">Maximum output price</label>
+<select id="calcbudget"><option value="Infinity">Any recorded price</option><option value="10">Up to $10 / million tokens</option><option value="2">Up to $2 / million tokens</option><option value="0.5">Up to $0.50 / million tokens</option></select>
+<fieldset><legend>The 11 variables</legend><div class="checks" id="calclabels"></div></fieldset>
+<button class="link" id="calcclear">Set all to 0</button>
+</aside>
+<div>
+<h2>Top 3 for this exact profile</h2>
+<div class="summary" id="calcsummary" role="status"></div>
+<div id="calcsupport"></div>
+<div id="calccards"></div>
+</div>
+</div>
+</section>
+
+<section id="versus" hidden>
+<h1>AI model A vs AI model B.</h1>
+<p class="sub">Choose 2 AI models and set the 11 variables. The result is the estimated probability that A beats B in a vote that has a winner.</p>
+<div class="layout">
+<aside class="panel">
+<label for="modelA">AI model A</label><select id="modelA"></select>
+<label for="modelB">AI model B</label><select id="modelB"></select>
+<button class="btn" id="swap">Swap A and B</button>
+<fieldset><legend>The 11 variables</legend><div class="checks" id="vslabels"></div></fieldset>
+<button class="link" id="vsclear">Set all to 0</button>
+</aside>
+<div>
+<article><div id="vsresult" role="status"></div><div id="vshow"></div></article>
+<article><h2>See the math</h2><div id="vsmath"></div></article>
+</div>
+</div>
+</section>
+
+<section id="dashboard" hidden>
+<h1>How well does it predict?</h1>
+<p class="sub">5-fold cross-validation: the regressions are fitted on 4 groups of voting sessions and measured on the group left out, 5 times. AUC 0.5 is a coin flip and 1.0 is perfect.</p>
+<div class="kpis" id="kpis"></div>
+<article>
+<label for="period">Validation view</label><select id="period" style="max-width:240px;display:block"><option value="mean">Five-fold average</option></select>
+<div class="comparisons">
+<div><h2>Per vote</h2><p class="sub">Predicting which of 2 AI models wins a vote.</p><div id="votechart"></div><div id="votehow"></div></div>
+<div><h2>Per AI model</h2><p class="sub">Separating each model’s wins from its losses (average of the 48).</p><div id="modelchart"></div><div id="modelhow"></div></div>
+</div>
+</article>
+<article><h2>Per-vote results by fold</h2><p>Higher AUC means wins and losses are separated better. The 48 regressions and the general ranking are measured on the same votes.</p>
+<div class="tablebox"><table><thead><tr><th>Fold</th><th class="num">Votes</th><th class="num">48 regressions AUC</th><th class="num">General ranking AUC</th></tr></thead><tbody id="folds"></tbody></table></div><div id="foldhow"></div></article>
+<article><h2>What the comparison tells us</h2><p id="takeaway"></p></article>
+</section>
+
+<section id="aucview" hidden>
+<h1>AUC of the 48 regression models.</h1>
+<p class="sub">1 row per AI model. Each AUC says how well that model’s regression separates its own wins from its losses. Select a column title to sort; type to search.</p>
+<article><h2>Read these 4 rows first (average of the 48)</h2><div id="ladder"></div>
+<p>The labels alone are close to a coin flip. Most of the jump comes from knowing the opponent’s strength, and the labels add little on top of it. The Model finder uses the <strong>labels only</strong> regressions.</p></article>
+<article>
+<label for="aucsearch">Search a model or company</label><input type="search" id="aucsearch" placeholder="for example: gemini">
+<div class="summary" id="auccount" role="status"></div>
+<div class="tablebox"><table id="auctable"><thead></thead><tbody></tbody></table></div>
+<div id="auchow"></div>
+</article>
+</section>
+
+<section id="method" hidden>
+<h1>Method: from votes to a score.</h1>
+<p class="sub">Read the boxes from left to right (top to bottom on a phone). Data: LMArena votes from April 17 to July 24, 2025.</p>
+<ol class="flow" id="flow"></ol>
+<article><h2>What is predicted, and with what</h2>
+<p><strong>Response (y):</strong> did this AI model win the vote? 1 = yes, 0 = no.</p>
+<p><strong>11 predictors:</strong> yes/no labels of the question, all known before the model answers.</p>
+<div class="tablebox"><table><thead><tr><th>Variable</th><th>Name in the code</th></tr></thead><tbody id="variables"></tbody></table></div>
+<p>Answer length and formatting are never predictors, because they are only known after the answer is written.</p></article>
+<article><h2>The model</h2>
+<p class="formula">1 logistic regression per AI model: glm(y ~ 11 labels, family = binomial)</p>
+<p class="formula">logit = intercept + sum of the coefficients of the variables equal to 1<br>preference score = 1 / (1 + e^−logit)</p>
+<p><strong>Ties and “both bad” votes</strong> are left out of the 48 regressions. A check that counts them as half a win is part of the project’s sensitivity analysis.</p>
+<p><strong>A vs B:</strong> P(A beats B) = 1 / (1 + e^−(logit A − logit B)).</p></article>
+<article><h2>Limits</h2><p>Voters are the general public, the data ends in July 2025, prices are historical list prices, and the gain over a general ranking is small. Model labels were produced by another AI system, not by people.</p></article>
+<article><h2>Download the numbers</h2><p>These are the exact files from the repository that this page uses, so anyone can check them.</p><div class="downloads" id="downloads"></div></article>
+</section>
+</main>
 <footer>Yeshiva University · Business Intelligence Capstone · <a href="https://github.com/jfridzon/Capstone">Project and data sources</a></footer>
 <!-- MODEL DATA -->
 <script>
@@ -20,67 +239,273 @@ const data=JSON.parse(document.getElementById("dataset").textContent);
 const el=id=>document.getElementById(id);
 const titles={is_code:"Code",math:"Math",creative_writing:"Creative writing",instruction_following:"Specific instructions",complexity:"Complex question",creativity:"Creativity",domain_knowledge:"Domain expertise",problem_solving:"Problem solving",real_world:"Real-world task",specificity:"Specific question",technical_accuracy:"Technical accuracy"};
 const eligible=data.models.filter(m=>m.official && Number.isFinite(m.output) && m.july>=100);
+const byId=new Map(data.models.map(m=>[m.id,m]));
+const total=data.profiles.reduce((s,p)=>s+p.count,0);
+
+/* ---------- calculations ---------- */
+function logitOf(m,mask){
+  let logit=m.beta[0];
+  for(let i=0;i<data.features.length;i++)if(mask & (1<<i))logit+=m.beta[i+1];
+  return logit;
+}
+const inverse=logit=>1/(1+Math.exp(-logit));
+const matching=mask=>data.profiles.filter(p=>(p.mask & mask)===mask);
+const exactCount=mask=>{const p=data.profiles.find(r=>r.mask===mask);return p?p.count:0};
+const byScore=(a,b)=>b.score-a.score || a.id.localeCompare(b.id);
+/* Model finder: average over the real questions that have every selected feature. */
 function recommend(mask,limit){
-  const profiles=data.profiles.filter(p=>(p.mask & mask)===mask);
-  const n=profiles.reduce((total,p)=>total+p.count,0);
+  const profiles=matching(mask);
+  const n=profiles.reduce((sum,p)=>sum+p.count,0);
   if(!n)return {n,models:[]};
   const models=eligible.filter(m=>m.output<=limit).map(m=>{
-    let total=0;
-    for(const p of profiles){
-      let logit=m.beta[0];
-      for(let i=0;i<data.features.length;i++)if(p.mask & (1<<i))logit+=m.beta[i+1];
-      total+=p.count/(1+Math.exp(-logit));
-    }
-    return {...m,score:total/n};
-  }).sort((a,b)=>b.score-a.score || a.id.localeCompare(b.id));
+    let sum=0;
+    for(const p of profiles)sum+=p.count*inverse(logitOf(m,p.mask));
+    return {...m,score:sum/n};
+  }).sort(byScore);
   return {n,models:models.slice(0,3)};
 }
-function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
-const inputs=data.features.map((key,i)=>{
-  const label=node("label",""), input=document.createElement("input");
-  input.type="checkbox";input.checked=key==="is_code";
-  label.append(input,document.createTextNode(titles[key]));el("labels").append(label);
-  input.onchange=()=>{const active=inputs.flatMap((c,j)=>c.checked?[data.features[j]]:[]);
-    el("preset").value=active.length===0?"":active.length===1 && ["math","is_code","creative_writing"].includes(active[0])?active[0]:"custom";render()};
-  return input;
+/* Calculator: one exact 0/1 profile. */
+function exactRanking(mask,limit){
+  return eligible.filter(m=>m.output<=limit).map(m=>({...m,logit:logitOf(m,mask),score:inverse(logitOf(m,mask))})).sort(byScore).slice(0,3);
+}
+function headToHead(a,b,mask){
+  const logitA=logitOf(a,mask),logitB=logitOf(b,mask);
+  return {logitA,logitB,pA:inverse(logitA-logitB)};
+}
+
+/* ---------- small helpers (text only, no HTML from data) ---------- */
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=text;if(cls)e.className=cls;return e}
+function add(parent,...children){parent.append(...children);return parent}
+const int=v=>v.toLocaleString("en-US");
+const pct=v=>(v*100).toFixed(1)+"%";
+const signed=v=>(v<0?"−":"+")+Math.abs(v).toFixed(4);
+const plain=v=>(v<0?"−":"")+Math.abs(v).toFixed(4);
+const money=v=>v==null?"Unknown":"$"+v.toFixed(2);
+const maskText=mask=>{const on=data.features.filter((f,i)=>mask&(1<<i)).map(f=>titles[f]);return on.length?on.join(", "):"none of the 11"};
+function table(head,rows,numeric){
+  const t=node("table"),h=node("tr"),body=node("tbody");
+  head.forEach((v,i)=>h.append(node("th",v,numeric.includes(i)?"num":"")));
+  rows.forEach(r=>{const tr=node("tr",null,r.total?"total":"");r.cells.forEach((v,i)=>tr.append(node("td",v,numeric.includes(i)?"num":"")));body.append(tr)});
+  return add(node("div",null,"tablebox"),add(t,add(node("thead"),h),body));
+}
+function how(items,label){
+  const d=node("details",null,"how"),box=node("div"),dl=node("dl");
+  for(const [term,text] of items)dl.append(node("dt",term),node("dd",text));
+  return add(d,node("summary",label||"How is this calculated?"),add(box,dl));
+}
+function lazy(summary,build){
+  const d=node("details",null,"math"),box=node("div");
+  add(d,node("summary",summary),box);
+  d.addEventListener("toggle",()=>{if(d.open&&!box.childNodes.length)build(box)});
+  return d;
+}
+const DATA_NOTE=`${int(total)} votes with a winner, April–July 2025 (first vote of each session, 48 AI models).`;
+const FIT_CODE="R/02_regresiones_por_modelo.R → ajustar_modelos(); page built by R/generar_mvp.R.";
+
+/* Intercept + each active coefficient = logit, then the score. */
+function mathTable(m,mask){
+  const rows=[{cells:["Intercept","1",signed(m.beta[0])]}];
+  data.features.forEach((f,i)=>{if(mask&(1<<i))rows.push({cells:[titles[f],"1",signed(m.beta[i+1])]})});
+  const logit=logitOf(m,mask);
+  rows.push({total:true,cells:["logit (sum)","",plain(logit)]});
+  const box=node("div");
+  add(box,table(["Term","Value","Coefficient"],rows,[1,2]),
+    node("p",`score = 1 / (1 + e^−(${plain(logit)})) = ${pct(inverse(logit))}`,"formula"),
+    node("small",`Variables set to 0 add nothing. Coefficients are rounded to 4 decimals here; the page computes with full precision. This model was fitted on ${int(m.rows)} of its own votes.`));
+  return box;
+}
+/* How the finder average is built: biggest question mixes + the rest. */
+function averageTable(m,mask,score){
+  const profiles=matching(mask).slice().sort((a,b)=>b.count-a.count || a.mask-b.mask);
+  const n=profiles.reduce((s,p)=>s+p.count,0),shown=profiles.slice(0,5),rest=profiles.slice(5);
+  const rows=shown.map(p=>({cells:[maskText(p.mask),int(p.count),plain(logitOf(m,p.mask)),pct(inverse(logitOf(m,p.mask)))]}));
+  if(rest.length){
+    const count=rest.reduce((s,p)=>s+p.count,0),sum=rest.reduce((s,p)=>s+p.count*inverse(logitOf(m,p.mask)),0);
+    rows.push({cells:[`All other mixes (${int(rest.length)})`,int(count),"varies",pct(sum/count)]});
+  }
+  rows.push({total:true,cells:["Weighted average = preference score",int(n),"",pct(score)]});
+  return table(["Question mix (variables equal to 1)","Questions","logit","Score"],rows,[1,2,3]);
+}
+
+/* ---------- checkboxes ---------- */
+function checkboxes(rootId,showBits,initial,onChange){
+  const list=data.features.map(key=>{
+    const label=node("label"),input=node("input"),bit=node("span","0","bit");
+    input.type="checkbox";input.checked=initial.includes(key);input.dataset.feature=key;
+    add(label,input,node("span",titles[key]));
+    if(showBits)label.append(bit);
+    el(rootId).append(label);
+    input.addEventListener("change",()=>onChange());
+    return input;
+  });
+  list.sync=()=>list.forEach(c=>{const b=c.parentNode.querySelector(".bit");if(b)b.textContent=c.checked?"1":"0"});
+  list.mask=()=>list.reduce((m,c,i)=>c.checked?m|(1<<i):m,0);
+  list.set=mask=>list.forEach((c,i)=>c.checked=Boolean(mask&(1<<i)));
+  list.sync();
+  return list;
+}
+
+/* ---------- model cards ---------- */
+function metric(value,label,cls){return add(node("div"),node("strong",value,cls),node("small",label))}
+function card(m,i,scoreLabel){
+  const box=node("article",null,i?"card":"card top"),head=node("div",null,"cardtop"),metrics=node("div",null,"metrics"),bar=node("div",null,"scorebar"),fill=node("i");
+  box.dataset.id=m.id;fill.style.width=(m.score*100)+"%";bar.append(fill);
+  add(head,node("span",i+1,"rank"),add(node("div",null,"title"),node("span",m.name,"model"),node("span",m.id,"tech")),node("small",m.company,"company"));
+  add(metrics,metric(pct(m.score),scoreLabel,"score"),metric(money(m.output),"Output price / 1M tokens"),metric(money(m.input),"Input price / 1M tokens"));
+  add(box,head,metrics,bar);
+  const foot=node("small",`Price recorded ${m.date} · `,"source");
+  if(/^https?:\/\/[^\s]+$/.test(m.source)){const a=node("a","Pricing source");a.href=m.source;a.target="_blank";a.rel="noopener";foot.append(a)}
+  box.append(foot,how([["What it is",`The provider’s list price in US dollars per million tokens, recorded on ${m.date}. Your bill depends on both input and output usage.`],["Which models can appear",`Only models with an official recorded output price and at least 100 votes in July 2025 (this one: ${int(m.july)}).`],["Source","data/derivados/precios_modelos_2026-11-02_v4.csv"]],"How is the price obtained?"));
+  return box;
+}
+
+/* ---------- model finder ---------- */
+const inputs=checkboxes("labels",false,["is_code"],()=>{
+  const active=inputs.flatMap((c,j)=>c.checked?[data.features[j]]:[]);
+  el("preset").value=active.length===0?"":active.length===1 && ["math","is_code","creative_writing"].includes(active[0])?active[0]:"custom";render();
 });
 function preset(key){inputs.forEach((c,j)=>c.checked=data.features[j]===key);el("preset").value=key;render()}
 el("preset").onchange=e=>preset(e.target.value);el("clear").onclick=()=>preset("");el("budget").onchange=render;
-function metric(value,label){const e=node("div","");e.append(node("strong",value),node("small",label));return e}
 function render(){
-  const mask=inputs.reduce((m,c,i)=>c.checked?m|(1<<i):m,0);
-  const {n,models}=recommend(mask,Number(el("budget").value));
-  el("summary").textContent=n.toLocaleString("en-US")+" matching historical questions · "+models.length+" recommendations";
+  const mask=inputs.mask(),{n,models}=recommend(mask,Number(el("budget").value));
+  el("summary").textContent=int(n)+" matching historical questions · "+models.length+" recommendations";
   el("cards").replaceChildren();
-  if(!models.length)el("cards").append(node("article",n?"Raise the output rate to see eligible models.":"No historical questions match. Remove a feature to broaden the search."));
+  if(!models.length)el("cards").append(node("article",n?"Raise the output price limit to see eligible models.":"No historical questions match. Remove a feature to broaden the search."));
   models.forEach((m,i)=>{
-    const card=node("article","","card"),head=node("div","","cardtop"),metrics=node("div","","metrics");
-    head.append(node("span",i+1,"rank"),node("span",m.id,"model"),node("small",m.company));
-    metrics.append(metric((m.score*100).toFixed(1)+"%","Estimated win rate"),metric("$"+m.output,"Output / 1M tokens"),metric(m.input==null?"Unknown":"$"+m.input,"Input / 1M tokens"));
-    const foot=node("small","Recorded price · "+m.date+" ","source");
-    if(/^https?:\/\/[^\s]+$/.test(m.source)){const a=node("a","Pricing source");a.href=m.source;foot.append(a)}
-    card.append(head,metrics,foot);el("cards").append(card);
+    const box=card(m,i,"Preference score");
+    box.append(how([["Formula","For each historical question with every selected feature: 1 / (1 + e^−logit), using this model’s own coefficients. The score is the average over those questions."],["Data",`${int(n)} questions match your selection, out of ${DATA_NOTE} The coefficients come from ${int(m.rows)} votes of this model.`],["Code",FIT_CODE+" Same average as ranking_real() and top3()."]],"How is the score calculated?"));
+    box.append(lazy("See the math",root=>{
+      add(root,node("h3","Step 1 · One question with exactly the selected features"),mathTable(m,mask),
+        node("h3","Step 2 · The score on the card averages all matching questions"),
+        node("p","Real questions usually have more variables equal to 1 than the ones you selected. Each mix gets its own score as in step 1, weighted by how many questions have it."),
+        averageTable(m,mask,m.score));
+      const go=node("button","Open this exact profile in the 0/1 calculator","btn");
+      go.onclick=()=>{calcInputs.set(mask);el("calcbudget").value=el("budget").value;renderCalc();view("calculator")};
+      root.append(go);
+    }));
+    el("cards").append(box);
   });
 }
-const mean=data.auc.find(r=>r.fold==="mean");
-for(const [val,label] of [[mean.n_votes.toLocaleString("en-US"),"Held-out votes"],[mean.auc_regression.toFixed(4),"Task-aware mean AUC"],[mean.auc_baseline.toFixed(4),"General ranking mean AUC"]]){
-  const a=node("article","");a.append(node("strong",val),node("small",label));el("kpis").append(a);
+
+/* ---------- calculator ---------- */
+const calcInputs=checkboxes("calclabels",true,["is_code"],()=>renderCalc());
+el("calcclear").onclick=()=>{calcInputs.set(0);renderCalc()};el("calcbudget").onchange=renderCalc;
+function renderCalc(){
+  calcInputs.sync();
+  const mask=calcInputs.mask(),n=exactCount(mask),models=exactRanking(mask,Number(el("calcbudget").value));
+  el("calcsummary").textContent=`${int(n)} historical questions have exactly this profile · variables equal to 1: ${maskText(mask)}`;
+  el("calcsupport").replaceChildren();
+  if(n<30)el("calcsupport").append(node("p",n?`Only ${int(n)} real questions look exactly like this, so read these scores with care.`:"No real question had exactly this combination. These scores are extrapolations from the regressions.","note warn"));
+  el("calccards").replaceChildren();
+  if(!models.length)el("calccards").append(node("article","Raise the output price limit to see eligible models."));
+  models.forEach((m,i)=>{
+    const box=card(m,i,"Score for this profile");
+    box.append(how([["Formula","logit = intercept + coefficients of the variables equal to 1; score = 1 / (1 + e^−logit)."],["Data",`Coefficients fitted on ${int(m.rows)} votes of this model (April–July 2025).`],["Code",FIT_CODE+" Same result as predict(..., type = \"response\")."]],"How is the score calculated?"));
+    const math=lazy("See the math",root=>root.append(mathTable(m,mask)));
+    if(i===0){math.querySelector("div").append(mathTable(m,mask));math.open=true}
+    box.append(math);el("calccards").append(box);
+  });
 }
+
+/* ---------- A vs B ---------- */
+const sorted=data.models.slice().sort((a,b)=>a.name.localeCompare(b.name));
+for(const id of ["modelA","modelB"]){for(const m of sorted){const o=node("option",`${m.name} (${m.company})`);o.value=m.id;el(id).append(o)}el(id).onchange=()=>renderVersus()}
+el("modelA").value="gemini-2.5-pro";el("modelB").value="o3-2025-04-16";
+/* Opens on the same example as section 8 of R/00_demo_final.R. */
+const vsInputs=checkboxes("vslabels",true,["is_code","problem_solving"],()=>renderVersus());
+el("vsclear").onclick=()=>{vsInputs.set(0);renderVersus()};
+el("swap").onclick=()=>{const a=el("modelA").value;el("modelA").value=el("modelB").value;el("modelB").value=a;renderVersus()};
+const cvMean=data.auc.find(r=>r.fold==="mean");
+function renderVersus(){
+  vsInputs.sync();
+  const a=byId.get(el("modelA").value),b=byId.get(el("modelB").value),mask=vsInputs.mask();
+  el("vsresult").replaceChildren();el("vsmath").replaceChildren();
+  if(a.id===b.id){el("vsresult").append(node("p","Choose 2 different AI models.","note warn"));el("vsmath").append(node("p","Nothing to compare yet."));return}
+  const r=headToHead(a,b,mask),grid=node("div",null,"versus"),split=node("div",null,"split"),fill=node("i");
+  for(const [m,p] of [[a,r.pA],[b,1-r.pA]])grid.append(add(node("div"),node("strong",pct(p),"prob"),node("span",m.name,"model"),node("span",m.id,"tech")));
+  fill.style.width=(r.pA*100)+"%";split.append(fill);
+  const winner=r.pA>=.5?a:b,p=Math.max(r.pA,1-r.pA);
+  add(el("vsresult"),node("h2",Math.abs(r.pA-.5)<.0005?"Practically even.":`${winner.name} is favored: ${pct(p)}`),grid,split,
+    node("p",`Question profile: variables equal to 1: ${maskText(mask)}. Historical questions with exactly this profile: ${int(exactCount(mask))}.`,"summary"));
+  const n=exactCount(mask);
+  if(n<30)el("vsresult").append(node("p",n?`Very few real questions look exactly like this (${int(n)}), so this probability relies on the regressions generalizing from other mixes.`:"No real question had exactly this combination. This probability is an extrapolation from the regressions.","note warn"));
+  const rows=[{cells:["Intercept",signed(a.beta[0]),signed(b.beta[0])]}];
+  data.features.forEach((f,i)=>{if(mask&(1<<i))rows.push({cells:[titles[f],signed(a.beta[i+1]),signed(b.beta[i+1])]})});
+  rows.push({total:true,cells:["logit (sum)",plain(r.logitA),plain(r.logitB)]});
+  add(el("vsmath"),table(["Term","A: "+a.name,"B: "+b.name],rows,[1,2]),
+    node("p",`P(A beats B) = 1 / (1 + e^−(${plain(r.logitA)} − (${plain(r.logitB)}))) = ${pct(r.pA)}`,"formula"),
+    node("small",`A was fitted on ${int(a.rows)} of its votes and B on ${int(b.rows)}. Variables set to 0 add nothing.`));
+}
+el("vshow").append(how([["Formula","P(A beats B) = 1 / (1 + e^−(logit A − logit B)). Each logit comes from that model’s own regression."],["What it means","An estimate for a vote that has a winner; ties are not considered."],["How reliable",`Ranking votes with this formula gives a 5-fold mean AUC of ${cvMean.auc_regression.toFixed(4)}, against ${cvMean.auc_baseline.toFixed(4)} for a general ranking. Treat it as a modest edge, not a certainty.`],["Code","R/11_auc_proc.R → auc_per_vote() uses the same formula."]]));
+
+/* ---------- validation dashboard ---------- */
+for(const [val,label,items] of [
+  [int(cvMean.n_votes),"Held-out votes",[["What it is","Each vote with a winner is used as test data exactly once, in the fold where it was left out."],["Data",DATA_NOTE],["Code","R/11_auc_proc.R; folds in R/resultados/auc/folds_5.csv."]]],
+  [cvMean.auc_regression.toFixed(4),"48 regressions · mean AUC per vote",[["Formula","For each vote, P(A wins) = 1 / (1 + e^−(logit A − logit B)); AUC with pROC in each fold; average of the 5."],["Data",`${int(cvMean.n_votes)} votes, split in 5 folds by voting session.`],["Code","R/11_auc_proc.R → R/resultados/auc/por_voto.csv"]]],
+  [cvMean.auc_baseline.toFixed(4),"General ranking · mean AUC per vote",[["Formula","Same votes. Each model gets its overall win rate from the 4 training folds, ignoring the question."],["Data",`${int(cvMean.n_votes)} votes.`],["Code","R/11_auc_proc.R → R/resultados/auc/por_voto.csv"]]]
+])el("kpis").append(add(node("article"),node("strong",val),node("small",label),how(items)));
 for(const r of data.auc.filter(r=>r.fold!=="mean")){
-  const tr=node("tr","");for(const v of [r.fold,r.n_votes.toLocaleString("en-US"),r.auc_regression.toFixed(4),r.auc_baseline.toFixed(4)])tr.append(node("td",v));el("folds").append(tr);
+  const tr=node("tr");[r.fold,int(r.n_votes),r.auc_regression.toFixed(4),r.auc_baseline.toFixed(4)].forEach((v,i)=>tr.append(node("td",v,i?"num":"")));el("folds").append(tr);
 }
-for(const row of data.comparison.filter(r=>r.fold!=="mean")){
-  const option=node("option","Fold "+row.fold);option.value=row.fold;el("period").append(option);
-}
+for(const row of data.comparison.filter(r=>r.fold!=="mean")){const option=node("option","Fold "+row.fold);option.value=row.fold;el("period").append(option)}
 function chart(id,rows){const root=el(id);root.replaceChildren();for(const [label,value] of rows){
-  const box=node("div","","chartrow"),track=node("div","","track"),bar=node("i","");
-  bar.style.width=(value*100)+"%";track.append(bar);box.append(node("span",label),node("strong",value.toFixed(4)),track);root.append(box);
+  const box=node("div",null,"chartrow"),track=node("div",null,"track"),bar=node("i");
+  bar.style.width=(value*100)+"%";track.append(bar);add(box,node("span",label),node("strong",value.toFixed(4)),track);root.append(box);
 }}
 function evidence(){const fold=el("period").value,r=data.comparison.find(row=>row.fold===fold);
-  chart("votechart",[["General ranking",r.auc_ranking_general],["48 regressions",r.auc_48_regresiones],["Bradley–Terry · decisive votes",r.auc_big_01],["Bradley–Terry · half-point ties",r.auc_big_05]]);
+  chart("votechart",[["General ranking",r.auc_ranking_general],["48 regressions",r.auc_48_regresiones],["Bradley–Terry · decisive votes",r.auc_big_01],["Bradley–Terry · ties as 0.5",r.auc_big_05]]);
   chart("modelchart",data.ladder.map(row=>[row.Method,row[fold==="mean"?"Mean_CV":"Fold_"+fold]]));
 }
-el("period").onchange=evidence;evidence();
-function view(dash){el("finder").hidden=dash;el("dashboard").hidden=!dash;el("choose").setAttribute("aria-pressed",String(!dash));el("validate").setAttribute("aria-pressed",String(dash))}
-el("choose").onclick=()=>view(false);el("validate").onclick=()=>view(true);render();
-</script></html>
+el("period").onchange=evidence;
+el("votehow").append(how([["What is compared","4 ways to guess which model wins a vote, all measured on the same held-out votes. Bradley–Terry is 1 large regression for all votes."],["Axis","Bars start at 0, so 0.5 (a coin flip) is the middle."],["Code","R/20_regresion_grande_cv.R → R/resultados/regresion_grande_cv_2026-11-18/comparacion_por_voto.csv"]]));
+el("modelhow").append(how([["Formula","For each of the 48 models: AUC of its own wins and losses in the held-out fold. The bar is the simple average of the 48."],["Note","Per-vote and per-model AUC answer different questions and should not be compared with each other."],["Code","R/19_fuerza_rival.R → R/resultados/fuerza_rival/escalera_auc.csv"]]));
+el("foldhow").append(how([["Folds","Voting sessions were assigned at random to 5 groups (seed 2026), so a session is never in both training and test."],["Code","R/11_auc_proc.R → R/resultados/auc/por_voto.csv"]]));
+const ties=data.comparison.find(r=>r.fold==="mean");
+el("takeaway").textContent=`Per vote, the 48 regressions reach ${cvMean.auc_regression.toFixed(4)} against ${cvMean.auc_baseline.toFixed(4)} for the general ranking: a small gain of ${cvMean.auc_difference.toFixed(4)}. The single Bradley–Terry regression is close to them (${ties.auc_big_01.toFixed(4)} without ties, ${ties.auc_big_05.toFixed(4)} with ties as 0.5).`;
+evidence();
+
+/* ---------- 48 AUC table ---------- */
+el("ladder").append(table(["What each regression uses","5-fold mean AUC","All data AUC"],data.ladder.map(r=>({cells:[r.Method,r.Mean_CV.toFixed(4),r.All_data.toFixed(4)]})),[1,2]));
+const columns=[["AI model",m=>m.name],["Votes",m=>m.rows],...[1,2,3,4,5].map(f=>["Fold "+f,m=>m.auc[f-1]]),["Labels only: 5-fold mean",m=>m.auc[5]],["Labels only: all data",m=>m.auc[6]],["Opponent only: mean",m=>m.aucOpponent],["Labels + opponent: mean",m=>m.aucBoth]];
+let sortColumn=7,ascending=false;
+function renderAuc(){
+  const term=el("aucsearch").value.trim().toLowerCase(),value=columns[sortColumn][1];
+  const list=data.models.filter(m=>(m.name+" "+m.id+" "+m.company).toLowerCase().includes(term))
+    .sort((a,b)=>{const x=value(a),y=value(b),c=typeof x==="string"?x.localeCompare(y):x-y;return (ascending?c:-c) || a.id.localeCompare(b.id)});
+  const head=node("tr"),body=el("auctable").tBodies[0];
+  columns.forEach(([label],i)=>{const th=node("th",null,i?"num":""),b=node("button",label);
+    if(i===sortColumn)th.setAttribute("aria-sort",ascending?"ascending":"descending");
+    b.onclick=()=>{if(sortColumn===i)ascending=!ascending;else{sortColumn=i;ascending=i===0}renderAuc();el("auctable").tHead.querySelectorAll("button")[i].focus()};
+    head.append(add(th,b))});
+  el("auctable").tHead.replaceChildren(head);body.replaceChildren();
+  for(const m of list){const tr=node("tr");tr.dataset.id=m.id;
+    tr.append(add(node("td"),node("span",m.name),node("span",m.id,"tech")),node("td",int(m.rows),"num"));
+    columns.slice(2).forEach(([,get])=>tr.append(node("td",get(m).toFixed(4),"num")));body.append(tr)}
+  el("auccount").textContent=`${list.length} of ${data.models.length} AI models`;
+}
+el("aucsearch").addEventListener("input",renderAuc);
+el("auchow").append(how([["Formula","AUC of one model’s regression on its own rows (won = 1, lost = 0), computed with pROC. 0.5 = coin flip."],["Folds","Same 5 folds for every model. “All data” is measured on the data used to fit, so it is optimistic."],["Opponent strength","The opponent’s win rate, computed only from the training folds."],["Code","R/19_fuerza_rival.R → R/resultados/fuerza_rival/auc_48x7_*.csv"]]));
+renderAuc();
+
+/* ---------- method and downloads ---------- */
+const P=data.pipeline;
+for(const [value,text] of [[int(P.original),"votes in the LMArena dataset"],[int(P.firstVote),"after keeping only the first vote of each session"],[int(P.eligible),`after keeping votes between the ${P.models} models with 1,000+ votes`],[int(P.decisive),"votes with a winner (no ties, no “both bad”)"],[int(P.used),`used, after removing ${int(P.decisive-P.used)} votes flagged for review`],[int(P.longRows),"rows: each vote becomes 1 row per model"],[int(P.models),"logistic regressions (glm), 1 per AI model"],["5 folds","split by session, then AUC with pROC"]])
+  el("flow").append(add(node("li"),node("strong",value),node("span",text)));
+for(const f of data.features)el("variables").append(add(node("tr"),node("td",titles[f]),add(node("td"),node("code",f))));
+for(const file of data.downloads){
+  const b=node("button","Download "+file.name,"btn");b.dataset.path=file.path;
+  b.onclick=()=>{const url=URL.createObjectURL(new Blob([file.text+"\n"],{type:"text/csv"})),a=node("a");a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+  el("downloads").append(b);
+}
+
+/* ---------- navigation ---------- */
+const views={finder:"choose",calculator:"calc",versus:"versusbtn",dashboard:"validate",aucview:"aucbtn",method:"methodbtn"};
+function view(name){
+  for(const [section,button] of Object.entries(views)){el(section).hidden=section!==name;el(button).setAttribute("aria-pressed",String(section===name))}
+  window.scrollTo(0,0);
+}
+for(const [section,button] of Object.entries(views))el(button).onclick=()=>view(section);
+render();renderCalc();renderVersus();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+/* C: editorial report style. Lots of space, big type, charts first. */
+:root{color-scheme:light;--font:"Helvetica Neue",Arial,sans-serif;--head:Georgia,"Times New Roman",serif;
+--bg:#fbf7f0;--ink:#1f1b16;--muted:#625a4f;--card:transparent;--line:#d9cfbf;--soft:#f2ebdf;--field:#fffdf9;--field-line:#a89c88;
+--bar:#fbf7f0;--bar-ink:#4a433a;--bar-active:#1f1b16;--bar-active-ink:#fbf7f0;--logo:#b4462a;
+--accent:#b4462a;--accent-ink:#fff;--link:#8f3620;--top:transparent;--top-line:#1f1b16;--track:#ebe2d3;--warn:#8a5a00;
+--radius:0px;--radius-s:2px}
+body{font-size:17px}
+header{border-bottom:3px double var(--ink)}
+.headin,main,footer{max-width:1080px}
+.brand{font-family:var(--head);font-size:26px}
+main{padding-top:48px}
+h1{font-size:clamp(38px,6.4vw,72px);font-weight:400;letter-spacing:-.03em;line-height:1.02;max-width:16ch}
+h2{font-size:clamp(25px,3vw,32px);font-weight:400}
+.sub{font-size:19px;max-width:62ch}
+.layout{gap:44px;margin-top:34px}
+.panel,article{border-width:1px 0 0;border-color:var(--ink);padding:22px 0 26px}
+article{margin-bottom:22px}
+.panel{border-top-width:3px}
+.card.top{border-top-width:6px}
+#cards .card,#calccards .card{display:block}
+.rank{background:none;color:var(--accent);font-family:var(--head);font-size:40px;width:auto;height:auto;font-weight:400}
+.model{font-family:var(--head);font-size:clamp(24px,3vw,32px);font-weight:400}
+.metrics{align-items:flex-end;gap:38px}
+.metrics .score{font-family:var(--head);font-size:clamp(46px,6vw,70px);font-weight:400;line-height:1;color:var(--accent)}
+.scorebar{height:18px}
+.track{height:20px}
+.chartrow{margin:20px 0}
+.chartrow strong{font-family:var(--head);font-size:24px}
+.kpis{gap:30px}
+.kpis article{border-top-width:3px}
+.kpis strong{font-family:var(--head);font-size:clamp(42px,6vw,68px);font-weight:400}
+.comparisons{grid-template-columns:1fr;gap:20px}
+.versus strong{font-family:var(--head);font-weight:400;font-size:clamp(42px,8vw,92px)}
+.split{height:28px;border-radius:0}
+.flow li{border-width:3px 0 0;border-color:var(--ink);padding:12px 0}
+.flow strong{font-family:var(--head);font-size:34px;font-weight:400}
+#auctable td:first-child,#auctable th:first-child{background:var(--bg)}
+@media(max-width:720px){.layout{gap:18px}.panel,article{padding:18px 0}.sub{font-size:17px}.metrics{gap:18px}}
