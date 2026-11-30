@@ -404,8 +404,9 @@ Rscript --vanilla R/13_sensibilidad_auc_roc.R
 Rscript --vanilla R/12_top3_por_precio.R
 ```
 
-The longer steps are the cross-validation and model fitting. The report
-itself reads those results directly. `R/01_preparar_datos.R` documents
+The analysis scripts took about two minutes of total runtime in our test
+environment. Rendering the report from the saved results took a few seconds.
+`R/01_preparar_datos.R` documents
 how the long table is built from the raw vote CSV, and
 `R/05_precios_modelos.R` documents the source of the historical prices.
 
