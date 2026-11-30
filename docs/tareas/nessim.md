@@ -1,5 +1,10 @@
 # Tarea de Nessim
 
+## AHORA (desde el 30/11): LEE PRIMERO `docs/19-plan-final.md`
+
+Presentas. **Primero** abre el PR de `nessim/finalizar-app` (tu dashboard): Mark espera eso para empezar. En paralelo, arma `R/00_demo_final.R` (sección 4 de `docs/19`). Sin fechas: lo antes posible, idealmente hoy.
+Lo de abajo es historial: ya está hecho, no lo repitas.
+
 ## HOY miércoles 18/11: LEE PRIMERO `docs/18-tareas-miercoles-18-nov.md`
 
 Presentas. Integra en `R/14_demo_rstudio.R` la escalera de AUC (Eli), la regresión grande en 2 versiones (Mark) y la matriz de confusión (Marco). Espera a Eli para la escalera; mientras, prepara el guion y las secciones que ya existen.
