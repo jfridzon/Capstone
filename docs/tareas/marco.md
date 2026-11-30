@@ -1,5 +1,10 @@
 # Tarea de Marco
 
+## AHORA (desde el 30/11): LEE PRIMERO `docs/19-plan-final.md`
+
+White paper, apéndice de preguntas técnicas, slide de dark data y revisar precios del dashboard (sección 7 de `docs/19`). No esperas a nadie: empieza ya. Sin fechas: lo antes posible, idealmente hoy.
+Lo de abajo es historial: ya está hecho, no lo repitas.
+
 ## HOY miércoles 18/11: LEE PRIMERO `docs/18-tareas-miercoles-18-nov.md`
 
 `R/21_matriz_confusion.R`: matriz de confusión, accuracy, precision y recall por voto de las 48 contra el ranking general con `folds_5.csv`; función `matriz_confusion()` para Nessim.

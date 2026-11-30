@@ -2,6 +2,11 @@
 
 ## AHORA: fase 2b (desde el 9/11)
 
+## AHORA: plan final (desde el 30/11)
+
+Todo lo que toca ahora está en `docs/19-plan-final.md`: quién hace qué y en qué orden. Las secciones de abajo son historial.
+
+
 Ver **`docs/14-fase-2b.md`**: decisiones (modelo `binomial`, AUC con pROC en 3 escenarios), orden de las tareas y quién espera a quién. Sin fechas límite: se avanza en el orden de la tabla.
 
 ## Fase 2: análisis (HECHA, salvo Bradley-Terry #14)
