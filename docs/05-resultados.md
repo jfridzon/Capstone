@@ -1197,3 +1197,21 @@ Script: `R/22_verificar_precios_dashboard.R` (pedido en `docs/19`, sección 7, p
 - El script falla (`stop`) si algún precio deja de cuadrar, así que se puede volver a correr cuando Mark cambie el dashboard: `Rscript R/22_verificar_precios_dashboard.R`.
 
 Código preparado con asistencia de Claude (Anthropic).
+
+## Mark, dashboard v2 y diferencia con el dashboard de Eli (30/11/2026)
+
+Script: `R/verificar_dashboard.R` (salida en `R/resultados/verificar_dashboard/salida.txt`). Los 2 dashboards usan los mismos coeficientes; mostraban números distintos porque respondían preguntas distintas.
+
+| Vista | Primer modelo de IA | Puntaje |
+|---|---|---|
+| Todas las preguntas, sin límite de precio (tabla inicial de Eli) | gemini-2.5-pro | 74.2% |
+| Todas las preguntas, hasta $2 | gemini-2.5-flash-preview-04-17 | 57.7% |
+| Código, hasta $2 (vista inicial del dashboard de Nessim) | gemini-2.5-flash-preview-04-17 | 54.5% |
+| Código, sin límite de precio | gemini-2.5-pro | 72.2% |
+| Perfil exacto: solo código = 1 (casillas de Eli) | gemini-2.5-pro | 61.1% |
+
+- **Filtros:** 74% contra 54% es "todas las preguntas, cualquier precio" contra "código, hasta $2".
+- **Método:** el buscador promedia las preguntas reales que tienen las características marcadas (lo no marcado puede ser cualquier cosa). Las casillas de Eli calculan 1 perfil exacto (lo no marcado es 0). Solo el 2.1% de las preguntas de código son "solo código".
+- El dashboard v2 muestra las 2 formas en pantallas separadas, cada una con su cuenta.
+
+Preparado con asistencia de Claude (Anthropic).

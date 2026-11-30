@@ -5,6 +5,8 @@
 Dashboard v2 sobre el de Nessim (secciones 5 y 6 de `docs/19`): que se entienda de dónde sale cada número, "See the math", tabla de 48 AUC, A vs B, y 3 versiones de diseño. **Espera a que el PR de `nessim/finalizar-app` esté en `main`**; mientras, prepara `R/verificar_dashboard.R`. Sin fechas: lo antes posible, idealmente hoy.
 Lo de abajo es historial: ya está hecho, no lo repitas.
 
+**Estado (30/11, rama `mark/dashboard-v2`):** las secciones 5 y 6 de `docs/19` están preparadas para revisión del grupo. Se quedan los 2 puntajes: el buscador (promedio de preguntas reales) y una calculadora 0/1 (perfil exacto). Falta: el voto sobre el diseño y la parte de Mark en el pitch.
+
 ## HOY miércoles 18/11: LEE PRIMERO `docs/18-tareas-miercoles-18-nov.md`
 
 Regresión grande (Bradley-Terry, `R/07`) con 5-fold en 0/1 y 0.5, AUC por voto A contra B, y si es comparable con las 48. Archivo `R/20_regresion_grande_cv.R`. El stepwise no se usa hoy.

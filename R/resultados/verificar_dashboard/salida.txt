@@ -1,0 +1,51 @@
+1. Models and coefficients
+  ok  48 AI models, no duplicates
+  ok  the 11 predictors, in the order of R/02
+  ok  576 coefficients = R/resultados/coeficientes_por_modelo.csv
+2. Question mix and counts (recomputed from the base)
+  ok  757 question profiles with their exact counts
+  ok  votes used = 77,843
+  ok  training votes and wins per model
+  ok  Method page: 135,634 votes
+  ok  Method page: 108,315 first votes
+  ok  Method page: 106,630 votes between the 48 models
+  ok  Method page: 77,863 votes with a winner
+  ok  Method page: used votes, 155,686 rows, 48 regressions
+  ok  dates written on the page: April 17 to July 24, 2025
+3. Preference scores of the Model finder
+  ok  input and output prices = price table v4
+  ok  price date, source and 'official' flag
+  ok  July votes per model
+  ok  48 scores (4 tasks x 4 budgets) = R/resultados/top3_por_precio.csv
+4. AUC tables
+  ok  48 x 7 AUC per model (labels only)
+  ok  48 mean AUC, opponent_only
+  ok  48 mean AUC, labels_opponent
+  ok  4-row ladder = escalera_auc.csv
+  ok  ladder = average of the 48 rows (labels only)
+  ok  per-vote chart = comparacion_por_voto.csv (6 views x 4 methods)
+  ok  KPIs and fold table = auc/por_voto.csv
+5. Downloads, design versions and interface text
+  ok  download = R/resultados/coeficientes_por_modelo.csv
+  ok  download = R/resultados/fuerza_rival/auc_48x7_labels_only.csv
+  ok  download = R/resultados/fuerza_rival/auc_48x7_opponent_only.csv
+  ok  download = R/resultados/fuerza_rival/auc_48x7_labels_opponent.csv
+  ok  download = R/resultados/fuerza_rival/escalera_auc.csv
+  ok  download = R/resultados/regresion_grande_cv_2026-11-18/comparacion_por_voto.csv
+  ok  download = R/resultados/auc/por_voto.csv
+  ok  download = data/derivados/precios_modelos_2026-11-02_v4.csv
+  ok  version a: same data and same script as ArenaGuide.html
+  ok  version b: same data and same script as ArenaGuide.html
+  ok  version c: same data and same script as ArenaGuide.html
+  ok  no 'ChatGPT' credit line in the interface
+  ok  label is 'Preference score', not 'Estimated win rate'
+6. Why Eli's dashboard showed other numbers (same coefficients, different question)
+ view                                                   model                          score
+ Finder: all questions, any price (Eli's default table) gemini-2.5-pro                 74.2%
+ Finder: all questions, up to $2                        gemini-2.5-flash-preview-04-17 57.7%
+ Finder: coding, up to $2 (this dashboard's default)    gemini-2.5-flash-preview-04-17 54.5%
+ Finder: coding, any price                              gemini-2.5-pro                 72.2%
+ Exact profile: ONLY code = 1 (Eli's checkbox panel)    gemini-2.5-pro                 61.1%
+Coding questions whose profile is ONLY code: 2.1% 
+
+PASS: 36 checks. Every number matched.

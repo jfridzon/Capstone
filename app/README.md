@@ -1,8 +1,32 @@
 # Model recommender
 
-Download [ArenaGuide.html](mvp/ArenaGuide.html) and open the downloaded file in a browser. It runs offline and includes both the model finder and validation dashboard. Use the task preset or select any combination of the eleven features. The dashboard compares the general ranking, the 48 regressions and Bradley–Terry on the same held-out folds. The separate per-model chart reproduces the four comparisons developed by Eli and validated by Mark.
+Download [ArenaGuide.html](mvp/ArenaGuide.html) and open the downloaded file in a browser. It runs offline. It has six screens:
 
-To rebuild the portable file from project inputs, run `Rscript R/generar_mvp.R` with the jsonlite package installed. It exports the fitted coefficients, exact frequencies of observed question profiles, recorded prices and published validation results. The browser weights each observed profile by its real frequency. Run `Rscript app/mvp/tests/check.R` with Chrome installed to verify the interface against R and the published output.
+| Screen | What it shows |
+|---|---|
+| Model finder | Top 3 by preference score within a price limit. A selected feature means "the question must have it"; the score is an average over those historical questions. |
+| 0/1 calculator | One exact profile: each of the 11 variables is 1 or 0. Shows intercept + coefficients = logit and the resulting score. |
+| A vs B | Probability that AI model A beats AI model B, `plogis(logit A - logit B)`, as in `R/11` and section 8 of `R/00_demo_final.R`. |
+| Dashboard | Per-vote and per-model AUC on the same held-out folds (general ranking, 48 regressions, Bradley–Terry; the four-row ladder developed by Eli and validated by Mark). |
+| 48 AUCs | Sortable and searchable table of the AUC of each regression. |
+| Method | Data pipeline, response, predictors, formulas, limits and CSV downloads. |
+
+Every number has a "How is this calculated?" note with the formula, the data and the script.
+
+The finder and the calculator answer different questions, so the same checkbox can give different numbers. For `gemini-2.5-pro`, "coding" averaged over all coding questions is 72.2%, while the exact profile "only code = 1" is 61.1% (only 2.1% of coding questions look like that). `R/verificar_dashboard.R` prints the full comparison.
+
+To rebuild the portable file from project inputs, run `Rscript R/generar_mvp.R` with the jsonlite package installed. It exports the fitted coefficients, exact frequencies of observed question profiles, recorded prices and published validation results. The browser weights each observed profile by its real frequency.
+
+Two checks, both from the repository root:
+
+```sh
+Rscript --vanilla R/verificar_dashboard.R     # every number in the page against R/resultados/ and data/
+Rscript --vanilla app/mvp/tests/check.R       # the rendered screens against R, needs Chrome
+```
+
+### Design versions
+
+`mvp/variantes/a.html` (clean green), `b.html` (software product, sidebar, dark) and `c.html` (editorial report) have the same data and the same script; only the stylesheet in `mvp/temas/` changes. `ArenaGuide.html` uses version A until the group votes. To switch, change the last line of `R/generar_mvp.R` and rebuild.
 
 ### Shiny version
 
@@ -18,4 +42,4 @@ The score averages each model’s fitted probability of winning over the selecte
 
 From the repository root, run `Rscript --vanilla R/verificar_app_final.R` to check the Shiny server, chart, and table against the published rankings for four task profiles and four budgets. For model calculations alone, add `--model-only`.
 
-OpenAI Codex assisted with the app revision, checks and documentation.
+OpenAI Codex assisted with the app revision, checks and documentation. Dashboard v2 (new screens, design versions, verification script and this description of them) was prepared with Claude (Anthropic) assistance.
