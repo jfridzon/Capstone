@@ -24,9 +24,11 @@ Rscript --vanilla R/verificar_dashboard.R     # every number in the page against
 Rscript --vanilla app/mvp/tests/check.R       # the rendered screens against R, needs Chrome
 ```
 
+What each teammate can do with this version: [docs/20](../docs/20-dashboard-v2-equipo.md).
+
 ### Design versions
 
-`mvp/variantes/a.html` (clean green), `b.html` (software product, sidebar, dark) and `c.html` (editorial report) have the same data and the same script; only the stylesheet in `mvp/temas/` changes. `ArenaGuide.html` uses version A until the group votes. To switch, change the last line of `R/generar_mvp.R` and rebuild.
+`mvp/variantes/a.html` (clean green), `b.html` (software product, sidebar, dark) and `c.html` (editorial report) have the same data and the same script; only the stylesheet in `mvp/temas/` changes. `ArenaGuide.html` uses version B (chosen by Mark on 30/11, open to comments from the group). To switch, change the letter in the last line of `R/generar_mvp.R` and rebuild.
 
 ### Shiny version
 

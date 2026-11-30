@@ -136,4 +136,4 @@ write_version <- function(theme, path) {
 }
 dir.create("app/mvp/variantes", showWarnings = FALSE)
 for (theme in c("a", "b", "c")) write_version(theme, sprintf("app/mvp/variantes/%s.html", theme))
-write_version("a", "app/mvp/ArenaGuide.html")   # official version until the group votes
+write_version("b", "app/mvp/ArenaGuide.html")   # main version: design B (Mark, 30/11); change the letter to switch
