@@ -20,10 +20,10 @@ Descargar `app/mvp/ArenaGuide.html` y abrirlo en el navegador. Funciona sin inte
 | Quién | Qué tiene disponible | Qué le toca según `docs/19` y el white paper |
 |---|---|---|
 | Jaime | Revisar el PR. Usar el Model finder como ejemplo del problema de negocio (qué modelo de IA usar según tarea y presupuesto) | Aprobar PRs; "TO DO (Jaime)" del white paper (resumen y problema de negocio); email final |
-| Nessim | A vs B da lo mismo que la sección 8 de `R/00_demo_final.R` (53.5% contra 46.5%). El Dashboard muestra los mismos números de la sección 7. La columna de solo etiquetas de "48 AUCs" coincide con `R/resultados/auc/por_modelo.csv` de la sección 4 (solo cambia el redondeo). Puede usar el dashboard como apoyo visual | Presentar en RStudio; "TO DO (Nessim)" de modelos y de replicación; "Results" junto con Mark |
+| Nessim | A vs B da lo mismo que la sección 8 de `R/00_demo_final.R` (53.5% contra 46.5%). El Dashboard muestra los mismos números de la sección 7. La columna de solo etiquetas de "48 AUCs" coincide con `R/resultados/auc/por_modelo.csv` de la sección 4 (solo cambia el redondeo). Puede usar el dashboard como apoyo visual | Presentar en RStudio. Sus secciones del white paper (modelos, resultados y replicación) ya entraron a `main` con el PR #79 |
 | Marco | `R/22_verificar_precios_dashboard.R` sigue pasando con el dashboard nuevo (48 de 48). "How is this calculated?" y "Method" sirven para el apéndice; la escalera de 4 filas para el slide de dark data | White paper, apéndice y slide de dark data |
 | Eli | En el PR está explicado por qué su dashboard daba otros números. El perfil exacto 0/1 está en la calculadora | Sin tarea obligatoria en esta fase |
-| Mark | Capturas de los diseños en `app/mvp/variantes/capturas/` | "Results" del white paper junto con Nessim; su parte del pitch |
+| Mark | Capturas de los diseños en `app/mvp/variantes/capturas/` | Revisar la sección compartida "Results" del white paper (PR #79); agregar su línea de uso de IA; su parte del pitch |
 | Todos | Las pantallas pueden ir como capturas en las slides; "Limits" en "Method" puede servir de base para limitaciones | Pitch y ensayo; "TO DO (group)" de limitaciones; "TO DO (all)": cada uno anota sus herramientas de IA |
 
 Para la línea de uso de IA: el dashboard v2, su script de verificación y estos textos se prepararon con asistencia de Claude (Anthropic).
