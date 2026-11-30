@@ -1178,3 +1178,22 @@ La integración y la corrida técnica completa están terminadas. Avisar a
 Jaime para revisar PR #66 y al equipo para confirmar la integración. El
 ensayo personal de Nessim en RStudio sigue siendo una actividad aparte.
 Integración y documentación con asistencia de ChatGPT/Codex (OpenAI).
+
+## Marco, plan final: revisión de precios del dashboard (30/11/2026)
+
+Script: `R/22_verificar_precios_dashboard.R` (pedido en `docs/19`, sección 7, punto 4). Compara modelo por modelo `app/mvp/ArenaGuide.html` (dashboard de Nessim, rama `nessim/finalizar-app`, PR #72, commit `b58d126`) con `data/derivados/precios_modelos_2026-11-02_v4.csv`. Resultado: `R/resultados/verificar_precios_dashboard/comparacion.csv`.
+
+| Chequeo | Bien |
+|---|---:|
+| Modelo en los dos | 48 de 48 |
+| Precio de entrada | 48 de 48 |
+| Precio de salida | 48 de 48 |
+| Tiene precio oficial (35 sí, 13 no) | 48 de 48 |
+| Compañía | 48 de 48 |
+| Fecha del precio y fuente (solo los 35 con precio) | 35 de 35 |
+
+- **Los precios del dashboard cuadran con la tabla v4 en los 48 modelos.** No hay que cambiar nada.
+- Para tener en cuenta (no son errores): `qwen-max-2025-01-25` muestra fecha 2026-10-28 (único precio que no es de julio 2025, ya explicado en `docs/11`); `gemini-2.5-flash-preview-04-17` usa $0.60 de salida, que es sin razonamiento (con razonamiento $3.50).
+- El script falla (`stop`) si algún precio deja de cuadrar, así que se puede volver a correr cuando Mark cambie el dashboard: `Rscript R/22_verificar_precios_dashboard.R`.
+
+Código preparado con asistencia de Claude (Anthropic).
