@@ -1,0 +1,251 @@
+---
+title: "Which AI model fits each task, and each budget?"
+subtitle: "White paper · IDS 3000 Business Intelligence Capstone · Yeshiva University"
+author: "Jaime Fridzon, Mark Benzaquen, Nessim Betesh, Marco Fnounou, Eli Wulfsohn"
+date: "December 2026 (draft)"
+output:
+  html_document:
+    self_contained: true
+    theme: readable
+    toc: true
+    toc_depth: 2
+    number_sections: true
+---
+
+<!--
+ESTADO DEL BORRADOR (borrar antes de entregar)
+- Esqueleto completo: todas las secciones con su título.
+- Escritas por Marco: 3 (datos), 4 (transformaciones) y 7 (precios), más 8.1 (dark data).
+- Las secciones marcadas "TO DO" las llena el grupo. Al lado va quién lo tenía en el plan.
+- Todo número que sale aquí se calcula en los chunks de R desde archivos del repo,
+  o se lee de R/resultados/. No escribir números a mano.
+- Knit desde RStudio con el proyecto Capstone.Rproj abierto (boton Knit, Knit to HTML).
+-->
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+raiz <- normalizePath(if (file.exists("data/lmarena_votes.csv")) "." else "..")
+knitr::opts_knit$set(root.dir = raiz)
+f <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
+```
+
+# Executive summary
+
+> **TO DO (Jaime, at the end):** 5 lines. The question, the data, what we found, what the client gets, the main limit.
+
+# The business problem
+
+> **TO DO (Jaime):** most companies pick one AI model for everything. Models differ by task and price. Our client is a company that uses AI for employee work and wants to know which model to use for each kind of task and budget. What we predict (response variable) and with what (11 predictors). What counts as success (beat the general ranking; a top 3 per task and budget).
+
+# The data
+
+```{r data}
+votos <- read.csv(file.path(raiz, "data/lmarena_votes.csv"), stringsAsFactors = FALSE)
+n_total <- nrow(votos)
+fechas <- range(as.Date(substr(votos$timestamp, 1, 10)))
+modelos_todos <- sort(unique(c(votos$model_a, votos$model_b)))
+etiquetas <- c("is_code", "math", "creative_writing", "instruction_following",
+               "complexity", "creativity", "domain_knowledge", "problem_solving",
+               "real_world", "specificity", "technical_accuracy")
+ganador <- table(factor(votos$winner, levels = c("model_a", "model_b", "tie", "both_bad")))
+```
+
+**Source.** We use the public LMArena dataset *arena-human-preference-140k* (Hugging Face, `lmarena-ai/arena-human-preference-140k`). On LMArena, a person writes a question, sees two anonymous AI answers side by side, and votes for the better one. The data has **`r f(n_total)` votes** from **`r format(fechas[1], "%B %d, %Y")`** to **`r format(fechas[2], "%B %d, %Y")`**, covering **`r length(modelos_todos)` AI models**.
+
+**Why this data works for our question.** LMArena picks the two models **at random** and hides their names until after the vote. The person writes the question before knowing which models will answer. So the question does not depend on the model, and every model gets a similar mix of questions. This works like a randomized experiment, which lets us compare models fairly.
+
+**What one row is.** One vote: model A, model B, who won, and 11 yes/no labels that describe the question. The labels were not added by people: LMArena used another AI model to read each conversation and tag it. Our CSV keeps only the vote information, **not the text** of the questions or answers (the original files are about 1.6 GB, mostly text).
+
+**Who won.** `r f(ganador["model_a"])` votes for model A, `r f(ganador["model_b"])` for model B, `r f(ganador["tie"])` ties and `r f(ganador["both_bad"])` "both are bad". There are no missing values in the variables we use.
+
+## Variables
+
+```{r variables}
+pct <- function(x) paste0(f(100 * mean(x == "TRUE" | x == TRUE), 1), "%")
+desc <- c(is_code = "The question is about code",
+          math = "Math question",
+          creative_writing = "Creative writing",
+          instruction_following = "Has specific instructions to follow",
+          complexity = "Complex question",
+          creativity = "Needs creative thinking",
+          domain_knowledge = "Needs expert knowledge",
+          problem_solving = "Needs reasoning steps",
+          real_world = "Practical, real-world task",
+          specificity = "Asks for something specific and well defined",
+          technical_accuracy = "The answer must be technically correct")
+tab_var <- data.frame(
+  Variable = c("winner", etiquetas, "model_a, model_b", "timestamp", "evaluation_session_id",
+               "evaluation_order", "answer tokens, headers, lists, bold"),
+  Role = c("Response", rep("Predictor", 11), "Identify the two AI models",
+           "Description only", "Used to build the folds", "Filter (first vote only)",
+           "Never a predictor"),
+  Meaning = c("model_a, model_b, tie or both_bad", unname(desc[etiquetas]),
+              "Which two models answered (side is random)", "When the vote happened",
+              "Voting session", "Position of the vote in the conversation",
+              "Known only after the answer is written"),
+  `Share TRUE` = c("", vapply(etiquetas, function(e) pct(votos[[e]]), ""), rep("", 5)),
+  check.names = FALSE)
+knitr::kable(tab_var)
+```
+
+**Rule for predictors.** We only use information that is known **before** a model writes its answer. The length and format of the answer (tokens, headers, lists, bold text) are known only after, so they are never predictors.
+
+# Data transformations
+
+```{r transform}
+primer <- votos[as.integer(votos$evaluation_order) == 1L, ]
+part <- table(c(votos$model_a, votos$model_b))       # participations, all votes
+elegibles <- names(part)[part >= 1000]
+filtrados <- primer[primer$model_a %in% elegibles & primer$model_b %in% elegibles, ]
+decisivos <- filtrados[filtrados$winner %in% c("model_a", "model_b"), ]
+fuera <- sort(part[part < 1000])
+# 28 votes flagged for review (R/01): same model on both sides, or session with several first votes
+ses_rep <- names(which(table(primer$evaluation_session_id) > 1))
+marcados <- filtrados$model_a == filtrados$model_b | filtrados$evaluation_session_id %in% ses_rep
+n_marc_dec <- sum(marcados & filtrados$winner %in% c("model_a", "model_b"))
+```
+
+We go from the raw CSV to the data the models use in 4 steps. All of them are in code (`R/lmarena_tests.R` builds the CSV, `R/01_preparar_datos.R` builds the long table) and are re-calculated here.
+
+| Step | What we do | Why | Votes left |
+|---|---|---|---:|
+| 0 | Raw CSV | | `r f(n_total)` |
+| 1 | Keep only the **first vote** of each conversation (`evaluation_order == 1`) | After a vote, the chat can go on with 2 new models that see the old answers. Only the first vote is clean | `r f(nrow(primer))` |
+| 2 | Keep only the **`r length(elegibles)` models with 1,000+ votes** | Models with few votes give unstable estimates | `r f(nrow(filtrados))` |
+| 3 | For the regressions, keep only **votes with a winner** | A tie or "both bad" does not say which model is better. Ties are kept as a sensitivity check (0.5 points) | `r f(nrow(decisivos))` |
+| 4 | Remove the **`r n_marc_dec`** of those votes that are flagged for review (`r sum(marcados)` flagged in total) | Same model on both sides, or sessions with more than one "first vote" | `r f(nrow(decisivos) - n_marc_dec)` |
+
+The `r length(fuera)` models left out in step 2 are: `r paste0(names(fuera), " (", fuera, ")", collapse = ", ")`.
+
+**From 1 row per vote to 1 row per model per vote ("long" table).** Each of our 48 regressions is about one AI model. So each vote is split into **2 rows**, one for each model in it, with:
+
+- `won` = 1 if that model won the vote, 0 if it lost (empty for ties and "both bad");
+- the same 11 question labels in both rows;
+- `rival` = the other model (used for the opponent-strength check).
+
+That gives `r f(2 * nrow(filtrados))` rows for the `r f(nrow(filtrados))` votes. Each regression uses only the rows of its own model.
+
+**Train and test.** To test on votes the models never saw, the votes are split into **5 groups (folds) by voting session**, at random, with a fixed seed (`R/11_auc_proc.R`, file `R/resultados/auc/folds_5.csv`). A session never appears in two folds. Every model in the group uses these same folds.
+
+**Variables we created.**
+
+| New variable | From | Used for |
+|---|---|---|
+| `won` (1/0) | `winner` and the model's side | Response of the 48 regressions |
+| `fuerza_rival` | Win rate of the rival, computed only with the training folds | Check: does the opponent explain more than the question? |
+| `razona` (yes/no) | Each company's documentation | Price table only: tells if a model "thinks" before answering |
+| Prices | Official list prices, July 2025 | Top 3 within a budget (section 7) |
+
+# Models and how they were developed
+
+> **TO DO (Nessim):** response (`won`), 11 predictors, `glm(..., family = binomial)` per model. Why 48 regressions first and the big model (Bradley-Terry with covariates) second (professor, 10/26). How to read one coefficient. Ties: 0/1 vs 0.5. Ridge as a variant. Use `R/02`, `R/07`, `R/20`.
+
+# Results
+
+> **TO DO (Nessim and Mark):** AUC ladder (coin 0.5, labels only, opponent only, labels + opponent), table of the 48 AUCs (5 folds + mean), 48 vs big model vs general ranking per vote, confusion matrix (`R/21`), A vs B example. Read the numbers from `R/resultados/` with R chunks, like section 7.
+
+# Prices and the best model for each budget
+
+```{r prices}
+precios <- read.csv(file.path(raiz, "data/derivados/precios_modelos_2026-11-02_v4.csv"),
+                    stringsAsFactors = FALSE)
+con <- precios[precios$tiene_precio_oficial == "si", ]
+sin <- precios[precios$tiene_precio_oficial != "si", ]
+caro <- con[con$precio_salida_usd_por_millon == max(con$precio_salida_usd_por_millon), ]
+barato <- con[con$precio_salida_usd_por_millon == min(con$precio_salida_usd_por_millon), ]
+lista <- function(d) paste(d$modelo, collapse = " and ")
+top3 <- read.csv(file.path(raiz, "R/resultados/top3_por_precio.csv"), stringsAsFactors = FALSE)
+```
+
+## Where the prices come from
+
+AI companies charge per **token** (a piece of text, about 3/4 of an English word): one price for the tokens you send (input) and a higher price for the tokens the model writes (output). We built a table with the price of each of the 48 models, in **US dollars per 1 million tokens**, from the company's own API, standard rate, with no discounts.
+
+- **Same period as the votes.** We use the prices of **July 2025**, not today's. Official pages now show current prices, and some changed (for example, OpenAI cut o3 from \$10 / \$40 to \$2 / \$8 on June 10, 2025). So we took the July 24, 2025 version of **LiteLLM's** public price file, an open-source file with full version history on GitHub, at a fixed commit. Anyone who runs `R/05_precios_modelos.R` gets the same numbers.
+- **Checked by hand:** Claude Opus 4, Sonnet 4 and Haiku 3.5 match Anthropic's official price page.
+- **`r nrow(con)` of `r nrow(precios)` models have an official price**, from \$`r barato$precio_entrada_usd_por_millon[1]` / \$`r barato$precio_salida_usd_por_millon[1]` (`r lista(barato)`) to \$`r caro$precio_entrada_usd_por_millon[1]` / \$`r caro$precio_salida_usd_por_millon[1]` (`r lista(caro)`) per million input / output tokens.
+- **`r nrow(sin)` models have no official price** and stay out of the budget ranking: open-source models the owner does not sell (Llama, Gemma, some Qwen), 2 experimental versions that only existed on LMArena, and 2 with no verifiable 2025 price. **We did not estimate or invent any price**, and we did not use prices from other providers.
+- One exception: `qwen-max-2025-01-25` was not in the 2025 file, so it uses its October 2026 price.
+
+## Top 3 within each budget
+
+The client question is not only "which model is best?" but "which model is best **for what I can pay**?". For each task, we rank the models by their predicted chance of winning (the 48 regressions, averaged over the real questions of that task) and keep the top 3 whose **output price** is under each budget. Only models with an official price and 100+ votes in July 2025 are shown (`R/12_top3_por_precio.R`).
+
+```{r top3}
+nombres_tarea <- c(todas = "All questions", codigo = "Code", math = "Math",
+                   escritura_creativa = "Creative writing")
+nombres_pres <- c(sin_limite = "No limit", hasta_10 = "Up to $10",
+                  hasta_2 = "Up to $2", `hasta_0.50` = "Up to $0.50")
+top3$celda <- sprintf("%s (%.1f%%, $%s)", top3$modelo, 100 * top3$prob_ganar,
+                      as.character(top3$precio_salida_usd_por_millon))
+ancho <- reshape(top3[, c("tarea", "presupuesto", "puesto", "celda")],
+                 idvar = c("tarea", "presupuesto"), timevar = "puesto", direction = "wide")
+ancho <- ancho[ancho$tarea %in% names(nombres_tarea), ]
+ancho$Task <- nombres_tarea[ancho$tarea]
+ancho$Budget <- nombres_pres[ancho$presupuesto]
+ancho <- ancho[order(match(ancho$tarea, names(nombres_tarea)),
+                     match(ancho$presupuesto, names(nombres_pres))), ]
+knitr::kable(ancho[, c("Task", "Budget", "celda.1", "celda.2", "celda.3")],
+             col.names = c("Task", "Budget (output, per 1M tokens)", "1st", "2nd", "3rd"),
+             row.names = FALSE)
+```
+
+```{r lectura}
+g <- function(t, p, k) top3[top3$tarea == t & top3$presupuesto == p & top3$puesto == k, ]
+pro <- g("todas", "sin_limite", 1); o3 <- g("todas", "hasta_10", 2); r1 <- g("todas", "hasta_10", 3)
+flash <- g("todas", "hasta_2", 1)
+```
+
+How to read it (the percentage is the predicted chance of winning a vote against an average opponent, the price is per million output tokens):
+
+- **`r pro$modelo` is 1st in every task** when the budget allows it (`r f(100 * pro$prob_ganar, 1)`% on all questions, \$`r pro$precio_salida_usd_por_millon`).
+- **Good value:** `r r1$modelo` costs \$`r r1$precio_salida_usd_por_millon`, about `r f(o3$precio_salida_usd_por_millon / r1$precio_salida_usd_por_millon, 1)` times less than `r o3$modelo` (\$`r o3$precio_salida_usd_por_millon`), and is only `r f(100 * (o3$prob_ganar - r1$prob_ganar), 1)` points behind it.
+- **Up to \$2:** `r flash$modelo` is 1st in all 4 tasks.
+
+## Limits of the prices
+
+1. **Reasoning tokens are not in the data.** Models that "think" first (`razona` = yes: `r sum(precios$razona == "si", na.rm = TRUE)` of the 48) write hidden reasoning that is billed as output. So their real cost is higher than the list price suggests. For example, `gemini-2.5-flash-preview-04-17` costs \$0.60 per million output tokens without reasoning and \$3.50 with it; the table uses \$0.60.
+2. **List prices only.** No discounts for caching, batch or off-peak hours.
+3. **These are 2025 prices.** The method can be re-run with new prices and new votes; the ranking itself is a snapshot.
+
+# Limitations
+
+> **TO DO (group):** voters are the general public, not a company's employees; data ends in July 2025; people prefer longer answers (61.8% of decisive votes, `docs/05`); each vote is used twice in the 48 regressions; nominal p-values.
+
+## Dark data: why the model predicts only a little
+
+Our regressions that use only the 11 question labels are close to a coin flip at the level of each AI model (average AUC about 0.54 in 5-fold cross-validation, `docs/05`). Knowing **who the opponent is** lifts it to about 0.63. The reason is not a coding error: the data we would need to predict better was **never recorded**, or **cannot be used**. This is what the *Dark Data* book calls data we do not have (Hand, 2020).
+
+| Missing data | Why it would help | Why we do not have it |
+|---|---|---|
+| The **text of the question** | 11 yes/no labels are a very rough summary of what was asked | Our CSV keeps only the vote information; the labels were made by another AI from the text |
+| **Who votes** (job, expertise, country) | An expert and a casual user judge answers differently | LMArena voters are anonymous |
+| **Why** they voted | Correctness, tone and speed are mixed in one click | The vote is a single choice with no reason |
+| **The answer itself** (length, format, quality) | People pick the longer answer 61.8% of the time | Known only **after** the model answers, so it can never be a predictor |
+| **Language and context** of the user | A model can be strong in English and weak in Polish | Only partly recorded (`language` is "und" for many votes) |
+| **Company use cases** | Our client's real questions are not a public arena | No company data in this project |
+
+So the low predictive power tells the client something useful: **the question type alone does not decide which model wins; a few top models win almost everywhere**. That is why the value for the client is the **price-aware top 3**, not the ranking alone.
+
+# How to replicate
+
+> **TO DO (Nessim, check):** open `Capstone.Rproj` in RStudio, run the scripts in this order, packages needed, time it takes.
+
+```r
+source("R/01_preparar_datos.R")          # long table (2 rows per vote)
+source("R/02_regresiones_por_modelo.R")  # the 48 regressions and top3()
+source("R/11_auc_proc.R")                # AUC with pROC, 5-fold by session
+source("R/05_precios_modelos.R")         # price table (needs internet, jsonlite)
+source("R/12_top3_por_precio.R")         # top 3 within each budget
+```
+
+# Use of AI tools
+
+> **TO DO (all):** the syllabus asks us to cite AI-generated content (MLA or APA). Each member lists the tools used and for what. Example: Claude (Anthropic) helped write the price scripts, the data and price sections of this paper, and the appendix; all numbers come from the R code in the repository.
+
+# References
+
+- Chiang, W.-L., et al. (2024). *Chatbot Arena: An open platform for evaluating LLMs by human preference*. arXiv:2403.04132.
+- Hand, D. J. (2020). *Dark Data: Why What You Don't Know Matters*. Princeton University Press.
+- LMArena. (2025). *arena-human-preference-140k* [Data set]. Hugging Face. https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k
+- BerriAI. (2025). *LiteLLM model prices and context window* [Data file, version of July 24, 2025]. GitHub. https://github.com/BerriAI/litellm

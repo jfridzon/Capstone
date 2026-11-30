@@ -35,3 +35,10 @@ R documenta las familias binomial (principal) y quasibinomial (opcional) aqui:
 https://stat.ethz.ch/R-manual/R-devel/library/stats/html/family.html
 
 Preparado con asistencia de ChatGPT/Codex para Nessim (issues #17 y #31).
+
+
+## Entregables finales (plan de `docs/19`)
+
+- `white_paper.Rmd`: borrador del white paper (inglés). Esqueleto completo; Marco escribió datos, transformaciones, precios y dark data. Las secciones con "TO DO" las llena el grupo. Se abre con Knit en RStudio (paquetes `rmarkdown` y `knitr`; lee `data/lmarena_votes.csv`, tarda unos segundos).
+- `apendice.md`: 5 preguntas técnicas con respuesta corta, para el apéndice de la presentación.
+- `slide_dark_data.md`: texto y guion del slide de dark data, para copiar al deck.
