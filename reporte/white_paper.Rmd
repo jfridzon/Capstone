@@ -12,15 +12,8 @@ output:
     number_sections: true
 ---
 
-<!--
-ESTADO DEL BORRADOR (borrar antes de entregar)
-- Esqueleto completo: todas las secciones con su título.
-- Escritas por Marco: 3 (datos), 4 (transformaciones) y 7 (precios), más 8.1 (dark data).
-- Las secciones marcadas "TO DO" las llena el grupo. Al lado va quién lo tenía en el plan.
-- Todo número que sale aquí se calcula en los chunks de R desde archivos del repo,
-  o se lee de R/resultados/. No escribir números a mano.
-- Knit desde RStudio con el proyecto Capstone.Rproj abierto (boton Knit, Knit to HTML).
--->
+<!-- Review before submission: Jaime confirms the business framing and executive summary.
+Mark reviews the shared Results section. Each teammate confirms their AI-use statement. -->
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
@@ -31,11 +24,43 @@ f <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 
 # Executive summary
 
-> **TO DO (Jaime, at the end):** 5 lines. The question, the data, what we found, what the client gets, the main limit.
+```{r executive-results}
+comp <- read.csv(file.path(raiz, "R/resultados/regresion_grande_cv_2026-11-18",
+                           "comparacion_por_voto.csv"))
+aggregate_auc <- subset(comp, scenario == "cv5" & fold == "mean")
+stopifnot(nrow(aggregate_auc) == 1L)
+```
+
+Arena Guide helps a business shortlist AI models for a task within a price
+limit. We analyzed `r f(aggregate_auc$n_votes)` decisive head-to-head votes
+from LMArena collected between April and July 2025.
+
+Across five held-out groups of voting sessions, the task-aware regressions
+achieved an AUC of `r f(aggregate_auc$auc_48_regresiones, 4)` per vote,
+compared with `r f(aggregate_auc$auc_ranking_general, 4)` for a general
+ranking. The improvement was small. The tool combines these preference
+scores with published API rates to show up to three models within a
+chosen output price ceiling.
+
+The shortlist is a starting point for a pilot. The votes reflect public
+preferences for models available during the study period. A company can
+test the candidates on its own prompts and use current rates and actual
+token usage to estimate cost.
 
 # The business problem
 
-> **TO DO (Jaime):** most companies pick one AI model for everything. Models differ by task and price. Our client is a company that uses AI for employee work and wants to know which model to use for each kind of task and budget. What we predict (response variable) and with what (11 predictors). What counts as success (beat the general ranking; a top 3 per task and budget).
+A team choosing an AI model has two questions. How likely is the model to
+produce the preferred answer for this kind of work, and does its listed
+rate fit the budget? A general leaderboard gives one order of models
+across all tasks. A company may need different shortlists for coding,
+math, or writing.
+
+We predict whether an AI model wins a decisive anonymous comparison.
+The predictors are eleven question features available before the model
+answers. We assess whether those features improve the ranking of unseen
+votes over a general win-rate baseline. We then apply a price ceiling per
+million output tokens to show the highest-scoring eligible models for the
+selected task.
 
 # The data
 
@@ -197,8 +222,6 @@ are included for reference. The general ranking uses each model's win
 rate estimated on the training folds.
 
 ```{r nessim-vote-auc}
-comp <- read.csv(file.path(raiz, "R/resultados/regresion_grande_cv_2026-11-18",
-                           "comparacion_por_voto.csv"))
 stopifnot(identical(comp$fold, c("all", as.character(1:5), "mean")))
 knitr::kable(data.frame(
   Evaluation = c("All data (in sample)", paste("Fold", 1:5), "Mean of five folds"),
@@ -363,22 +386,35 @@ How to read it (the percentage is the predicted chance of winning a vote against
 
 # Limitations
 
-> **TO DO (group):** voters are the general public, not a company's employees; data ends in July 2025; people prefer longer answers (61.8% of decisive votes, `docs/05`); each vote is used twice in the 48 regressions; nominal p-values.
+- **Who voted and when.** LMArena voters came from the general public. A
+  company should test the shortlist on its own tasks and compare current
+  model versions, since the study covers April–July 2025.
+- **What the vote measures.** A vote records a preference between two
+  answers. It can reflect correctness or presentation. The main fits
+  use votes with a clear winner, and the half-point fit tests sensitivity
+  to including ties and votes where both answers were rated poorly.
+- **What the model sees.** The analysis file represents each prompt with
+  eleven binary labels. Each comparison contributes a row to each of two
+  separate regressions, which makes comparisons across their coefficient
+  tests dependent. Treat the reported coefficient p-values as nominal.
+  The cross-validation keeps entire voting sessions together.
+- **What the budget covers.** The analysis uses historical listed rates.
+  Input, output and reasoning token usage can all affect an invoice.
 
 ## Dark data: why the model predicts only a little
 
-Our regressions that use only the 11 question labels are close to a coin flip at the level of each AI model (average AUC about 0.54 in 5-fold cross-validation, `docs/05`). Knowing **who the opponent is** lifts it to about 0.63. The reason is not a coding error: the data we would need to predict better was **never recorded**, or **cannot be used**. This is what the *Dark Data* book calls data we do not have (Hand, 2020).
+Our regressions that use only the 11 question labels are close to a coin flip at the level of each AI model (average AUC about 0.54 in 5-fold cross-validation, `docs/05`). Knowing **who the opponent is** lifts it to about 0.63. Some potentially informative details are absent from the analysis file. Others, such as response length, become available only after the model answers. This is what the *Dark Data* book calls data we do not have (Hand, 2020).
 
 | Missing data | Why it would help | Why we do not have it |
 |---|---|---|
-| The **text of the question** | 11 yes/no labels are a very rough summary of what was asked | Our CSV keeps only the vote information; the labels were made by another AI from the text |
+| The **text of the question** | Eleven binary labels summarize only part of what was asked | The analysis CSV keeps the vote metadata and AI-generated labels. The source dataset contains the text |
 | **Who votes** (job, expertise, country) | An expert and a casual user judge answers differently | LMArena voters are anonymous |
 | **Why** they voted | Correctness, tone and speed are mixed in one click | The vote is a single choice with no reason |
 | **The answer itself** (length, format, quality) | People pick the longer answer 61.8% of the time | Known only **after** the model answers, so it can never be a predictor |
 | **Language and context** of the user | A model can be strong in English and weak in Polish | Only partly recorded (`language` is "und" for many votes) |
 | **Company use cases** | Our client's real questions are not a public arena | No company data in this project |
 
-So the low predictive power tells the client something useful: **the question type alone does not decide which model wins; a few top models win almost everywhere**. That is why the value for the client is the **price-aware top 3**, not the ranking alone.
+Question labels alone separated wins and losses only weakly for the individual models. A price-aware shortlist gives a company specific candidates to test on its own prompts.
 
 # How to replicate
 
@@ -412,16 +448,22 @@ how the long table is built from the raw vote CSV, and
 
 # Use of AI tools
 
-> **TO DO (all):** the syllabus asks us to cite AI-generated content (MLA or APA). Each member lists the tools used and for what. Example: Claude (Anthropic) helped write the price scripts, the data and price sections of this paper, and the appendix; all numbers come from the R code in the repository.
+The repository documents the following assistance. The team checked the
+reported figures against the published R outputs.
 
-Nessim used OpenAI Codex to draft and verify the model, results and
-reproduction sections. The numbers are generated from the team's published
-R outputs.
+- **Jaime Fridzon** used Claude Code for the final project plan and task documentation.
+- **Mark Benzaquen** used Claude for the dashboard v2, its verification script, and the team guide.
+- **Marco Fnounou** used Claude for his white paper sections, the technical appendix, and the dashboard price check.
+- **Eli Wulfsohn** used ChatGPT/Codex for the opponent-strength analysis.
+- **Nessim Betesh** used OpenAI Codex to draft and verify the model, results,
+  and reproduction sections and to prepare the executive summary, business
+  framing, and limitations for team review.
 
 # References
 
+- Anthropic. (2026). *Claude* [AI assistant]. https://claude.ai/
+- BerriAI. (2025). *LiteLLM model prices and context window* [Data file, version of July 24, 2025]. GitHub. https://github.com/BerriAI/litellm
 - Chiang, W.-L., et al. (2024). *Chatbot Arena: An open platform for evaluating LLMs by human preference*. arXiv:2403.04132.
 - Hand, D. J. (2020). *Dark Data: Why What You Don't Know Matters*. Princeton University Press.
 - LMArena. (2025). *arena-human-preference-140k* [Data set]. Hugging Face. https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k
-- BerriAI. (2025). *LiteLLM model prices and context window* [Data file, version of July 24, 2025]. GitHub. https://github.com/BerriAI/litellm
 - OpenAI. (2026). *Codex* [AI coding assistant]. https://openai.com/codex/
