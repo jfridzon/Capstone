@@ -138,11 +138,164 @@ That gives `r f(2 * nrow(filtrados))` rows for the `r f(nrow(filtrados))` votes.
 
 # Models and how they were developed
 
-> **TO DO (Nessim):** response (`won`), 11 predictors, `glm(..., family = binomial)` per model. Why 48 regressions first and the big model (Bradley-Terry with covariates) second (professor, 10/26). How to read one coefficient. Ties: 0/1 vs 0.5. Ridge as a variant. Use `R/02`, `R/07`, `R/20`.
+## One logistic regression per AI model
+
+We first fit one binomial logistic regression per AI model. The outcome
+`won` is 1 when that model wins a decisive vote and 0 when it loses. Each
+regression uses the same eleven yes/no question labels listed above and
+only the rows for its own model. We use `glm(..., family = binomial())`
+with the logit link in `R/02_regresiones_por_modelo.R`.
+
+The intercept is the fitted log-odds of winning when all eleven labels are
+off. A feature coefficient is the change in log-odds when that label is
+on, holding the other labels fixed. Exponentiating the coefficient gives
+the odds ratio.
+
+```{r nessim-example-coefficient}
+coeff <- read.csv(file.path(raiz, "R/resultados/coeficientes_por_modelo.csv"))
+gemini_code <- subset(coeff, modelo == "gemini-2.5-pro" & termino == "is_codeTRUE")$estimado
+stopifnot(length(gemini_code) == 1L, is.finite(gemini_code))
+```
+
+For example, Gemini 2.5 Pro's coding coefficient is
+`r f(gemini_code, 3)`, an odds ratio of `r f(exp(gemini_code), 3)`.
+With the other labels fixed, the model estimates lower win odds on coding
+questions. The coefficient describes an association in the historical votes.
+The separate regressions make these feature effects visible for each model
+and provide the scores used in the recommender.
+
+For a head-to-head comparison we evaluate both models on the same set of
+labels. If the two fitted logits are `eta_A` and `eta_B`,
+`R/11_auc_proc.R` calculates `P(A wins) = plogis(eta_A - eta_B)` on a
+decisive vote. For the budget recommender, `top3()` averages each model's
+own fitted win probabilities across historical questions with the selected
+labels and then filters models by eligibility and price.
+
+## A joint Bradley–Terry model
+
+The second approach models the two opponents in one regression with one row
+per vote. Each AI model has a baseline strength and an adjustment for each
+question label. A vote's logit is the difference between the two models'
+strengths for that question. Claude Opus 4 is the reference model.
+The joint model uses ridge shrinkage on the model-by-label effects.
+Baseline strengths are unpenalized. The penalty is selected using only
+the training folds (`R/07_bradley_terry_covariables.R`,
+`R/20_regresion_grande_cv.R`).
+
+The 0/1 version fits decisive wins and losses. The half-point version adds
+ties and votes marked “both bad” as 0.5 during training. Both versions
+are evaluated on the same decisive test votes, so their AUCs can be
+compared directly.
 
 # Results
 
-> **TO DO (Nessim and Mark):** AUC ladder (coin 0.5, labels only, opponent only, labels + opponent), table of the 48 AUCs (5 folds + mean), 48 vs big model vs general ranking per vote, confusion matrix (`R/21`), A vs B example. Read the numbers from `R/resultados/` with R chunks, like section 7.
+## Held-out performance per vote
+
+AUC measures how well a score ranks wins above losses. We report each
+held-out fold and the mean across the five folds. The in-sample estimates
+are included for reference. The general ranking uses each model's win
+rate estimated on the training folds.
+
+```{r nessim-vote-auc}
+comp <- read.csv(file.path(raiz, "R/resultados/regresion_grande_cv_2026-11-18",
+                           "comparacion_por_voto.csv"))
+stopifnot(identical(comp$fold, c("all", as.character(1:5), "mean")))
+knitr::kable(data.frame(
+  Evaluation = c("All data (in sample)", paste("Fold", 1:5), "Mean of five folds"),
+  Votes = f(comp$n_votes),
+  `48 regressions` = f(comp$auc_48_regresiones, 4),
+  `Bradley–Terry (0/1)` = f(comp$auc_big_01, 4),
+  `Bradley–Terry (half points)` = f(comp$auc_big_05, 4),
+  `General ranking` = f(comp$auc_ranking_general, 4),
+  check.names = FALSE
+), row.names = FALSE)
+```
+
+The 48 regressions improve on the general ranking in each fold. The joint
+model adds a small gain over the 48 regressions on these held-out votes.
+Its two versions have similar AUCs.
+
+## Held-out performance per AI model
+
+Here the question is whether each model's own score ranks its wins above
+its losses. The table averages AUC across AI models. Opponent strength is
+the opponent's win rate computed only from training data. The largest
+gain comes from knowing the opponent. The question labels add a smaller
+gain when opponent strength is already included.
+
+```{r nessim-model-auc}
+ladder <- read.csv(file.path(raiz, "R/resultados/fuerza_rival/escalera_auc.csv"))
+knitr::kable(data.frame(
+  Method = ladder$Method,
+  `All data (in sample)` = f(ladder$All_data, 4),
+  `Mean of five folds` = f(ladder$Mean_CV, 4),
+  check.names = FALSE
+), row.names = FALSE)
+```
+
+<details>
+<summary>Fold AUCs for all 48 separate regressions</summary>
+
+```{r nessim-auc-48}
+by_model <- read.csv(file.path(raiz, "R/resultados/auc/por_modelo.csv"))
+cv_rows <- subset(by_model, scenario == "cv5")
+auc_wide <- xtabs(auc ~ model + fold, cv_rows, na.action = na.fail)
+auc_wide <- auc_wide[, c(as.character(1:5), "mean")]
+stopifnot(identical(dim(auc_wide), c(48L, 6L)), all(is.finite(cv_rows$auc)),
+          all(table(cv_rows$model, cv_rows$fold) == 1L))
+colnames(auc_wide) <- c(paste("Fold", 1:5), "Mean of five folds")
+auc_wide <- auc_wide[order(-auc_wide[, 6], rownames(auc_wide)), ]
+knitr::kable(data.frame(Model = rownames(auc_wide),
+                        apply(auc_wide, 2, f, d = 4), check.names = FALSE),
+             row.names = FALSE)
+```
+
+</details>
+
+## Classification at a 0.5 threshold
+
+We predict a win for A when its probability exceeds 0.5. The counts below
+sum the five held-out folds, with “A wins” as the positive class.
+
+```{r nessim-confusion}
+cm <- read.csv(file.path(raiz, "R/resultados/matriz_confusion",
+                         "matriz_confusion_por_voto.csv"))
+cm <- subset(cm, scenario == "cv5" & fold == "total")
+knitr::kable(data.frame(
+  Method = cm$method,
+  TP = f(cm$TP), FP = f(cm$FP), FN = f(cm$FN), TN = f(cm$TN),
+  Accuracy = f(cm$accuracy, 4), Precision = f(cm$precision, 4),
+  Recall = f(cm$recall, 4)
+), row.names = FALSE)
+```
+
+## A head-to-head example
+
+We compare Gemini 2.5 Pro (A) and o3 (B) on a coding question that also
+requires problem solving. In this example the other nine labels are off.
+Each model's logit is its intercept plus the two active coefficients.
+
+```{r nessim-head-to-head}
+ids <- c("gemini-2.5-pro", "o3-2025-04-16")
+active_terms <- c("(Intercept)", "is_codeTRUE", "problem_solvingTRUE")
+example <- subset(coeff, modelo %in% ids & termino %in% active_terms)
+example_terms <- xtabs(estimado ~ termino + modelo, example)
+stopifnot(nrow(example) == length(ids) * length(active_terms))
+logits <- colSums(example_terms[active_terms, ids])
+p_a <- plogis(logits[1] - logits[2])
+knitr::kable(data.frame(
+  Side = c("A", "B"), Model = ids,
+  Logit = f(logits, 4),
+  `Estimated win probability` = paste0(f(100 * c(p_a, 1 - p_a), 1), "%"),
+  check.names = FALSE
+), row.names = FALSE)
+```
+
+The head-to-head example is a model prediction on the specified question
+profile. The budget ranking uses a different score that averages each
+model’s own predictions over matching historical questions.
+
+<!-- Mark: review the shared results section and add any dashboard findings. -->
 
 # Prices and the best model for each budget
 
@@ -229,19 +382,40 @@ So the low predictive power tells the client something useful: **the question ty
 
 # How to replicate
 
-> **TO DO (Nessim, check):** open `Capstone.Rproj` in RStudio, run the scripts in this order, packages needed, time it takes.
+Open `Capstone.Rproj` in RStudio from a complete clone of the project.
+Knit `reporte/white_paper.Rmd` to HTML. It reads the checked-in data and
+result tables. Rendering requires `rmarkdown`, `knitr` and Pandoc, which
+ships with RStudio.
 
-```r
-source("R/01_preparar_datos.R")          # long table (2 rows per vote)
-source("R/02_regresiones_por_modelo.R")  # the 48 regressions and top3()
-source("R/11_auc_proc.R")                # AUC with pROC, 5-fold by session
-source("R/05_precios_modelos.R")         # price table (needs internet, jsonlite)
-source("R/12_top3_por_precio.R")         # top 3 within each budget
+The following commands reproduce the technical results from the archived
+input tables. Run them from the repository root in a fresh working copy.
+The scripts save their outputs under `R/resultados/`. Keep
+`R/resultados/auc/folds_5.csv` in place so the comparisons use the published
+session split. The required analysis packages are `pROC`, `Matrix`,
+`glmnet` and `MASS`.
+
+```sh
+Rscript --vanilla R/02_regresiones_por_modelo.R
+Rscript --vanilla R/11_auc_proc.R
+Rscript --vanilla R/20_regresion_grande_cv.R
+Rscript --vanilla R/19_fuerza_rival.R
+Rscript --vanilla R/21_matriz_confusion.R
+Rscript --vanilla R/13_sensibilidad_auc_roc.R
+Rscript --vanilla R/12_top3_por_precio.R
 ```
+
+The longer steps are the cross-validation and model fitting. The report
+itself reads those results directly. `R/01_preparar_datos.R` documents
+how the long table is built from the raw vote CSV, and
+`R/05_precios_modelos.R` documents the source of the historical prices.
 
 # Use of AI tools
 
 > **TO DO (all):** the syllabus asks us to cite AI-generated content (MLA or APA). Each member lists the tools used and for what. Example: Claude (Anthropic) helped write the price scripts, the data and price sections of this paper, and the appendix; all numbers come from the R code in the repository.
+
+Nessim used OpenAI Codex to draft and verify the model, results and
+reproduction sections. The numbers are generated from the team's published
+R outputs.
 
 # References
 
@@ -249,3 +423,4 @@ source("R/12_top3_por_precio.R")         # top 3 within each budget
 - Hand, D. J. (2020). *Dark Data: Why What You Don't Know Matters*. Princeton University Press.
 - LMArena. (2025). *arena-human-preference-140k* [Data set]. Hugging Face. https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k
 - BerriAI. (2025). *LiteLLM model prices and context window* [Data file, version of July 24, 2025]. GitHub. https://github.com/BerriAI/litellm
+- OpenAI. (2026). *Codex* [AI coding assistant]. https://openai.com/codex/
