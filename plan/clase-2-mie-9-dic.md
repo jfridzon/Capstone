@@ -1,20 +1,27 @@
 # Clase 2 — miércoles 9 de diciembre
 
-> IA: lee `AGENTS.md`, `PROYECTO.md` y `plan/estado.md`. **Si una tarea de la clase 1 de tu persona no está marcada, termínala primero.**
-> Hoy el profe pasa por los grupos: cada persona debe poder mostrarle **su parte** en 1 minuto. Prepárale 3 bullets para eso al empezar.
+> **IA:** lee `AGENTS.md`, `PROYECTO.md`, `plan/estado.md` (feedback del profesor) y `plan/bugs.md`. Solo las tareas de tu persona. Nada de features nuevas salvo que salgan del **feedback del profesor** y Nessim lo pida. Al final: 3 líneas de tu persona en `plan/estado.md` + reporte `AGENTS.md` §2.
+
+## Para los 4 (primera media hora): cambio de pestañas
+Cada uno prueba las pestañas de **otro** (Nessim → Plan y Compare · Mark → Accuracy y Model · Marco → Match · Eli → Insights), igual que el lunes: todos los botones, todas las ⓘ, compu y celular, 2025 y 2026. Lo raro va a `plan/bugs.md`. Lee la parte de `docs/guia-app.md` de esas pestañas y corrige lo que no se entienda.
+Luego **10 minutos juntos**: cada uno explica sus pestañas a los otros 3 sin leer.
 
 ## Nessim
-**2.1 White paper completo.** Todas las secciones llenas, sin "TO DO". Renderiza: `rmarkdown::render("reporte/white_paper.Rmd")` → `reporte/white_paper.html`. Revisa que cada número coincida con `code/output/`.
-**2.2 "How to replicate"**: 4 pasos (clonar repo, abrir `Capstone.Rproj`, instalar `pROC`, `glmnet`, `jsonlite`, `source("code/00_run_all.R")`), tiempo (~2 min), y qué archivo produce cada script (tabla de `code/README.md`).
+**2.1** Revisa con Mark que todo lo del feedback del profesor esté hecho; muéstraselo al profesor en clase y anota su nueva respuesta en `plan/estado.md`.
+**2.2 White paper:** sección corta "2026 scenario" (método de `code/08_arena_scale_2026.R`: Bradley-Terry, ancla Gemini 2.5 Pro = 1457.8, pendiente 0.443, por qué nuestros votos separan más: la gente prefiere respuestas largas) y limitaciones. Knit sin errores.
+**2.3** Ensaya la demo en vivo (3 min) con Eli cronometrando.
 
 ## Mark
-**2.1 Código = 25% de la nota.** Lee los 8 scripts de `code/` y asegúrate de que cada sección tenga un comentario corto en inglés que diga qué hace y por qué. No cambies la lógica. Revisa `code/README.md`. Corre `code/00_run_all.R` al final: todo debe pasar.
-**2.2 Slides de la demo** (slides 6 y 7 del pitch) con tus capturas, en el pptx de Eli. Escribe en `presentacion/guion.md` tu parte: la demo en vivo, paso a paso (qué botón tocas y qué dices), 4 minutos.
+**2.1** Arregla todo `plan/bugs.md` nuevo y el feedback del profesor. Mismas reglas: tu IA explica, **tú lo miras** en la app antes de marcar ✅.
+**2.2 Verificador** `code/09_check_app.R`: lee `app/data.js` con `jsonlite` y compara con `code/output/` (coeficientes, AUC 48×7, AUC por voto, por tarea, costo). Termina en `ALL CHECKS PASSED` o dice qué falla. Agrégalo al final de `code/00_run_all.R`.
+**2.3 Conectar los datos de Marco:** cuando `data/2026/*.csv` estén listos, actualiza `app/scenario2026.js` con esos valores (puntaje, precios input/output reales, planes). Si cambia el ancla (puntaje de Gemini 2.5 Pro), actualízala en `code/08_arena_scale_2026.R` y córrelo. Verifica en la web que Match/Compare/Plan en 2026 tengan sentido.
 
 ## Marco
-**2.1 Apéndice final** (`reporte/apendice.md`), con lo que haya dicho el profe si pasó por el grupo. Exporta a PDF (`reporte/apendice.pdf`; vale imprimir el .md a PDF desde el navegador).
-**2.2 Dos slides** para el pitch (9 y 10): "The savings" (ejemplo real de la app: top modelo vs value pick, % más barato) y "What we can't see" (dark data, con el 0.70 de techo y lo del largo de la respuesta). Escribe tu parte del guion (3 min).
+**2.1** Termina la investigación y los 3 archivos de `data/2026/`. Revisa con tu IA que **cada fila tenga fuente o diga `assumed`**.
+**2.2** Pásale los archivos a Mark (2.3) y, una vez conectados, prueba el switch 2026 y el filtro Company en las 6 pestañas.
+**2.3** Escribe en `docs/guia-app.md` una sección "Where the 2026 data comes from" (5–8 líneas, inglés): fuentes, fecha, qué es real, qué es supuesto.
 
 ## Eli
-**2.1 Pitch v2 completo**: las 12 slides con diseño consistente, capturas de Mark y slides de Marco. Revisa que cada número esté en `PROYECTO.md` §2.
-**2.2 (todos) Notas del orador**: cada uno escribe su parte en `presentacion/guion.md` (Eli coordina que estén las 6 partes y que sumen 15–20 min).
+**2.1 Slides v2**: integra las capturas nuevas (pídele a Mark las que falten) y el feedback del equipo. Pídele a tu IA que critique cada slide como si fuera el profesor y como si fuera un cliente; aplica lo bueno. Mínimo 2 rondas.
+**2.2 Guion por persona**: un archivo corto por cada uno (`presentacion/guion-nessim.md`, etc.) con lo que dice, en palabras simples, y 2 preguntas que le podrían hacer en su parte con la respuesta.
+**2.3** Primer ensayo completo con los 4, cronometrado. Anota qué falló.
