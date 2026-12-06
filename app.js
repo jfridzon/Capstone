@@ -179,14 +179,24 @@
       g += `<circle class="hit" cx="${X}" cy="${Y}" r="14" data-tip="<b>${esc(r.m.name)}</b><br>Win chance ${pct(r.p)} · ${cents(r.m.cost1000)} per answer"/>`;
       if (h) labels.push({ X, Y, text: (h === "value" ? "Value: " : "") + r.m.name + (r.m.est ? " (est.)" : ""), h });
     }
-    labels.sort((a, b) => a.Y - b.Y);
-    const rightL = labels.filter((l) => l.X > W * 0.6), colX = Math.min(...rightL.map((l) => l.X)) - 34;
-    labels.forEach((l) => (l.LY = l.X > W * 0.6 ? Math.max(l.Y + 4, T + 14) : l.Y + 4));
-    for (let i = 1; i < labels.length; i++) if (labels[i].LY - labels[i - 1].LY < 18) labels[i].LY = labels[i - 1].LY + 18;
-    for (const l of labels) {
-      const right = l.X > W * 0.6, tx = right ? colX : l.X + 14;
-      g += `<path d="M${l.X} ${l.Y} L${tx + (right ? 4 : -4)} ${l.LY - 4}" stroke="var(--ink-3)" stroke-width="1" fill="none"/>`;
-      g += `<text class="dlabel" x="${tx}" y="${l.LY}" text-anchor="${right ? "end" : "start"}" ${l.h === "value" ? 'fill="var(--good-ink)"' : ""}>${esc(l.text)}</text>`;
+    // place each label where it covers no dot and no other label (greedy, nearest spot first)
+    const dots = ptsAll.map((r) => ({ x: sx(lx(r.m.cost1000)), y: sy(r.p), r: hot[r.m.id] ? 10 : 7.5 })), placed = [];
+    const clash = (b) => b.x < L || b.x + b.w > W - R || b.y < T || b.y + b.h > H - B ||
+      dots.some((d) => d.x + d.r > b.x && d.x - d.r < b.x + b.w && d.y + d.r > b.y && d.y - d.r < b.y + b.h) ||
+      placed.some((p) => p.x < b.x + b.w + 4 && p.x + p.w + 4 > b.x && p.y < b.y + b.h + 2 && p.y + p.h + 2 > b.y);
+    const DY = [0, -18, 18, -36, 36, -54, 54, -72, 72, -90, 90, -108, 108];
+    for (const l of labels.sort((a, b) => (a.h === "value" ? -1 : 0) - (b.h === "value" ? -1 : 0) || a.Y - b.Y)) {
+      const w = l.text.length * 6.3 + 4; let pick = null;
+      for (const dy of DY) { for (const side of [1, -1, 0]) {
+        if (!side && Math.abs(dy) < 18) continue;
+        const x = side > 0 ? l.X + 13 : side < 0 ? l.X - 13 - w : Math.min(Math.max(l.X - w / 2, L), W - R - w), b = { x, y: l.Y + dy - 10, w, h: 14 };
+        if (!clash(b)) { pick = { ...b, side, dy }; break; } } if (pick) break; }
+      if (!pick) pick = { x: l.X + 13, y: l.Y - 10, w, h: 14, side: 1, dy: 0 };
+      placed.push(pick);
+      const ax = pick.side >= 0 ? pick.x : pick.x + pick.w, ay = pick.y + 10;
+      const lx2 = pick.side ? ax + (pick.side > 0 ? -3 : 3) : Math.min(Math.max(l.X, pick.x + 6), pick.x + pick.w - 6), ly2 = pick.side ? ay - 4 : pick.dy < 0 ? pick.y + pick.h + 1 : pick.y - 1;
+      if (pick.dy) g += `<path d="M${l.X} ${l.Y} L${lx2} ${ly2}" stroke="var(--ink-3)" stroke-width="1" fill="none"/>`;
+      g += `<text class="dlabel" x="${ax}" y="${ay}" text-anchor="${pick.side >= 0 ? "start" : "end"}" ${l.h === "value" ? 'fill="var(--good-ink)"' : ""}>${esc(l.text)}</text>`;
     }
     g += `<text class="tick" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Price per answer, pay per use (log scale) →</text>`;
     g += `<text class="tick" transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">Win chance →</text>`;
