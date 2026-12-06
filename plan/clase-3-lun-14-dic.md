@@ -7,7 +7,7 @@ Cada uno recorre **toda** la app una última vez (las 6 pestañas, compu y celul
 
 ## Nessim
 **3.1** Muestra al profesor la versión final y la sección 2026 del white paper. Anota su respuesta.
-**3.2** White paper final: knit, revisa que cada número coincida con `code/output/`, entrega.
+**3.2** White paper y **apéndice** finales: knit, revisa que cada número coincida con `code/output/` (Marco te ayuda), PDF del apéndice.
 **3.3** Ensayo de la demo final y de las preguntas técnicas (tú respondes las técnicas en la presentación).
 
 ## Mark
@@ -17,7 +17,8 @@ Cada uno recorre **toda** la app una última vez (las 6 pestañas, compu y celul
 
 ## Marco
 **3.1** Cruza **cada número de las slides** de Eli con `code/output/` y `data/2026/`. Lista lo que no coincide en `plan/estado.md` y díselo a Eli.
-**3.2** Revisa que `data/2026/README.md` y la guía digan la fecha correcta de los datos.
+**3.2** Revisa los números del apéndice de Nessim contra `code/output/`, y que `data/2026/README.md` y la guía digan la fecha correcta.
+**3.3** Arma `entrega-final/` (pptx, pdf, white paper, apéndice, link de la app y del repo) para el email.
 
 ## Eli
 **3.1 Slides finales** con las correcciones de Marco. Exporta también a PDF.

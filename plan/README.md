@@ -7,10 +7,11 @@
 | Entregable (nota) | Archivo final | Dueño | Ayuda |
 |---|---|---|---|
 | Presentación tipo pitch, 15–20 min (30%) | `presentacion/ModelMatch_pitch.pptx` + `presentacion/guion.md` | **Eli** | Mark (capturas de la app) |
-| Apéndice técnico, 6 preguntas (15%) | `reporte/apendice.md` (y su PDF) | **Marco** | Nessim |
+| Apéndice técnico (15%): las respuestas técnicas que el pitch no da (el profe pidió pitch simple + lo técnico aparte) | `reporte/apendice.md` (y su PDF) | **Nessim** | Marco revisa números |
+| Datos 2026 reales (fuentes + supuestos marcados) | `data/2026/` → `app/scenario2026.js` | **Marco** | Mark conecta |
 | White paper (30%) | `reporte/white_paper.Rmd` → `reporte/white_paper.html` | **Nessim** | Marco |
 | Código comentado (25%) | `code/` (ya está) + `code/README.md` | **Mark** | Nessim |
-| La app (el producto que se muestra) | `app/` → https://jfridzon.github.io/Capstone/ | **Mark** | — |
+| La app (el producto que se muestra) | `app/` → https://jfridzon.github.io/Capstone/ | **Mark** arregla · **los 4** la prueban (`plan/bugs.md`) | Nessim se la muestra al profe |
 | Paquete para el email | `entrega-final/` | **Marco** | todos |
 
 ## Calendario
@@ -26,8 +27,8 @@
 | Parte | Quién | Min |
 |---|---|---|
 | 1. El problema y la idea | Jaime | 3 |
-| 2. Demo de la app en vivo | Mark | 4 |
-| 3. Los datos y el modelo (simple) | Nessim | 3 |
+| 2. Demo de la app en vivo | Nessim | 4 |
+| 3. Los datos y el modelo (simple) | Mark | 3 |
 | 4. ¿Qué tan preciso es? (3 niveles) | Eli | 3 |
 | 5. Precio y ahorro + límites (dark data) | Marco | 3 |
 | 6. Cierre y recomendación | Jaime | 1 |

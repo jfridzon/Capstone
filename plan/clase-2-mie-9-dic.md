@@ -9,7 +9,8 @@ Luego **10 minutos juntos**: cada uno explica sus pestañas a los otros 3 sin le
 ## Nessim
 **2.1** Revisa con Mark que todo lo del feedback del profesor esté hecho; muéstraselo al profesor en clase y anota su nueva respuesta en `plan/estado.md`.
 **2.2 White paper:** sección corta "2026 scenario" (método de `code/08_arena_scale_2026.R`: Bradley-Terry, ancla Gemini 2.5 Pro = 1457.8, pendiente 0.443, por qué nuestros votos separan más: la gente prefiere respuestas largas) y limitaciones. Knit sin errores.
-**2.3** Ensaya la demo en vivo (3 min) con Eli cronometrando.
+**2.3 Apéndice técnico v1** (`reporte/apendice.md`, inglés, 15% de la nota): las preguntas técnicas que el profe haría y el pitch no responde, cada una en ≤120 palabras con su número y de qué CSV sale: qué predecimos y con qué; cómo validamos (5-fold por sesión + julio); por qué 0.69 por voto pero 0.97 por tarea (techo ≈0.70); por qué 48 regresiones y no un modelo grande; empates; dark data; cómo se construye el escenario 2026. Que lo puedas explicar tú, no solo tu IA.
+**2.4** Ensaya la demo en vivo (3 min) con Eli cronometrando.
 
 ## Mark
 **2.1** Arregla todo `plan/bugs.md` nuevo y el feedback del profesor. Mismas reglas: tu IA explica, **tú lo miras** en la app antes de marcar ✅.
