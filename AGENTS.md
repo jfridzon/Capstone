@@ -77,7 +77,10 @@ Reglas del formato:
 | **Código final** (lo que se entrega, 25% de la nota) | `code/` → correr `source("code/00_run_all.R")` |
 | Resultados (todos los números oficiales) | `code/output/` |
 | **La app ModelMatch** (el producto; antes "Arena Guide") | `app/index.html` · publicada en https://jfridzon.github.io/Capstone/ (se republica sola ~1 min después de cualquier cambio en `app/`, workflow `pages.yml`) |
+| **Errores de la app** (cualquiera los anota, **Mark** los arregla y marca ✅) | `plan/bugs.md` |
+| Guía de uso de la app (cada uno escribe la parte de sus pestañas) | `docs/guia-app.md` |
+| Datos 2026 reales (Marco; Mark los conecta a `app/scenario2026.js`) | `data/2026/` |
 | White paper | `reporte/white_paper.Rmd` |
 | Apéndice técnico | `reporte/apendice.md` |
 | Presentación | `presentacion/` |
-| Historial (scripts y docs de oct–nov, ya no se tocan) | `R/`, `docs/`, `app/mvp/`, `entregas/` |
+| Historial (scripts y docs de oct–nov, ya no se tocan) | `R/`, `docs/` (salvo `docs/guia-app.md` y `docs/screenshots/`), `app/mvp/`, `entregas/` |
