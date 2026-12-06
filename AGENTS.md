@@ -61,7 +61,7 @@ Reglas del formato:
 ## 4. Reglas que no se rompen
 
 1. **Las decisiones ya están tomadas** (están en `PROYECTO.md`, sección "Decisiones"). No las cambies ni las reabras. Si crees que algo está mal, escríbelo en `plan/estado.md` bajo "Dudas para Jaime" y sigue.
-2. **No inventes números.** Todo número sale de `code/output/` (o de `app/data.js`, que sale de lo mismo). Si calculas algo nuevo, el código va en `code/` y el resultado en `code/output/`.
+2. **No inventes números.** Todo número sale de `code/output/` (o de `app/data.js`, que sale de lo mismo). Si calculas algo nuevo, el código va en `code/` y el resultado en `code/output/`. **Única excepción:** el escenario 2026 de la app (`app/scenario2026.js`): modelos y planes nuevos **estimados** (modelo 2025 parecido + ganancia supuesta). Siempre se presenta como "est." y nunca se mezcla con las pruebas de precisión.
 3. **No borres trabajo de otros** ni hagas `force push` (GitHub lo bloquea de todas formas). `R/`, `docs/` y `entregas/` son el historial: no se borran.
 4. **Solo predictores que se conocen ANTES de que la IA responda.** El largo de la respuesta, el formato, etc. **nunca** son predictores (el profe lo exigió desde la Fase 1).
 5. **Idiomas:** todo lo que ve el profesor o el "cliente" (presentación, apéndice, white paper, app, comentarios del código) va **en inglés simple**. Lo interno del equipo (`plan/`, `PROYECTO.md`) va en español.
@@ -76,7 +76,7 @@ Reglas del formato:
 | Qué hace cada uno en cada clase | `plan/` (y el checklist en `plan/estado.md`) |
 | **Código final** (lo que se entrega, 25% de la nota) | `code/` → correr `source("code/00_run_all.R")` |
 | Resultados (todos los números oficiales) | `code/output/` |
-| **La app ModelMatch** (el producto; antes "Arena Guide") | `app/index.html` · publicada en https://jfridzon.github.io/Capstone/ |
+| **La app ModelMatch** (el producto; antes "Arena Guide") | `app/index.html` · publicada en https://jfridzon.github.io/Capstone/ (se republica sola ~1 min después de cualquier cambio en `app/`, workflow `pages.yml`) |
 | White paper | `reporte/white_paper.Rmd` |
 | Apéndice técnico | `reporte/apendice.md` |
 | Presentación | `presentacion/` |
