@@ -282,6 +282,7 @@
         </section>
       </div>
     </div>
+    ${bestByCo()}
     <section class="card glass mt">
       <div class="card-head"><div><h2>Quality vs. price</h2><div class="sub">Each dot is an AI model, for ${esc(taskName())}.</div></div>${info("scatter")}</div>
       ${scatter(ok.filter((r) => inBudget(r.m)), hot)}
@@ -462,7 +463,7 @@
           ${upg ? `<li>Paying more (${esc(upg.name)}, ${priceText(upg)}) gets you to ${pct(upg.quality)}.</li>` : `<li>More expensive plans don't do better for you.</li>`}
         </ul>
       </section>
-      <section class="card glass mt"><div class="card-head"><div><h2>Every option</h2><div class="sub">Sorted by how good it is for your work. ≈ = message limits are estimates.</div></div></div>
+      <section class="card glass mt"><div class="card-head"><div><h2>Every option</h2><div class="sub">A <b>plan</b> is what you pay for; the <b>model</b> (grey, under each plan) is the AI you get. Sorted by how good it is for your work. ≈ = message limits are estimates.</div></div></div>
         <div class="opts">${sorted.map((o) => `
           <div class="opt ${o === p ? "pick" : ""} ${o.fits ? "" : "nofit"}" data-tip="<b>${esc(o.name)}</b><br>${o.kind === "api" ? `≈ ${(100 * o.perAnswer).toFixed(2)}¢ per answer × ${o.use || E.use} a day × ${DAYS} days${S.seats > 1 ? ` × ${S.seats} people` : ""}` : o.models.map((x) => `${esc(x.m.name)}: ${pct(x.q)} · ≈ ${x.lim >= 999 ? "no practical limit" : x.lim + " a day"}`).join("<br>")}">
             <i class="dot" style="background:${CO_COL[o.co] || "var(--neutral)"}"></i>
@@ -475,6 +476,13 @@
         ${more("How we calculate this", `<p><b>Win chance</b> is how often people preferred that model's answers on questions like yours, from our 48 logistic regressions (77,843 votes). For each plan we fill your daily messages with its best model first, up to the plan's limit, then the next model.</p><p><b>Plans</b>: list prices and message limits as of mid-2025, the period of the votes; limits are estimates because companies change them often. <b>Pay per use</b> = messages × the model's API cost per answer (median prompt and answer length × its token prices). ${S.seats > 1 ? "Team prices are per person." : ""}</p>`)}
       </section>
       <div class="mt" id="devOut">${expander("Building an app? Route by task", "Pay per use: the right model for each kind of question", devRouting())}</div>`;
+  }
+  function bestByCo() {
+    const best = {};
+    for (const m of models()) { if (!m.company) continue; const r = score(m, S.bits); if (!best[m.company] || r.p > best[m.company].p) best[m.company] = r; }
+    const rows = Object.entries(best).sort((a, b) => b[1].p - a[1].p).slice(0, 8);
+    return `<section class="card glass mt"><div class="card-head"><div><h2>Best from each company</h2><div class="sub">Already pay for one? Its best model for ${esc(taskName())}. Tap to filter.</div></div></div>
+      <div class="cos">${rows.map(([c, r]) => `<button class="co ${S.co === c ? "on" : ""}" data-pickco="${S.co === c ? "Any" : esc(c)}"><span class="dot" style="background:${CO_COL[c] || "var(--neutral)"}"></span><span class="cn">${esc(c)}</span><b>${esc(r.m.name)}</b><span class="cv"><em>${pct(r.p)}</em> · ${cents(r.m.cost1000)}</span></button>`).join("")}</div></section>`;
   }
   const coSelect = () => `<label class="ctl narrow"><span class="label">Company</span><select data-co><option value="Any" ${S.co === "Any" ? "selected" : ""}>Any company</option>${companies().map((c) => `<option ${S.co === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
   const mixPct = (k) => { const tot = TASKS.reduce((s, t) => s + (S.mix[t.k] || 0), 0) || 1; return pct((S.mix[k] || 0) / tot); };
@@ -521,6 +529,7 @@
     <div class="grid g2 mt">
       <section class="card glass rel">${info("prevalence")}<h2>What people ask</h2><div class="sub">Share of questions with each trait.</div>${hbars(prev, { max: 1 })}</section>
       <section class="card glass rel">${info("companies")}<h2>Who wins most</h2><div class="sub">Win rate in decisive votes, by company. Line = 50%.</div>
+        ${more("Why does one model win almost everything in 2025?", `<p>In April–July 2025, Gemini 2.5 Pro was #1 on the public LMArena leaderboard too, by a wide margin, so it tops most tasks here as well. Below #1 the order changes by task, and that is where the regressions add value: the runners-up, the value pick, and the best model from each company. In the 2026 view, today's leaders differ by task (Claude Opus 5.5 leads coding to a spec; Gemini 4 Carbon most others).</p>`)}
         ${hbars(comps.map((c) => ({ label: c.company, value: c.winRate, mark: 0.5, color: COL[c.company] || "var(--neutral)", tip: `<b>${c.company}</b>: ${pct(c.winRate, 1)} of ${int(c.games)} matchups (${c.models} models)` })), { max: 0.7 })}</section>
       <section class="card glass span2"><div class="card-head"><div><h2>Who gets shown</h2><div class="sub">Share of matchups each month, by company.</div></div>${info("shown")}</div>
         <div class="months">${N.monthly.map((m) => `<div class="mo"><span class="lab">${MON[m.month]}<small>${int(m.votes)} votes</small></span>${stacked(CO.map((c) => ({ name: c, value: m.share[c] || 0, color: COL[c] })), { h: 40 })}</div>`).join("")}</div>
@@ -734,6 +743,7 @@
     else if (d.usage) keep(() => (S.usage = d.usage));
     else if (d.seats) keep(() => (S.seats = +d.seats));
     else if (d.cobtn) keep(() => (S.co = d.cobtn));
+    else if (d.pickco) keep(() => (S.co = d.pickco));
   });
   document.addEventListener("change", (e) => {
     const t = e.target, d = t.dataset;

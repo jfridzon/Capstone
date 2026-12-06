@@ -454,3 +454,13 @@ svg text { font-family: var(--font); }
 .dlabel { paint-order: stroke; stroke: var(--glass-2); stroke-width: 4px; stroke-linejoin: round; }
 span.est, b .est, .name .est { color: #fff !important; -webkit-text-fill-color: #fff; }
 .hero .name .est { font-size: 13px; padding: 3px 9px; vertical-align: 7px; letter-spacing: 0; }
+
+.cos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.co { text-align: left; border: 1px solid var(--line); background: var(--glass-2); border-radius: 16px; padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink); display: grid; gap: 2px; position: relative; }
+.co .dot { position: absolute; top: 14px; right: 14px; width: 10px; height: 10px; border-radius: 50%; }
+.co .cn { font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+.co b { font-size: 15.5px; }
+.co .cv { font-size: 13px; color: var(--ink-2); }
+.co .cv em { font-style: normal; font-weight: 700; color: var(--ink); }
+.co.on { box-shadow: 0 0 0 2px var(--accent) inset; }
+@media (max-width: 820px) { .cos { grid-template-columns: 1fr 1fr; } }
