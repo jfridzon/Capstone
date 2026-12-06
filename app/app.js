@@ -22,22 +22,29 @@
   const bigMoney = (x) => (x >= 1e6 ? "$" + (x / 1e6).toFixed(1) + "M" : x >= 1e4 ? "$" + Math.round(x / 1e3) + "k" : x < 10 ? "$" + x.toFixed(2) : "$" + int(x));
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const byId = Object.fromEntries(D.models.map((m) => [m.id, m]));
-  // 2026 scenario (app/scenario2026.js): estimated models built from a 2025 proxy + an assumed Arena-score gain.
+  // 2026 scenario (app/scenario2026.js): today's models, placed with their real LMArena score (code/08_arena_scale_2026.R).
   const SC = window.SCENARIO;
   const ref = byId["gemini-2.5-pro"];
   const PROMPT_TOK = (ref.cost1000 * 1000 - ref.answerTokens * ref.priceOut) / ref.priceIn; // median prompt tokens
   const EST = (SC ? SC.models : []).map((x) => {
     const pr = byId[x.proxy];
     if (!pr) return null;
-    const shift = (x.gain * Math.LN10) / 400;
+    const sc = SC.scale, target = sc.anchor + (x.score - sc.anchor) / sc.slope; // today's points -> points in our votes
+    const shift = ((target - x.proxyScore) * Math.LN10) / 400;
+    const r = SC.ratio[x.company] || SC.ratio.default, pin = (4 * x.blended) / (3 + r), pout = r * pin;
     const ans = pr.answerTokens || ref.answerTokens;
-    return { ...pr, id: x.id, name: x.name, company: x.company, est: true, proxyName: pr.name, gain: x.gain,
+    return { ...pr, id: x.id, name: x.name, company: x.company, est: true, proxyName: pr.name, arena: x.score, shift,
       beta: [pr.beta[0] + shift, ...pr.beta.slice(1)], votes: 0, wins: 0, julyVotes: 999, reasoning: !!x.reasoning,
-      priceIn: x.priceIn, priceOut: x.priceOut, cost1000: ((PROMPT_TOK * x.priceIn + ans * x.priceOut) / 1e6) * 1000 };
+      priceIn: pin, priceOut: pout, cost1000: ((PROMPT_TOK * pin + ans * pout) / 1e6) * 1000 };
   }).filter(Boolean);
   EST.forEach((m) => (byId[m.id] = m));
   const ALL = D.models.concat(EST);
-  const models = () => (S.era === "2026" ? ALL : D.models);
+  const models = () => (S.era === "2026" && EST.length ? EST : D.models);
+  const inCo = () => models().filter((m) => S.co === "Any" || m.company === S.co);
+  const companies = () => [...new Set(models().map((m) => m.company).filter(Boolean))].sort();
+  // 2026: win chance is against a typical 2026 model (50% = average of today's models), not a 2025 one.
+  const center = {};
+  const offset = (bits) => { const k = bits.join(""); if (center[k] == null) center[k] = EST.reduce((s, m) => s + [1, ...bits].reduce((a, xi, i) => a + xi * m.beta[i], 0), 0) / (EST.length || 1); return center[k]; };
   const nm = (m) => esc(m.name) + (m.est ? ' <span class="est" title="2026 estimate">est.</span>' : "");
   const key = (bits) => bits.join("");
 
@@ -61,18 +68,18 @@
   // ---------- the model ----------
   function score(m, bits) {
     const x = [1, ...bits];
-    const eta = x.reduce((s, xi, i) => s + xi * m.beta[i], 0);
+    const eta = x.reduce((s, xi, i) => s + xi * m.beta[i], 0) - (m.est ? offset(bits) : 0);
     let v = 0;
     for (let i = 0; i < 12; i++) if (x[i]) for (let j = 0; j < 12; j++) v += x[i] * x[j] * m.vcov[i][j];
     const se = Math.sqrt(Math.max(v, 0));
     return { m, eta, p: plogis(eta), lo: plogis(eta - 1.96 * se), hi: plogis(eta + 1.96 * se) };
   }
-  const rank = (bits) => models().map((m) => score(m, bits)).sort((a, b) => b.p - a.p);
+  const rank = (bits) => inCo().map((m) => score(m, bits)).sort((a, b) => b.p - a.p);
 
   // ---------- state ----------
   const S = {
     bits: [...TASKS[0].bits], budget: Infinity, drawer: false, activeOnly: true, pricedOnly: true,
-    era: SC ? "2026" : "2025", a: SC ? "claude-opus-5-5" : "gemini-2.5-pro", b: SC ? "gpt-5-2" : "deepseek-r1-0528", focus: null, auc: "match", modelSeg: "calc", heatAll: false,
+    era: SC ? "2026" : "2025", co: "Any", a: SC ? "claude-opus-5-5" : "gemini-2.5-pro", b: SC ? "gemini-4-carbon" : "deepseek-r1-0528", focus: null, auc: "match", modelSeg: "calc", heatAll: false,
     mix: { coding: 40, codespec: 0, math: 10, writing: 10, expert: 30, advice: 0, factual: 0, simple: 10 }, usage: "daily", seats: 1, tol: 10,
   };
   if (!byId[S.a]) S.a = D.models[0].id;
@@ -205,7 +212,7 @@
     folds: ["Every fold", "5 held-out folds, fixed by session (seed 2026).", "Same test votes for the 48 regressions, the big Bradley–Terry model (glmnet ridge, 564 coefficients) and the general leaderboard.", "AUC per fold", "cv.glmnet(X, y, alpha = 0, family = \"binomial\", intercept = FALSE)", "04_big_model.R"],
     confidence: ["More sure = more right", "Out-of-sample predictions.", "Accuracy only on votes where max(p, 1 − p) is at least the threshold (selective accuracy).", "accuracy = mean(correct | confidence ≥ t)", "mean((p > .5) == won)[pmax(p, 1 - p) >= t]", "03_validate.R"],
     task: ["Per task", "Model × task × fold cells with 50+ votes.", "Does the predicted win rate rank the models that really win most on each task?", "AUC over cells; pairs ordered correctly", "roc(real_win_rate > .5, predicted_win_rate)", "03_validate.R"],
-    era: ["2025 measured vs. 2026 estimated", "2025: 77,843 real votes (Apr–Jul 2025), tested out of sample. 2026: app/scenario2026.js — newer models, list prices and today's plans.", "A 2026 model = the regression of its closest 2025 model, made uniformly stronger by an assumed Arena-score gain. Prices are list API prices; plan limits are estimates. 2026 numbers are never used in the accuracy tests.", "intercept_new = intercept_proxy + gain × ln(10) / 400", "beta_new <- beta_proxy; beta_new[1] <- beta_new[1] + gain * log(10) / 400", "07_export_app.R"],
+    era: ["2025 measured vs. 2026 estimated", "2025: 77,843 real votes (Apr–Jul 2025), tested out of sample. 2026: 21 current models with their real LMArena text score (Dec 4, 2026) and blended price; today's plans (≈ limits).", "Bradley–Terry on our votes puts 2025 models on Arena points, anchored at Gemini 2.5 Pro = 1457.8. Our raw votes spread models 1/0.443 times wider than today's style-controlled board (fitted on 2 models still listed). A 2026 model keeps its closest 2025 model's 11-trait pattern and moves up to its real score. Win chance is vs. a typical 2026 model. Never used in the accuracy tests.", "shift = (1457.8 + (score − 1457.8) / 0.443 − proxy_score) × ln(10) / 400", "bt <- glm(y ~ X - 1, family = binomial)  # +1 model A, −1 model B", "08_arena_scale_2026.R"],
     calc: ["0/1 calculator", "The fitted coefficients of all 48 regressions.", "Set each trait to 0 or 1; the score is the logistic formula, step by step.", "η = b0 + Σ bₖ·xₖ ; p = 1 / (1 + e^−η)", "predict(fit, newdata = profile, type = \"response\")", "02_fit_48_regressions.R"],
   };
   const info = (k) => `<button class="info" data-src="${k}" aria-label="Where does this come from?" title="Where does this come from?">i</button>`;
@@ -234,6 +241,7 @@
       <div class="controls glass">
         <label class="ctl"><span class="label">What is it for?</span>${taskSelect()}</label>
         <label class="ctl narrow"><span class="label">Price limit (pay per use)</span><select data-budget>${BUDGETS.map(([v, l]) => `<option value="${v}" ${v === S.budget ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        ${coSelect()}
         <button class="btn ${S.drawer ? "on" : ""}" data-drawer aria-expanded="${S.drawer}">${I.tune}Fine-tune</button>
         <div style="flex-basis:100%">${traitTags(S.bits)}</div>
       </div>
@@ -255,7 +263,7 @@
         <div class="nums">
           <div><div class="bignum">${pts(first.p)}<small>%</small></div><div class="cap">Win chance</div></div>
           <div><div class="midnum">${cents(first.m.cost1000)}</div><div class="cap">per answer, pay per use</div></div>
-          ${first.m.est ? `<div><div class="midnum" style="font-size:20px">${esc(first.m.proxyName)} + ${first.m.gain} pts</div><div class="cap">2026 estimate: its 2025 model, made stronger</div></div>` : `<div><div class="midnum">${int(first.m.votes)}</div><div class="cap">votes behind it</div></div>`}
+          ${first.m.est ? `<div><div class="midnum">${first.m.arena.toFixed(0)}</div><div class="cap">LMArena score today · strengths pattern from ${esc(first.m.proxyName)}</div></div>` : `<div><div class="midnum">${int(first.m.votes)}</div><div class="cap">votes behind it</div></div>`}
         </div>
         <div class="ci" data-tip="95% range: ${pct(first.lo)} to ${pct(first.hi)}"><span style="left:${100 * first.lo}%;right:${100 - 100 * first.hi}%"></span><b style="left:calc(${100 * first.p}% - 2px)"></b></div>
         <div class="cap">95% range ${pct(first.lo)}–${pct(first.hi)}${why.length ? ` · Strongest on ${why.map((w) => LABEL[w.p].toLowerCase()).join(" and ")}` : ""}</div>
@@ -363,7 +371,7 @@
     const use = USAGE.find((u) => u[0] === S.usage)[3];
     const q = (m) => tasks.reduce((s, t) => s + t.w * score(m, t.bits).p, 0);
     const opts = [];
-    for (const pl of (S.era === "2026" && SC ? SC.plans : PLANS)) {
+    for (const pl of (S.era === "2026" && SC ? SC.plans : PLANS).filter((p) => S.co === "Any" || p.co === S.co)) {
       // fill the day's messages with the plan's best models first, up to each limit
       const ms = pl.models.map(([id, lim]) => ({ m: byId[id], lim })).filter((x) => x.m).map((x) => ({ ...x, q: q(x.m) })).sort((a, b) => b.q - a.q);
       let left = use, sum = 0;
@@ -372,7 +380,7 @@
       opts.push({ kind: "plan", co: pl.co, name: pl.name, team: pl.team, monthly: pl.price * S.seats, quality: used ? sum / used : 0, fits: left === 0, cap: use - left, main: ms[0], models: ms });
     }
     // pay per use (API): best model, and the cheapest model within 3 points of it
-    const api = models().filter((m) => m.cost1000 != null && m.julyVotes >= 100).map((m) => ({ m, q: q(m) })).sort((a, b) => b.q - a.q);
+    const api = inCo().filter((m) => m.cost1000 != null && m.julyVotes >= 100).map((m) => ({ m, q: q(m) })).sort((a, b) => b.q - a.q);
     const perMonth = (m) => (use * DAYS * S.seats * m.cost1000) / 1000;
     const apiBest = api[0], apiValue = api.filter((x) => x.q >= apiBest.q - 0.03).sort((a, b) => a.m.cost1000 - b.m.cost1000)[0];
     opts.push({ kind: "api", co: "API", name: "Pay per use · " + apiBest.m.name, monthly: perMonth(apiBest.m), quality: apiBest.q, fits: true, main: apiBest, perAnswer: apiBest.m.cost1000 / 1000 });
@@ -381,7 +389,7 @@
     const best = fit[0];
     const pool = S.usage === "power" ? fit : fit.filter((o) => o.kind === "plan");
     const top = pool[0];
-    const pick = pool.filter((o) => o.quality >= top.quality - 0.02).sort((a, b) => a.monthly - b.monthly)[0];
+    const pick = pool.filter((o) => o.quality >= top.quality - 0.05).sort((a, b) => a.monthly - b.monthly)[0];
     const free = fit.filter((o) => o.monthly === 0).sort((a, b) => b.quality - a.quality)[0];
     return { opts, fit, best, pick, free, use, tasks };
   }
@@ -389,7 +397,7 @@
     const MIX_TASKS = TASKS.filter((t) => S.mix[t.k] > 0);
     const tot = MIX_TASKS.reduce((s, t) => s + (S.mix[t.k] || 0), 0) || 1;
     const w = Object.fromEntries(MIX_TASKS.map((t) => [t.k, (S.mix[t.k] || 0) / tot]));
-    const pool = models().filter((m) => m.cost1000 != null && m.julyVotes >= 100);
+    const pool = inCo().filter((m) => m.cost1000 != null && m.julyVotes >= 100);
     if (!pool.length) return null;
     const sc = Object.fromEntries(MIX_TASKS.map((t) => [t.k, pool.map((m) => score(m, t.bits)).sort((a, b) => b.p - a.p)]));
     const agg = (route) => ({ p: route.reduce((s, x) => s + w[x.t.k] * x.r.p, 0), cost: route.reduce((s, x) => s + w[x.t.k] * x.r.m.cost1000, 0), route });
@@ -468,6 +476,7 @@
       </section>
       <div class="mt" id="devOut">${expander("Building an app? Route by task", "Pay per use: the right model for each kind of question", devRouting())}</div>`;
   }
+  const coSelect = () => `<label class="ctl narrow"><span class="label">Company</span><select data-co><option value="Any" ${S.co === "Any" ? "selected" : ""}>Any company</option>${companies().map((c) => `<option ${S.co === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
   const mixPct = (k) => { const tot = TASKS.reduce((s, t) => s + (S.mix[t.k] || 0), 0) || 1; return pct((S.mix[k] || 0) / tot); };
   function viewPlan() {
     return `
@@ -481,6 +490,8 @@
         <div class="q"><div class="label">3 · For whom?</div>
           <div class="seg">${TEAM_SIZES.map((n) => `<button class="${S.seats === n ? "on" : ""}" data-seats="${n}">${n === 1 ? "Just me" : n}</button>`).join("")}</div>
           ${S.seats > 1 ? `<div class="cap">${S.seats} people, same kind of work</div>` : ""}</div>
+        <div class="q"><div class="label">4 · Already use one company? (optional)</div>
+          <div class="seg">${["Any", "OpenAI", "Anthropic", "Google"].map((c) => `<button class="${S.co === c ? "on" : ""}" data-cobtn="${c}">${c === "Any" ? "Any" : c}</button>`).join("")}</div></div>
       </section>
       <div id="planOut">${planOut()}</div>
     </div>`;
@@ -719,14 +730,16 @@
     else if (d.mseg) keep(() => (S.modelSeg = d.mseg));
     else if (t.hasAttribute("data-csv")) downloadCSV();
     else if (d.src) { const el = document.createElement("div"); el.id = "sheet"; el.innerHTML = sheet(d.src); document.body.appendChild(el); }
-    else if (d.era) keep(() => { S.era = d.era; if (!byId[S.a] || (S.era === "2025" && byId[S.a].est)) S.a = "gemini-2.5-pro"; if (S.era === "2025" && byId[S.b].est) S.b = "deepseek-r1-0528"; if (S.era === "2025" && S.focus && byId[S.focus].est) S.focus = null; })
+    else if (d.era) keep(() => { S.era = d.era; S.co = "Any"; S.focus = null; if (S.era === "2026") { S.a = "claude-opus-5-5"; S.b = "gemini-4-carbon"; } else { S.a = "gemini-2.5-pro"; S.b = "deepseek-r1-0528"; } if (!byId[S.a] || (S.era === "2025" && byId[S.a].est)) S.a = "gemini-2.5-pro"; if (S.era === "2025" && byId[S.b].est) S.b = "deepseek-r1-0528"; if (S.era === "2025" && S.focus && byId[S.focus].est) S.focus = null; })
     else if (d.usage) keep(() => (S.usage = d.usage));
     else if (d.seats) keep(() => (S.seats = +d.seats));
+    else if (d.cobtn) keep(() => (S.co = d.cobtn));
   });
   document.addEventListener("change", (e) => {
     const t = e.target, d = t.dataset;
     if (d.task != null) keep(() => { const k = TASKS.find((x) => x.k === t.value); if (k) S.bits = [...k.bits]; });
     else if (d.budget != null) keep(() => (S.budget = Number(t.value)));
+    else if (d.co != null) keep(() => (S.co = t.value));
     else if (d.active != null) keep(() => (S.activeOnly = t.checked));
     else if (d.priced != null) keep(() => (S.pricedOnly = t.checked));
     else if (d.pick) keep(() => (S[d.pick] = t.value));
