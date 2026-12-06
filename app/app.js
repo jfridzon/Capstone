@@ -18,9 +18,27 @@
   const f3 = (x) => Number(x).toFixed(3);
   const int = (x) => Math.round(x).toLocaleString("en-US");
   const money = (x) => (x == null ? "—" : x < 10 ? "$" + x.toFixed(2) : "$" + x.toFixed(1));
-  const bigMoney = (x) => (x >= 1e6 ? "$" + (x / 1e6).toFixed(1) + "M" : x >= 1e4 ? "$" + Math.round(x / 1e3) + "k" : "$" + int(x));
+  const cents = (c1000) => (c1000 == null ? "—" : c1000 / 10 >= 1 ? (c1000 / 10).toFixed(1) + "¢" : (c1000 / 10).toFixed(2) + "¢");
+  const bigMoney = (x) => (x >= 1e6 ? "$" + (x / 1e6).toFixed(1) + "M" : x >= 1e4 ? "$" + Math.round(x / 1e3) + "k" : x < 10 ? "$" + x.toFixed(2) : "$" + int(x));
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const byId = Object.fromEntries(D.models.map((m) => [m.id, m]));
+  // 2026 scenario (app/scenario2026.js): estimated models built from a 2025 proxy + an assumed Arena-score gain.
+  const SC = window.SCENARIO;
+  const ref = byId["gemini-2.5-pro"];
+  const PROMPT_TOK = (ref.cost1000 * 1000 - ref.answerTokens * ref.priceOut) / ref.priceIn; // median prompt tokens
+  const EST = (SC ? SC.models : []).map((x) => {
+    const pr = byId[x.proxy];
+    if (!pr) return null;
+    const shift = (x.gain * Math.LN10) / 400;
+    const ans = pr.answerTokens || ref.answerTokens;
+    return { ...pr, id: x.id, name: x.name, company: x.company, est: true, proxyName: pr.name, gain: x.gain,
+      beta: [pr.beta[0] + shift, ...pr.beta.slice(1)], votes: 0, wins: 0, julyVotes: 999, reasoning: !!x.reasoning,
+      priceIn: x.priceIn, priceOut: x.priceOut, cost1000: ((PROMPT_TOK * x.priceIn + ans * x.priceOut) / 1e6) * 1000 };
+  }).filter(Boolean);
+  EST.forEach((m) => (byId[m.id] = m));
+  const ALL = D.models.concat(EST);
+  const models = () => (S.era === "2026" ? ALL : D.models);
+  const nm = (m) => esc(m.name) + (m.est ? ' <span class="est" title="2026 estimate">est.</span>' : "");
   const key = (bits) => bits.join("");
 
   // ---------- tasks = real, frequent question profiles in the data (count = exact matches) ----------
@@ -38,8 +56,7 @@
   ];
   TASKS.forEach((t) => { const c = D.commonProfiles.find((x) => key(x.bits) === key(t.bits)); t.n = c ? c.n : null; });
   const taskOf = (bits) => TASKS.find((t) => key(t.bits) === key(bits));
-  const BUDGETS = [[Infinity, "Any budget"], [10, "Under $10"], [3, "Under $3"], [1, "Under $1"], [0.5, "Under $0.50"]];
-  const VOLUMES = [10000, 50000, 100000, 500000, 1000000];
+  const BUDGETS = [[Infinity, "No price limit"], [10, "Under 1¢ an answer"], [3, "Under 0.3¢ an answer"], [1, "Under 0.1¢ an answer"]];
 
   // ---------- the model ----------
   function score(m, bits) {
@@ -50,13 +67,13 @@
     const se = Math.sqrt(Math.max(v, 0));
     return { m, eta, p: plogis(eta), lo: plogis(eta - 1.96 * se), hi: plogis(eta + 1.96 * se) };
   }
-  const rank = (bits) => D.models.map((m) => score(m, bits)).sort((a, b) => b.p - a.p);
+  const rank = (bits) => models().map((m) => score(m, bits)).sort((a, b) => b.p - a.p);
 
   // ---------- state ----------
   const S = {
     bits: [...TASKS[0].bits], budget: Infinity, drawer: false, activeOnly: true, pricedOnly: true,
-    a: "gemini-2.5-pro", b: "deepseek-r1-0528", focus: null, auc: "match", modelSeg: "calc", heatAll: false,
-    volume: 100000, tol: 10, mix: { coding: 30, writing: 10, math: 10, expert: 15, advice: 15, factual: 10, simple: 10 },
+    era: SC ? "2026" : "2025", a: SC ? "claude-opus-5-5" : "gemini-2.5-pro", b: SC ? "gpt-5-2" : "deepseek-r1-0528", focus: null, auc: "match", modelSeg: "calc", heatAll: false,
+    mix: { coding: 40, codespec: 0, math: 10, writing: 10, expert: 30, advice: 0, factual: 0, simple: 10 }, usage: "daily", seats: 1, tol: 10,
   };
   if (!byId[S.a]) S.a = D.models[0].id;
   if (!byId[S.b]) S.b = D.models[1].id;
@@ -90,6 +107,7 @@
   // ---------- small UI helpers ----------
   const more = (title, body, open = false) => `<details class="more" ${open ? "open" : ""}><summary>${title}</summary><div class="body">${body}</div></details>`;
   const expander = (title, sub, body) => `<details class="card-x glass"><summary><div><h2>${title}</h2>${sub ? `<div class="sub" style="margin:4px 0 0">${sub}</div>` : ""}</div><span class="chev">${I.chev}</span></summary><div class="body">${body}</div></details>`;
+  const eraSeg = () => SC ? `<div class="era"><div class="seg"><button class="${S.era === "2025" ? "on" : ""}" data-era="2025">2025 · measured</button><button class="${S.era === "2026" ? "on" : ""}" data-era="2026">2026 · estimated</button></div>${info("era")}</div>` : "";
   const head = (h, p, right = "") => `<header class="head"><div><h1>${h}</h1>${p ? `<p>${p}</p>` : ""}</div>${right}</header>`;
   const taskSelect = (attr = "data-task") => {
     const t = taskOf(S.bits);
@@ -143,7 +161,7 @@
     const frontIds = new Set(front.map((r) => r.m.id));
     const medX = [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)], medY = [...ys].sort((a, b) => a - b)[Math.floor(ys.length / 2)];
     let g = `<rect x="${L}" y="${T}" width="${sx(medX) - L}" height="${sy(medY) - T}" rx="10" fill="var(--good)" opacity=".08"/><text x="${L + 10}" y="${T + 20}" font-size="12.5" font-weight="700" fill="var(--good-ink)">Sweet spot: better and cheaper</text>`;
-    for (let v = Math.ceil(x0); v <= x1; v++) g += `<line class="ax" x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H - B}"/><text class="tick" x="${sx(v)}" y="${H - B + 18}" text-anchor="middle">$${v >= 0 ? Math.pow(10, v) : Math.pow(10, v).toFixed(-v)}</text>`;
+    for (let v = Math.ceil(x0); v <= x1; v++) g += `<line class="ax" x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H - B}"/><text class="tick" x="${sx(v)}" y="${H - B + 18}" text-anchor="middle">${cents(Math.pow(10, v))}</text>`;
     for (let v = y0; v <= y1 + 1e-9; v += 0.05) g += `<line class="${Math.abs(v - y0) < 1e-9 ? "ax-base" : "ax"}" x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tick" x="${L - 8}" y="${sy(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`;
     g += `<polyline points="${front.map((r) => `${sx(lx(r.m.cost1000))},${sy(r.p)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5" opacity=".55"/>`;
     const labels = [];
@@ -151,19 +169,51 @@
       const X = sx(lx(r.m.cost1000)), Y = sy(r.p), h = hot[r.m.id];
       const fill = h === "value" ? "var(--good)" : h ? "var(--accent)" : frontIds.has(r.m.id) ? "var(--s1)" : "var(--neutral)";
       g += `<circle cx="${X}" cy="${Y}" r="${h ? 8 : 5.5}" fill="${fill}" stroke="var(--glass-2)" stroke-width="2" opacity="${h || frontIds.has(r.m.id) ? 1 : 0.75}"/>`;
-      g += `<circle class="hit" cx="${X}" cy="${Y}" r="14" data-tip="<b>${esc(r.m.name)}</b><br>Win chance ${pct(r.p)} · ${money(r.m.cost1000)} per 1,000 answers"/>`;
-      if (h) labels.push({ X, Y, text: (h === "value" ? "Value: " : "") + r.m.name, h });
+      g += `<circle class="hit" cx="${X}" cy="${Y}" r="14" data-tip="<b>${esc(r.m.name)}</b><br>Win chance ${pct(r.p)} · ${cents(r.m.cost1000)} per answer"/>`;
+      if (h) labels.push({ X, Y, text: (h === "value" ? "Value: " : "") + r.m.name + (r.m.est ? " (est.)" : ""), h });
     }
     labels.sort((a, b) => a.Y - b.Y);
-    for (let i = 1; i < labels.length; i++) if (labels[i].Y - labels[i - 1].Y < 16) labels[i].Y = labels[i - 1].Y + 16;
+    const rightL = labels.filter((l) => l.X > W * 0.6), colX = Math.min(...rightL.map((l) => l.X)) - 34;
+    labels.forEach((l) => (l.LY = l.X > W * 0.6 ? Math.max(l.Y + 4, T + 14) : l.Y + 4));
+    for (let i = 1; i < labels.length; i++) if (labels[i].LY - labels[i - 1].LY < 18) labels[i].LY = labels[i - 1].LY + 18;
     for (const l of labels) {
-      const right = l.X > W * 0.6;
-      g += `<text class="dlabel" x="${right ? l.X - 13 : l.X + 13}" y="${l.Y + 4}" text-anchor="${right ? "end" : "start"}" ${l.h === "value" ? 'fill="var(--good-ink)"' : ""}>${esc(l.text)}</text>`;
+      const right = l.X > W * 0.6, tx = right ? colX : l.X + 14;
+      g += `<path d="M${l.X} ${l.Y} L${tx + (right ? 4 : -4)} ${l.LY - 4}" stroke="var(--ink-3)" stroke-width="1" fill="none"/>`;
+      g += `<text class="dlabel" x="${tx}" y="${l.LY}" text-anchor="${right ? "end" : "start"}" ${l.h === "value" ? 'fill="var(--good-ink)"' : ""}>${esc(l.text)}</text>`;
     }
-    g += `<text class="tick" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Cost per 1,000 answers (log scale) →</text>`;
+    g += `<text class="tick" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Price per answer, pay per use (log scale) →</text>`;
     g += `<text class="tick" transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">Win chance →</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Win chance against cost">${g}</svg>
       <div class="legend"><span><i style="background:var(--accent)"></i>Top 3</span><span><i style="background:var(--good)"></i>Value pick</span><span><i style="background:var(--s1)"></i>Best for its price (dashed line)</span><span><i style="background:var(--neutral)"></i>Others</span></div>`;
+  }
+
+
+  // ---------- "Where does this come from?" sheets (for the professor) ----------
+  const R = (f) => `<a href="${GH}code/${f}" target="_blank" rel="noopener">code/${f}</a>`;
+  const SRC = {
+    hero: ["Win chance for one task", "77,843 decisive LMArena votes (Apr–Jul 2025); the votes each model played.", "One logistic regression per model (48), same 11 yes/no traits of the question as predictors. The task is a real, frequent combination of traits.", "win chance = 1 / (1 + e^−(b0 + Σ bₖ·xₖ)); 95% range = plogis(η ± 1.96·√(x′Vx))", "fit <- glm(won ~ is_code + math + … + technical_accuracy, family = binomial, data = votes_of_model)", "02_fit_48_regressions.R"],
+    price: ["Price per answer", "Public API prices (input / output per 1M tokens) with source and date; median prompt and answer length from the votes.", "Cost of a typical answer through the API.", "cost = (median prompt tokens × input price + model's median answer tokens × output price) / 1,000,000", "cost$usd_per_1000_answers <- (prompt_tok * usd_in + answer_tok * usd_out) / 1e6 * 1000", "06_prices_value.R"],
+    scatter: ["Quality vs. price", "Win chance (regressions) and price per answer (price table).", "Dashed line = Pareto frontier: models no other model beats on both quality and price.", "frontier: sort by price; keep a model if its win chance beats every cheaper one", "—", "06_prices_value.R"],
+    compare: ["Head to head", "The two models' regressions.", "Bradley–Terry logic: only the difference in strengths matters.", "P(A beats B) = 1 / (1 + e^−(η_A − η_B))", "plogis(predict(fit_A, q) - predict(fit_B, q))", "03_validate.R"],
+    plans: ["Is it worth paying?", "Win chances from the 48 regressions; plan prices and message limits as of mid-2025 (limits are estimates).", "For each plan, your daily messages go to its best model first, up to the limit, then the next model. Pay per use = messages × price per answer × 22 working days.", "quality = Σ messagesₘ × win chanceₘ / Σ messages", "—", "02_fit_48_regressions.R"],
+    prevalence: ["What people ask", "All 77,843 decisive questions.", "Share of questions where each trait is 1 (descriptive statistics).", "share = mean(trait == 1)", "colMeans(votes[decisive, predictors])", "07_export_app.R"],
+    companies: ["Who wins most", "Decisive votes, by the company of each model.", "Win rate = wins / matchups, for companies with 3,000+ matchups.", "win rate = mean(won)", "tapply(long$won, long$company, mean)", "07_export_app.R"],
+    shown: ["Who gets shown", "All 106,602 first votes (ties included), by month.", "Share of matchups by company: a measure of attention, not preference.", "share = appearances of company / all appearances, per month", "prop.table(table(month, company), 1)", "07_export_app.R"],
+    strengths: ["Strengths map", "The 48 × 11 regression coefficients.", "Each cell is bₖ: how a trait changes that model's log-odds of winning. eᵇ = odds ratio. Faded = not significant (Wald p ≥ 0.05).", "odds ratio = e^bₖ", "summary(fit)$coefficients", "02_fit_48_regressions.R"],
+    ceiling: ["AUC for one vote, and its ceiling", "Out-of-sample predictions, 5-fold cross-validation by voting session.", "AUC with pROC; DeLong test vs. the general leaderboard. Ceiling: votes simulated 200× from our own probabilities.", "AUC = P(score of a winner > score of a loser)", "roc(won, p_task); roc.test(roc_48, roc_general, method = \"delong\")", "03_validate.R"],
+    calibration: ["Calibration", "Out-of-sample predictions, grouped in 10 bins.", "Predicted chance vs. how often it happened.", "observed = mean(won) within each bin of predicted p", "tapply(won, cut(p, seq(0, 1, .1)), mean)", "03_validate.R"],
+    folds: ["Every fold", "5 held-out folds, fixed by session (seed 2026).", "Same test votes for the 48 regressions, the big Bradley–Terry model (glmnet ridge, 564 coefficients) and the general leaderboard.", "AUC per fold", "cv.glmnet(X, y, alpha = 0, family = \"binomial\", intercept = FALSE)", "04_big_model.R"],
+    confidence: ["More sure = more right", "Out-of-sample predictions.", "Accuracy only on votes where max(p, 1 − p) is at least the threshold (selective accuracy).", "accuracy = mean(correct | confidence ≥ t)", "mean((p > .5) == won)[pmax(p, 1 - p) >= t]", "03_validate.R"],
+    task: ["Per task", "Model × task × fold cells with 50+ votes.", "Does the predicted win rate rank the models that really win most on each task?", "AUC over cells; pairs ordered correctly", "roc(real_win_rate > .5, predicted_win_rate)", "03_validate.R"],
+    era: ["2025 measured vs. 2026 estimated", "2025: 77,843 real votes (Apr–Jul 2025), tested out of sample. 2026: app/scenario2026.js — newer models, list prices and today's plans.", "A 2026 model = the regression of its closest 2025 model, made uniformly stronger by an assumed Arena-score gain. Prices are list API prices; plan limits are estimates. 2026 numbers are never used in the accuracy tests.", "intercept_new = intercept_proxy + gain × ln(10) / 400", "beta_new <- beta_proxy; beta_new[1] <- beta_new[1] + gain * log(10) / 400", "07_export_app.R"],
+    calc: ["0/1 calculator", "The fitted coefficients of all 48 regressions.", "Set each trait to 0 or 1; the score is the logistic formula, step by step.", "η = b0 + Σ bₖ·xₖ ; p = 1 / (1 + e^−η)", "predict(fit, newdata = profile, type = \"response\")", "02_fit_48_regressions.R"],
+  };
+  const info = (k) => `<button class="info" data-src="${k}" aria-label="Where does this come from?" title="Where does this come from?">i</button>`;
+  function sheet(k) {
+    const [t, data, method, formula, code, file] = SRC[k];
+    return `<div class="sheet-bg" data-close></div><div class="sheet glass" role="dialog" aria-label="${esc(t)}">
+      <div class="sheet-head"><h2>${esc(t)}</h2><button class="sheet-x" data-close aria-label="Close">×</button></div>
+      <dl><dt>Data</dt><dd>${esc(data)}</dd><dt>Method</dt><dd>${esc(method)}</dd><dt>Formula</dt><dd class="tech-dd">${esc(formula)}</dd>${code !== "—" ? `<dt>In R</dt><dd class="tech-dd">${esc(code)}</dd>` : ""}<dt>Script</dt><dd>${R(file)} · output in <a href="${GH}code/output" target="_blank" rel="noopener">code/output/</a></dd></dl></div>`;
   }
 
   // ---------- MATCH ----------
@@ -183,7 +233,7 @@
     const controls = `
       <div class="controls glass">
         <label class="ctl"><span class="label">What is it for?</span>${taskSelect()}</label>
-        <label class="ctl narrow"><span class="label">Budget per 1,000 answers</span><select data-budget>${BUDGETS.map(([v, l]) => `<option value="${v}" ${v === S.budget ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label class="ctl narrow"><span class="label">Price limit (pay per use)</span><select data-budget>${BUDGETS.map(([v, l]) => `<option value="${v}" ${v === S.budget ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <button class="btn ${S.drawer ? "on" : ""}" data-drawer aria-expanded="${S.drawer}">${I.tune}Fine-tune</button>
         <div style="flex-basis:100%">${traitTags(S.bits)}</div>
       </div>
@@ -195,17 +245,17 @@
         </div></div>` : ""}`;
     if (!first) return head("Find your model.", "Ranked by 77,843 real human votes.") + controls + `<div class="card glass mt"><h2>No model fits.</h2><p class="sub">Raise the budget or turn off a filter.</p></div>`;
     return `
-    ${head("Find your model.", "Ranked by 77,843 real human votes.")}
+    ${head("Find your model.", S.era === "2026" ? "77,843 real votes + 2026 estimates." : "Ranked by 77,843 real human votes.", eraSeg())}
     ${controls}
     <div class="grid g-hero mt">
       <section class="hero glass">
-        <span class="rank">${I.trophy.replace("<svg", '<svg width="14" height="14"')}Best match for ${esc(taskName())}</span>
-        <div class="name">${esc(first.m.name)}</div>
+        ${info("hero")}<span class="rank">${I.trophy.replace("<svg", '<svg width="14" height="14"')}Best match for ${esc(taskName())}</span>
+        <div class="name">${nm(first.m)}</div>
         <div class="co">${esc(first.m.company || "")}${first.m.reasoning ? " · reasoning model" : ""}</div>
         <div class="nums">
           <div><div class="bignum">${pts(first.p)}<small>%</small></div><div class="cap">Win chance</div></div>
-          <div><div class="midnum">${money(first.m.cost1000)}</div><div class="cap">per 1,000 answers</div></div>
-          <div><div class="midnum">${int(first.m.votes)}</div><div class="cap">votes behind it</div></div>
+          <div><div class="midnum">${cents(first.m.cost1000)}</div><div class="cap">per answer, pay per use</div></div>
+          ${first.m.est ? `<div><div class="midnum" style="font-size:20px">${esc(first.m.proxyName)} + ${first.m.gain} pts</div><div class="cap">2026 estimate: its 2025 model, made stronger</div></div>` : `<div><div class="midnum">${int(first.m.votes)}</div><div class="cap">votes behind it</div></div>`}
         </div>
         <div class="ci" data-tip="95% range: ${pct(first.lo)} to ${pct(first.hi)}"><span style="left:${100 * first.lo}%;right:${100 - 100 * first.hi}%"></span><b style="left:calc(${100 * first.p}% - 2px)"></b></div>
         <div class="cap">95% range ${pct(first.lo)}–${pct(first.hi)}${why.length ? ` · Strongest on ${why.map((w) => LABEL[w.p].toLowerCase()).join(" and ")}` : ""}</div>
@@ -214,24 +264,24 @@
       <div class="grid">
         <section class="card glass" style="padding:20px">
           <div class="label" style="margin:0 4px 10px">Runners-up</div>
-          <div class="runners">${top.slice(1).map((r, i) => `<div class="runner"><span class="n">${i + 2}</span><div style="min-width:0"><b>${esc(r.m.name)}</b><span>${esc(r.m.company || "")} · ${money(r.m.cost1000)} / 1k</span></div><span class="v">${pct(r.p)}</span></div>`).join("") || '<p class="sub">No other model fits.</p>'}</div>
+          <div class="runners">${top.slice(1).map((r, i) => `<div class="runner"><span class="n">${i + 2}</span><div style="min-width:0"><b>${nm(r.m)}</b><span>${esc(r.m.company || "")} · ${cents(r.m.cost1000)} an answer</span></div><span class="v">${pct(r.p)}</span></div>`).join("") || '<p class="sub">No other model fits.</p>'}</div>
         </section>
         <section class="card glass value">
           ${value ? `<span class="badge">${I.spark.replace("<svg", '<svg width="16" height="16"')}Value pick</span>
             <div class="save">Save ${pct(save)}</div>
-            <p><b>${esc(value.m.name)}</b> is within ${Math.max(1, Math.round(100 * (first.p - value.p)))} points of #1 for ${money(value.m.cost1000)} per 1,000 answers.</p>`
+            <p><b>${nm(value.m)}</b> is within ${Math.max(1, Math.round(100 * (first.p - value.p)))} points of #1 for ${cents(value.m.cost1000)} an answer instead of ${cents(first.m.cost1000)}.</p>`
             : `<span class="badge">${I.check.replace("<svg", '<svg width="16" height="16"')}Best value</span><div class="save" style="font-size:34px">#1 is already the best deal</div><p>No cheaper model comes within 3 points.</p>`}
         </section>
       </div>
     </div>
     <section class="card glass mt">
-      <div class="card-head"><div><h2>Quality vs. price</h2><div class="sub">Each dot is an AI model, for ${esc(taskName())}.</div></div></div>
+      <div class="card-head"><div><h2>Quality vs. price</h2><div class="sub">Each dot is an AI model, for ${esc(taskName())}.</div></div>${info("scatter")}</div>
       ${scatter(ok.filter((r) => inBudget(r.m)), hot)}
     </section>
-    <div class="mt">${expander("All 48 models", "Full ranking for this task", `
+    <div class="mt">${expander(`All ${models().length} models`, S.era === "2026" ? "Full ranking · est. = 2026 estimate" : "Full ranking for this task", `
       <div class="row-end"><button class="btn small" data-csv>${I.down}Download CSV</button></div>
-      <div class="scroll"><table class="list"><thead><tr><th>#</th><th>Model</th><th>Win chance</th><th class="num">Cost / 1k</th><th class="num">Votes</th></tr></thead><tbody>
-      ${all.map((r, i) => `<tr class="${eligible(r.m) && inBudget(r.m) ? "" : "dim"}"><td>${i + 1}</td><td>${esc(r.m.name)}<div class="sm">${esc(r.m.company || "")}</div></td><td><div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1"><i style="width:${100 * r.p}%"></i></div><b style="width:42px;text-align:right">${pct(r.p)}</b></div></td><td class="num">${money(r.m.cost1000)}</td><td class="num">${int(r.m.votes)}</td></tr>`).join("")}
+      <div class="scroll"><table class="list"><thead><tr><th>#</th><th>Model</th><th>Win chance</th><th class="num">Per answer</th><th class="num">Votes</th></tr></thead><tbody>
+      ${all.map((r, i) => `<tr class="${eligible(r.m) && inBudget(r.m) ? "" : "dim"}"><td>${i + 1}</td><td>${nm(r.m)}<div class="sm">${esc(r.m.company || "")}${r.m.est ? " · estimate" : ""}</div></td><td><div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1"><i style="width:${100 * r.p}%"></i></div><b style="width:42px;text-align:right">${pct(r.p)}</b></div></td><td class="num">${cents(r.m.cost1000)}</td><td class="num">${int(r.m.votes)}</td></tr>`).join("")}
       </tbody></table></div><p class="sub" style="margin-top:10px">Faded = filtered out (retired, no public price, or over budget).</p>`)}</div>`;
   }
 
@@ -240,7 +290,7 @@
     const A = byId[S.a], B = byId[S.b];
     const sa = score(A, S.bits), sb = score(B, S.bits);
     const p = plogis(sa.eta - sb.eta);
-    const opts = (sel) => [...D.models].sort((a, b) => a.name.localeCompare(b.name)).map((m) => `<option value="${m.id}" ${m.id === sel ? "selected" : ""}>${esc(m.name)}</option>`).join("");
+    const opts = (sel) => [...models()].sort((a, b) => a.name.localeCompare(b.name)).map((m) => `<option value="${m.id}" ${m.id === sel ? "selected" : ""}>${esc(m.name)}${m.est ? " · 2026 est." : ""}</option>`).join("");
     const win = p >= 0.5 ? A : B, wp = Math.max(p, 1 - p);
     const diffs = P.map((pp, i) => ({ k: pp, d: A.beta[i + 1] - B.beta[i + 1], on: S.bits[i] }));
     const base = A.beta[0] - B.beta[0];
@@ -250,7 +300,7 @@
     const lines = x.map((xi, i) => ({ name: i ? LABEL[P[i - 1]] : "Base strength", d: (A.beta[i] - B.beta[i]) * xi, on: xi })).filter((l) => l.on);
     const ratio = A.cost1000 && B.cost1000 ? A.cost1000 / B.cost1000 : null;
     return `
-    ${head("Head to head.", "Who people prefer, and by how much.")}
+    ${head("Head to head.", "Who people prefer, and by how much.", eraSeg())}
     <section class="controls glass" style="display:block">
       <div class="vs-pick">
         <label class="ctl"><span class="label">Model A</span><select data-pick="a">${opts(S.a)}</select></label>
@@ -259,13 +309,13 @@
       </div>
       <label class="ctl" style="margin-top:14px"><span class="label">Kind of question</span>${taskSelect()}</label>
     </section>
-    <section class="card glass mt">
+    <section class="card glass mt" style="position:relative">${info("compare")}
       <div class="vs-bar"><div class="a" style="flex-grow:${p}">${pct(p)}</div><div class="b" style="flex-grow:${1 - p}">${pct(1 - p)}</div></div>
       <div class="vs-names"><span>${esc(A.name)}</span><span>${esc(B.name)}</span></div>
       <p class="verdict"><b>${esc(win.name)}</b> wins <b>${pts(wp)} of 100</b> matchups on ${esc(taskName())}.${ratio && Math.abs(Math.log(ratio)) > 0.1 ? ` ${(ratio > 1) === (p >= 0.5) ? `It costs <b>${(ratio > 1 ? ratio : 1 / ratio).toFixed(1)}×</b> more.` : `And it's <b>${(ratio > 1 ? ratio : 1 / ratio).toFixed(1)}×</b> cheaper.`}` : ""}</p>
       <div class="grid g3 mt">
-        <div><div class="midnum">${money(A.cost1000)}</div><div class="cap">${esc(A.name)} · per 1,000 answers</div></div>
-        <div><div class="midnum">${money(B.cost1000)}</div><div class="cap">${esc(B.name)} · per 1,000 answers</div></div>
+        <div><div class="midnum">${cents(A.cost1000)}</div><div class="cap">${esc(A.name)} · per answer</div></div>
+        <div><div class="midnum">${cents(B.cost1000)}</div><div class="cap">${esc(B.name)} · per answer</div></div>
         <div><div class="midnum">${ratio ? (ratio >= 1 ? ratio.toFixed(1) + "×" : (1 / ratio).toFixed(1) + "×") : "—"}</div><div class="cap">${ratio ? `${ratio >= 1 ? esc(B.name) : esc(A.name)} is cheaper` : "Price not public"}</div></div>
       </div>
     </section>
@@ -282,12 +332,64 @@
     </section>`;
   }
 
-  // ---------- PLAN ----------
-  const MIX_TASKS = ["coding", "writing", "math", "expert", "advice", "factual", "simple"].map((k) => TASKS.find((t) => t.k === k));
+  // ---------- PLANS: is it worth paying? ----------
+  // Subscription prices and daily message limits: public figures from mid-2025 (the period of the votes),
+  // rounded, or our estimates where companies don't publish a number. They are assumptions, shown as "≈".
+  // Quality = win chance from our regressions for the best model each plan includes, for the user's tasks.
+  const PLANS = [
+    { co: "OpenAI", name: "ChatGPT Free", price: 0, models: [["chatgpt-4o-latest-20250326", 15], ["gpt-4.1-mini-2025-04-14", 999]] },
+    { co: "OpenAI", name: "ChatGPT Plus", price: 20, models: [["o3-2025-04-16", 14], ["chatgpt-4o-latest-20250326", 300], ["o4-mini-2025-04-16", 300]] },
+    { co: "OpenAI", name: "ChatGPT Pro", price: 200, models: [["o3-2025-04-16", 999], ["chatgpt-4o-latest-20250326", 999]] },
+    { co: "OpenAI", name: "ChatGPT Team", price: 30, team: true, models: [["o3-2025-04-16", 14], ["chatgpt-4o-latest-20250326", 300], ["o4-mini-2025-04-16", 300]] },
+    { co: "Anthropic", name: "Claude Free", price: 0, models: [["claude-sonnet-4-20250514", 20]] },
+    { co: "Anthropic", name: "Claude Pro", price: 20, models: [["claude-opus-4-20250514", 10], ["claude-sonnet-4-20250514", 80]] },
+    { co: "Anthropic", name: "Claude Max 5×", price: 100, models: [["claude-opus-4-20250514", 50], ["claude-sonnet-4-20250514", 400]] },
+    { co: "Anthropic", name: "Claude Max 20×", price: 200, models: [["claude-opus-4-20250514", 200], ["claude-sonnet-4-20250514", 999]] },
+    { co: "Anthropic", name: "Claude Team", price: 30, team: true, models: [["claude-opus-4-20250514", 12], ["claude-sonnet-4-20250514", 100]] },
+    { co: "Google", name: "Gemini Free", price: 0, models: [["gemini-2.5-pro", 5], ["gemini-2.5-flash", 500]] },
+    { co: "Google", name: "Google AI Pro", price: 20, models: [["gemini-2.5-pro", 100], ["gemini-2.5-flash", 999]] },
+    { co: "Google", name: "Google AI Ultra", price: 250, models: [["gemini-2.5-pro", 999], ["gemini-2.5-flash", 999]] },
+    { co: "xAI", name: "Grok Free", price: 0, models: [["grok-3-mini-high", 30]] },
+    { co: "xAI", name: "SuperGrok", price: 30, models: [["grok-4-0709", 100], ["grok-3-mini-high", 999]] },
+    { co: "DeepSeek", name: "DeepSeek (free app)", price: 0, models: [["deepseek-r1-0528", 999], ["deepseek-v3-0324", 999]] },
+  ];
+  const USAGE = [["light", "Now and then", "≈ 5 messages a day", 5], ["daily", "Every day", "≈ 20 a day", 20], ["heavy", "All day", "≈ 60 a day", 60], ["power", "Non-stop / automations", "≈ 200 a day", 200]];
+  const TEAM_SIZES = [1, 5, 10, 25, 50, 100];
+  const CO_COL = { OpenAI: "var(--s2)", Anthropic: "var(--s3)", Google: "var(--s1)", xAI: "var(--ink)", DeepSeek: "var(--s7)", API: "var(--s6)" };
+  const DAYS = 22; // working days a month
+  function planEval() {
+    const tot = TASKS.reduce((s, t) => s + (S.mix[t.k] || 0), 0) || 1;
+    const tasks = TASKS.filter((t) => S.mix[t.k] > 0).map((t) => ({ ...t, w: S.mix[t.k] / tot }));
+    const use = USAGE.find((u) => u[0] === S.usage)[3];
+    const q = (m) => tasks.reduce((s, t) => s + t.w * score(m, t.bits).p, 0);
+    const opts = [];
+    for (const pl of (S.era === "2026" && SC ? SC.plans : PLANS)) {
+      // fill the day's messages with the plan's best models first, up to each limit
+      const ms = pl.models.map(([id, lim]) => ({ m: byId[id], lim })).filter((x) => x.m).map((x) => ({ ...x, q: q(x.m) })).sort((a, b) => b.q - a.q);
+      let left = use, sum = 0;
+      for (const x of ms) { const n = Math.min(left, x.lim); sum += n * x.q; left -= n; if (!left) break; }
+      const used = use - left;
+      opts.push({ kind: "plan", co: pl.co, name: pl.name, team: pl.team, monthly: pl.price * S.seats, quality: used ? sum / used : 0, fits: left === 0, cap: use - left, main: ms[0], models: ms });
+    }
+    // pay per use (API): best model, and the cheapest model within 3 points of it
+    const api = models().filter((m) => m.cost1000 != null && m.julyVotes >= 100).map((m) => ({ m, q: q(m) })).sort((a, b) => b.q - a.q);
+    const perMonth = (m) => (use * DAYS * S.seats * m.cost1000) / 1000;
+    const apiBest = api[0], apiValue = api.filter((x) => x.q >= apiBest.q - 0.03).sort((a, b) => a.m.cost1000 - b.m.cost1000)[0];
+    opts.push({ kind: "api", co: "API", name: "Pay per use · " + apiBest.m.name, monthly: perMonth(apiBest.m), quality: apiBest.q, fits: true, main: apiBest, perAnswer: apiBest.m.cost1000 / 1000 });
+    if (apiValue.m !== apiBest.m) opts.push({ kind: "api", co: "API", name: "Pay per use · " + apiValue.m.name, monthly: perMonth(apiValue.m), quality: apiValue.q, fits: true, main: apiValue, perAnswer: apiValue.m.cost1000 / 1000 });
+    const fit = opts.filter((o) => o.fits).sort((a, b) => b.quality - a.quality || a.monthly - b.monthly);
+    const best = fit[0];
+    const pool = S.usage === "power" ? fit : fit.filter((o) => o.kind === "plan");
+    const top = pool[0];
+    const pick = pool.filter((o) => o.quality >= top.quality - 0.02).sort((a, b) => a.monthly - b.monthly)[0];
+    const free = fit.filter((o) => o.monthly === 0).sort((a, b) => b.quality - a.quality)[0];
+    return { opts, fit, best, pick, free, use, tasks };
+  }
   function planBase() {
+    const MIX_TASKS = TASKS.filter((t) => S.mix[t.k] > 0);
     const tot = MIX_TASKS.reduce((s, t) => s + (S.mix[t.k] || 0), 0) || 1;
     const w = Object.fromEntries(MIX_TASKS.map((t) => [t.k, (S.mix[t.k] || 0) / tot]));
-    const pool = D.models.filter((m) => eligible(m, true) && inBudget(m));
+    const pool = models().filter((m) => m.cost1000 != null && m.julyVotes >= 100);
     if (!pool.length) return null;
     const sc = Object.fromEntries(MIX_TASKS.map((t) => [t.k, pool.map((m) => score(m, t.bits)).sort((a, b) => b.p - a.p)]));
     const agg = (route) => ({ p: route.reduce((s, x) => s + w[x.t.k] * x.r.p, 0), cost: route.reduce((s, x) => s + w[x.t.k] * x.r.m.cost1000, 0), route });
@@ -304,52 +406,81 @@
     const y0 = Math.floor(Math.min(...ys) * 20) / 20, y1 = Math.ceil(Math.max(...ys) * 20) / 20;
     const sx = (c) => L + ((Math.log10(c) - x0) / (x1 - x0 || 1)) * (W - L - R), sy = (v) => T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B2);
     let g = "";
-    for (let v = Math.ceil(x0); v <= x1; v++) g += `<line class="ax" x1="${sx(10 ** v)}" x2="${sx(10 ** v)}" y1="${T}" y2="${H - B2}"/><text class="tick" x="${sx(10 ** v)}" y="${H - B2 + 18}" text-anchor="middle">${bigMoney((S.volume / 1000) * 10 ** v)}</text>`;
+    for (let v = Math.ceil(x0); v <= x1; v++) g += `<line class="ax" x1="${sx(10 ** v)}" x2="${sx(10 ** v)}" y1="${T}" y2="${H - B2}"/><text class="tick" x="${sx(10 ** v)}" y="${H - B2 + 18}" text-anchor="middle">${bigMoney((volume() / 1000) * 10 ** v)}</text>`;
     for (let v = y0; v <= y1 + 1e-9; v += 0.05) g += `<line class="${Math.abs(v - y0) < 1e-9 ? "ax-base" : "ax"}" x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tick" x="${L - 8}" y="${sy(v) + 4}" text-anchor="end">${pct(v)}</text>`;
     g += `<polyline fill="none" stroke="var(--s1)" stroke-width="2" points="${curve.map((c) => `${sx(c.cost)},${sy(c.p)}`).join(" ")}"/>`;
-    curve.forEach((c) => { g += `<circle class="hit" cx="${sx(c.cost)}" cy="${sy(c.p)}" r="9" data-tip="Give up ≤ ${pts(c.tol)} pts → <b>${pct(c.p, 1)}</b> for <b>${bigMoney((S.volume / 1000) * c.cost)}</b>/month"/>`; });
-    g += `<circle cx="${sx(B.one.cost)}" cy="${sy(B.one.p)}" r="7" fill="var(--ink)" stroke="var(--glass-2)" stroke-width="2" data-tip="<b>One model for everything</b><br>${pct(B.one.p, 1)} · ${bigMoney((S.volume / 1000) * B.one.cost)}/month"/>`;
+    curve.forEach((c) => { g += `<circle class="hit" cx="${sx(c.cost)}" cy="${sy(c.p)}" r="9" data-tip="Give up ≤ ${pts(c.tol)} pts → <b>${pct(c.p, 1)}</b> for <b>${bigMoney((volume() / 1000) * c.cost)}</b>/month"/>`; });
+    g += `<circle cx="${sx(B.one.cost)}" cy="${sy(B.one.p)}" r="7" fill="var(--ink)" stroke="var(--glass-2)" stroke-width="2" data-tip="<b>One model for everything</b><br>${pct(B.one.p, 1)} · ${bigMoney((volume() / 1000) * B.one.cost)}/month"/>`;
     g += `<circle cx="${sx(cur.cost)}" cy="${sy(cur.p)}" r="9" fill="var(--good)" stroke="var(--glass-2)" stroke-width="3"/>`;
     g += `<text class="tick" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Monthly cost (log scale) →</text><text class="tick" transform="translate(12 ${(T + H - B2) / 2}) rotate(-90)" text-anchor="middle">Avg. win chance →</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg><div class="legend"><span><i style="background:var(--s1)"></i>Best model per task, at each tolerance</span><span><i style="background:var(--good)"></i>Your plan</span><span><i style="background:var(--ink)"></i>One model for everything</span></div>`;
   }
-  function planOut() {
+  const volume = () => USAGE.find((u) => u[0] === S.usage)[3] * DAYS * S.seats;
+  function devRouting() {
     const B = planBase();
-    if (!B) return '<section class="card glass"><h2>No model fits.</h2><p class="sub">Raise the budget.</p></section>';
-    const top = B.routeAt(0), mine = B.routeAt(S.tol / 100), one = B.one;
-    const monthly = (c) => (S.volume / 1000) * c;
-    const save = 1 - mine.cost / one.cost;
-    const card = (name, sub, s, cls = "") => `<div class="strat ${cls}"><h3>${name}</h3><div class="sub">${sub}</div>
-      <div class="row2"><div><div class="midnum">${pct(s.p, 1)}</div><div class="cap">avg. win chance</div></div><div><div class="midnum">${bigMoney(monthly(s.cost))}</div><div class="cap">per month</div></div></div></div>`;
-    return `
-      <section class="card glass value" style="padding:24px 26px"><span class="badge">${I.spark.replace("<svg", '<svg width="16" height="16"')}Your plan</span>
-        <div class="save">${save > 0.005 ? `Save ${pct(save)}` : "No savings"}</div>
-        <p>${save > 0.005 ? `${bigMoney(monthly(one.cost - mine.cost))} a month vs. using ${esc(one.route[0].r.m.name)} for everything, for ${Math.abs(pts(one.p - mine.p)) < 1 ? "the same" : pts(one.p - mine.p) > 0 ? pts(one.p - mine.p) + " points less" : pts(mine.p - one.p) + " points more"} win chance.` : `${esc(one.route[0].r.m.name)} for everything is already the best deal. Allow a bigger quality gap to save.`}</p></section>
-      <div class="grid g2 mt">
-        ${card("One model for everything", esc(one.route[0].r.m.name), one)}
-        ${card("Best model per task", "Top quality, any price", top)}
-      </div>
-      <section class="card glass mt"><h2>Your routing</h2><div class="sub">Which model answers each kind of question.</div>
-        <table class="list"><thead><tr><th>Task</th><th class="num">Share</th><th>Model</th><th class="num">Win</th><th class="num">Per month</th></tr></thead><tbody>
-        ${mine.route.filter((x) => B.w[x.t.k] > 0).map((x) => `<tr><td>${x.t.name}</td><td class="num">${pct(B.w[x.t.k])}</td><td>${esc(x.r.m.name)}</td><td class="num">${pct(x.r.p)}</td><td class="num">${bigMoney(monthly(B.w[x.t.k] * x.r.m.cost1000))}</td></tr>`).join("")}
-        </tbody></table></section>
-      <section class="card glass mt"><h2>Quality vs. cost</h2><div class="sub">Every point on the line is a routing plan. Hover to explore.</div>${tradeoffChart(B, mine)}</section>`;
+    if (!B) return "";
+    return `<p class="sub" style="margin:0 0 12px">If you build on the API, send each kind of question to its own model. ${int(volume())} answers a month (your usage × ${DAYS} workdays × ${S.seats} ${S.seats > 1 ? "people" : "person"}).</p>
+      <div class="tolrow"><span class="label">Use a cheaper model if it is at most this much worse</span><b data-tolv>${tolText()}</b></div>
+      <input type="range" min="0" max="20" step="1" value="${S.tol}" data-tol aria-label="Allowed quality drop">
+      <div id="devRes">${devRes(B)}</div>`;
   }
-  function viewPlan() {
-    const tot = MIX_TASKS.reduce((s, t) => s + (S.mix[t.k] || 0), 0) || 1;
+  const tolText = () => (S.tol ? S.tol + " points" : "never");
+  function devRes(B) {
+    const mine = B.routeAt(S.tol / 100), monthly = (c) => (volume() / 1000) * c;
+    const save = 1 - mine.cost / B.one.cost;
+    return `<div class="grid g3 mt"><div><div class="midnum">${bigMoney(monthly(mine.cost))}</div><div class="cap">a month, routed by task</div></div><div><div class="midnum">${bigMoney(monthly(B.one.cost))}</div><div class="cap">a month, ${esc(B.one.route[0].r.m.name)} for everything</div></div><div><div class="midnum" style="color:var(--good-ink)">${save > 0.005 ? "−" + pct(save) : "0%"}</div><div class="cap">${pct(mine.p)} vs ${pct(B.one.p)} win chance</div></div></div>
+      <table class="list mt"><thead><tr><th>Task</th><th class="num">Share</th><th>Model</th><th class="num">Win</th><th class="num">Per month</th></tr></thead><tbody>
+      ${mine.route.map((x) => `<tr><td>${x.t.name}</td><td class="num">${pct(B.w[x.t.k])}</td><td>${nm(x.r.m)}</td><td class="num">${pct(x.r.p)}</td><td class="num">${bigMoney(monthly(B.w[x.t.k] * x.r.m.cost1000))}</td></tr>`).join("")}</tbody></table>
+      <div class="mt">${tradeoffChart(B, mine)}</div>`;
+  }
+  const priceText = (o) => (o.monthly === 0 ? "Free" : (o.monthly < 10 && o.kind === "api" ? "$" + o.monthly.toFixed(2) : "$" + int(o.monthly)) + "/mo");
+  function planOut() {
+    if (!TASKS.some((t) => S.mix[t.k] > 0)) return '<section class="card glass"><h2>Move at least one slider.</h2></section>';
+    const E = planEval();
+    const who = S.seats > 1 ? `your team of ${S.seats}` : "you";
+    const p = E.pick;
+    const verdict = p.monthly === 0 ? `Stay free with ${p.name}.` : p.kind === "api" ? `Pay per use: ${p.main.m.name}.` : `Pay ${priceText(p).replace("/mo", "")} a month for ${p.name}.`;
+    const upgrades = E.fit.filter((o) => o.monthly > p.monthly && o.kind === "plan").sort((a, b) => a.monthly - b.monthly);
+    const upg = upgrades.find((o) => o.quality > p.quality + 0.005);
+    const sorted = [...E.opts].sort((a, b) => (b.fits - a.fits) || b.quality - a.quality || a.monthly - b.monthly);
     return `
-    ${head("Plan your AI spend.", "Route each kind of question to the model worth paying for.")}
+      <section class="card glass verdict-card">
+        ${info("plans")}<span class="badge-best">${I.spark.replace("<svg", '<svg width="16" height="16"')}Our pick for ${who}</span>
+        <div class="vtitle">${esc(verdict)}</div>${S.era === "2026" ? '<div class="cap" style="margin:-10px 0 16px">Using 2026 estimates: newer models and today\'s plans. Switch to “2025 · measured” for the data we tested.</div>' : ""}
+        <div class="vnums"><div><div class="midnum">${pct(p.quality)}</div><div class="cap">win chance on your work</div></div><div><div class="midnum">${priceText(p)}</div><div class="cap">${S.seats > 1 ? `for ${S.seats} people` : "total"}</div></div><div><div class="midnum">${esc(p.main.m.name)}</div><div class="cap">model you'll mostly use</div></div></div>
+        <ul class="why">
+          ${E.free && E.free !== p ? `<li>Best free option: <b>${esc(E.free.name)}</b>, ${pct(E.free.quality)} win chance.</li>` : ""}
+          ${p !== E.best && E.best.kind === "api" ? `<li>With a developer: <b>${esc(E.best.name)}</b> costs ${priceText(E.best)} and scores ${Math.max(1, pts(E.best.quality - p.quality))} point${pts(E.best.quality - p.quality) > 1 ? "s" : ""} higher.</li>` : ""}${p !== E.best && E.best.kind === "api" ? "" : p !== E.best ? `<li>The very best, <b>${esc(E.best.name)}</b> (${priceText(E.best)}), adds only ${Math.max(1, pts(E.best.quality - p.quality))} point${pts(E.best.quality - p.quality) > 1 ? "s" : ""}.</li>` : `<li>Nothing scores higher for your kind of work.</li>`}
+          ${upg ? `<li>Paying more (${esc(upg.name)}, ${priceText(upg)}) gets you to ${pct(upg.quality)}.</li>` : `<li>More expensive plans don't do better for you.</li>`}
+        </ul>
+      </section>
+      <section class="card glass mt"><div class="card-head"><div><h2>Every option</h2><div class="sub">Sorted by how good it is for your work. ≈ = message limits are estimates.</div></div></div>
+        <div class="opts">${sorted.map((o) => `
+          <div class="opt ${o === p ? "pick" : ""} ${o.fits ? "" : "nofit"}" data-tip="<b>${esc(o.name)}</b><br>${o.kind === "api" ? `≈ ${(100 * o.perAnswer).toFixed(2)}¢ per answer × ${o.use || E.use} a day × ${DAYS} days${S.seats > 1 ? ` × ${S.seats} people` : ""}` : o.models.map((x) => `${esc(x.m.name)}: ${pct(x.q)} · ≈ ${x.lim >= 999 ? "no practical limit" : x.lim + " a day"}`).join("<br>")}">
+            <i class="dot" style="background:${CO_COL[o.co] || "var(--neutral)"}"></i>
+            <div class="oname"><b>${esc(o.name)}</b><span>${o.kind === "api" ? "pay per answer · needs a developer setup" : esc(o.main.m.name) + (o.team ? " · admin & privacy" : "")}</span></div>
+            <div class="obar"><span class="t"><i style="width:${100 * o.quality}%"></i></span></div>
+            <b class="oq">${pct(o.quality)}</b>
+            <b class="op">${priceText(o)}</b>
+            <span class="ofit">${o.fits ? I.check.replace("<svg", '<svg width="16" height="16"') : `≈ ${o.cap}/day`}</span>
+          </div>`).join("")}</div>
+        ${more("How we calculate this", `<p><b>Win chance</b> is how often people preferred that model's answers on questions like yours, from our 48 logistic regressions (77,843 votes). For each plan we fill your daily messages with its best model first, up to the plan's limit, then the next model.</p><p><b>Plans</b>: list prices and message limits as of mid-2025, the period of the votes; limits are estimates because companies change them often. <b>Pay per use</b> = messages × the model's API cost per answer (median prompt and answer length × its token prices). ${S.seats > 1 ? "Team prices are per person." : ""}</p>`)}
+      </section>
+      <div class="mt" id="devOut">${expander("Building an app? Route by task", "Pay per use: the right model for each kind of question", devRouting())}</div>`;
+  }
+  const mixPct = (k) => { const tot = TASKS.reduce((s, t) => s + (S.mix[t.k] || 0), 0) || 1; return pct((S.mix[k] || 0) / tot); };
+  function viewPlan() {
+    return `
+    ${head("Is it worth paying?", "Free, $20, $100 or pay per use — for the work you actually do.", eraSeg())}
     <div class="grid g-plan" style="align-items:start">
       <section class="card glass sticky">
-        <h2>Your team's work</h2><div class="sub">Drag to set the mix.</div>
-        <div class="mix">${MIX_TASKS.map((t) => `<label class="mrow"><span>${t.name}</span><input type="range" min="0" max="100" value="${S.mix[t.k]}" data-mix="${t.k}" aria-label="${t.name}"><b data-mixv="${t.k}">${pct((S.mix[t.k] || 0) / tot)}</b></label>`).join("")}</div>
-        <div class="mt"><div class="row-between"><span class="label">Quality you'll trade for price</span><b data-tolv>${S.tol ? "up to " + S.tol + " pts" : "none"}</b></div>
-          <input type="range" min="0" max="20" step="1" value="${S.tol}" data-tol aria-label="Quality tolerance"></div>
-        <div class="grid g2 mt">
-          <label class="ctl"><span class="label">Answers per month</span><select data-volume>${VOLUMES.map((v) => `<option value="${v}" ${v === S.volume ? "selected" : ""}>${int(v)}</option>`).join("")}</select></label>
-          <label class="ctl"><span class="label">Max per 1,000 answers</span><select data-budget>${BUDGETS.map(([v, l]) => `<option value="${v}" ${v === S.budget ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-        </div>
-        ${more("How is this calculated?", "<p>Each task is scored with every active, priced model's regression. For each task we pick the cheapest model within your quality gap of that task's best. Avg. win chance and cost are weighted by your mix. Monthly cost = answers ÷ 1,000 × cost per 1,000 answers.</p>")}
+        <div class="q"><div class="label">1 · What will you use it for? Drag to set the mix.</div>
+          <div class="mix">${TASKS.map((t) => `<label class="mrow"><span>${t.name}</span><input type="range" min="0" max="100" step="5" value="${S.mix[t.k]}" data-mix="${t.k}" aria-label="${t.name}"><b data-mixv="${t.k}">${mixPct(t.k)}</b></label>`).join("")}</div></div>
+        <div class="q"><div class="label">2 · How often?</div>
+          <div class="usage">${USAGE.map(([k, n, d]) => `<button class="use ${S.usage === k ? "on" : ""}" data-usage="${k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div></div>
+        <div class="q"><div class="label">3 · For whom?</div>
+          <div class="seg">${TEAM_SIZES.map((n) => `<button class="${S.seats === n ? "on" : ""}" data-seats="${n}">${n === 1 ? "Just me" : n}</button>`).join("")}</div>
+          ${S.seats > 1 ? `<div class="cap">${S.seats} people, same kind of work</div>` : ""}</div>
       </section>
       <div id="planOut">${planOut()}</div>
     </div>`;
@@ -377,10 +508,10 @@
       ${kpi(I.grid, String(N.companies.length), "", "Companies, 48 models", "with 1,000+ appearances")}
     </div>
     <div class="grid g2 mt">
-      <section class="card glass"><h2>What people ask</h2><div class="sub">Share of questions with each trait.</div>${hbars(prev, { max: 1 })}</section>
-      <section class="card glass"><h2>Who wins most</h2><div class="sub">Win rate in decisive votes, by company. Line = 50%.</div>
+      <section class="card glass rel">${info("prevalence")}<h2>What people ask</h2><div class="sub">Share of questions with each trait.</div>${hbars(prev, { max: 1 })}</section>
+      <section class="card glass rel">${info("companies")}<h2>Who wins most</h2><div class="sub">Win rate in decisive votes, by company. Line = 50%.</div>
         ${hbars(comps.map((c) => ({ label: c.company, value: c.winRate, mark: 0.5, color: COL[c.company] || "var(--neutral)", tip: `<b>${c.company}</b>: ${pct(c.winRate, 1)} of ${int(c.games)} matchups (${c.models} models)` })), { max: 0.7 })}</section>
-      <section class="card glass span2"><div class="card-head"><div><h2>Who gets shown</h2><div class="sub">Share of matchups each month, by company.</div></div></div>
+      <section class="card glass span2"><div class="card-head"><div><h2>Who gets shown</h2><div class="sub">Share of matchups each month, by company.</div></div>${info("shown")}</div>
         <div class="months">${N.monthly.map((m) => `<div class="mo"><span class="lab">${MON[m.month]}<small>${int(m.votes)} votes</small></span>${stacked(CO.map((c) => ({ name: c, value: m.share[c] || 0, color: COL[c] })), { h: 40 })}</div>`).join("")}</div>
         <div class="legend">${CO.map((c) => `<span><i style="background:${COL[c]}"></i>${c}</span>`).join("")}</div>
         ${more("What it means", "<p>The most shown brand is not the most preferred one: Anthropic gets many matchups but wins fewer than half. Attention ≠ preference — a company should choose by task data, not by brand.</p>")}</section>
@@ -391,7 +522,7 @@
       <section class="card glass"><h2>Questions mix many traits</h2><div class="sub">Number of traits per question. That is why we use a multiple regression.</div>
         ${vbars([{ name: "Questions", color: "var(--s1)", values: tpq.map((v) => v / N.questions) }], tpq.map((_, i) => String(i)), { y0: 0, y1: 0.16, fmt: (v) => pct(v), H: 230 })}</section>
       <section class="card glass span2"><div class="card-head"><div><h2>Strengths map</h2><div class="sub">Regression coefficient of each trait, per model. Blue = wins more on that kind of question.</div></div>
-        <div class="seg"><button class="${S.heatAll ? "" : "on"}" data-heat="0">Top 14 active</button><button class="${S.heatAll ? "on" : ""}" data-heat="1">All 48</button></div></div>
+        <div class="row-gap">${info("strengths")}<div class="seg"><button class="${S.heatAll ? "" : "on"}" data-heat="0">Top 14 active</button><button class="${S.heatAll ? "on" : ""}" data-heat="1">All 48</button></div></div></div>
         <div class="scroll" style="max-height:${S.heatAll ? "640px" : "none"}"><table class="heat"><thead><tr><th></th>${P.map((p) => `<th class="v">${LABEL[p]}</th>`).join("")}</tr></thead><tbody>
         ${heatModels.map((m) => `<tr><td class="m">${esc(m.name)}</td>${P.map((p, i) => { const b = m.beta[i + 1], sig = m.p[i + 1] < 0.05, t = b / maxB; return `<td class="c" style="background:${divColor(t)};color:${Math.abs(t) > 0.55 ? "#fff" : "var(--ink)"};opacity:${sig ? 1 : 0.55}" data-tip="<b>${esc(m.name)}</b> · ${LABEL[p]}<br>b = ${b.toFixed(3)} → odds ×${Math.exp(b).toFixed(2)}<br>p = ${m.p[i + 1] < 0.001 ? "< 0.001" : m.p[i + 1].toFixed(3)}${sig ? "" : " (not significant)"}">${b > 0 ? "+" : ""}${b.toFixed(2)}</td>`; }).join("")}</tr>`).join("")}
         </tbody></table></div>
@@ -401,8 +532,8 @@
       ${P.map((p, i) => `<tr><td class="m">${LABEL[p]}</td>${P.map((q, j) => { const r = corrM[i][j]; return `<td class="c" style="background:${i === j ? "var(--line)" : divColor(r / 0.6)};color:${Math.abs(r) > 0.33 && i !== j ? "#fff" : "var(--ink)"}" data-tip="<b>${LABEL[p]} × ${LABEL[q]}</b><br>r = ${r.toFixed(2)}">${i === j ? "" : r.toFixed(2)}</td>`; }).join("")}</tr>`).join("")}
       </tbody></table></div><p class="sub" style="margin-top:12px">No pair is so correlated that the regression can't separate them.</p>`)}</div>`;
   }
-  function kpi(icon, v, small, l, vs) {
-    return `<div class="kpi glass"><span class="ico">${icon}</span><div class="v">${v}${small ? `<small>${small}</small>` : ""}</div><div class="l">${l}</div>${vs ? `<div class="vs">${vs}</div>` : ""}</div>`;
+  function kpi(icon, v, small, l, vs, src) {
+    return `<div class="kpi glass rel">${src ? info(src) : ""}<span class="ico">${icon}</span><div class="v">${v}${small ? `<small>${small}</small>` : ""}</div><div class="l">${l}</div>${vs ? `<div class="vs">${vs}</div>` : ""}</div>`;
   }
 
   // ---------- ACCURACY ----------
@@ -451,21 +582,21 @@
     return `
     ${head("How accurate is it?", "Tested only on votes the model never saw.")}
     <div class="grid g4">
-      ${kpi(I.trophy, task[0].task_aware_48.toFixed(2), "", "Picks the winners of a task", `AUC · leaderboard ${task[0].general_ranking.toFixed(2)}`)}
+      ${kpi(I.trophy, task[0].task_aware_48.toFixed(2), "", "Picks the winners of a task", `AUC · leaderboard ${task[0].general_ranking.toFixed(2)}`, "task")}
       ${kpi(I.check, pct(conf70.accuracy), "", "Right when it's confident", `on ${pct(conf70.share_of_votes)} of votes · ${pct(pooled.accuracy_48)} overall`)}
       ${kpi(I.clock, pct(july48, 1), "", "Right on the future (July)", `leaderboard ${pct(julyG, 1)}`)}
       ${kpi(I.accuracy, pct(task[2].task_aware_48), "", "Model pairs in the right order", `${int(task[2].n)} pairs · correlation ${task[1].task_aware_48.toFixed(2)}`)}
     </div>
-    <section class="card glass mt"><div class="card-head"><div><h2>One vote is noisy. We're ${pct(share)} of the way to the max.</h2><div class="sub">AUC for a single vote. People disagree, so even perfect odds can't pass ≈ ${D.ceiling.mean.toFixed(2)}.</div></div></div>
+    <section class="card glass mt"><div class="card-head"><div><h2>One vote is noisy. We're ${pct(share)} of the way to the max.</h2><div class="sub">AUC for a single vote. People disagree, so even perfect odds can't pass ≈ ${D.ceiling.mean.toFixed(2)}.</div></div>${info("ceiling")}</div>
       ${ceilingChart(pooled)}
       ${more("Why the ceiling?", `<p>We simulated votes from our own probabilities 200 times: even if they were exactly right, AUC would land at ${D.ceiling.mean.toFixed(3)} (sd ${D.ceiling.sd.toFixed(3)}). A company doesn't choose per vote — it picks a model for thousands of questions, where the noise averages out: AUC ${task[0].task_aware_48.toFixed(3)}.</p><p>Better than the leaderboard in every fold: DeLong test p = ${pooled.delong_p_pooled.toExponential(1)}.</p>`)}
     </section>
     <div class="grid g2 mt">
-      <section class="card glass"><h2>Honest probabilities</h2><div class="sub">When it says 70%, it happens about 70% of the time.</div>${calibrationChart()}</section>
-      <section class="card glass"><h2>More sure = more right</h2><div class="sub">Accuracy on votes where the confidence is at least…</div>
+      <section class="card glass rel">${info("calibration")}<h2>Honest probabilities</h2><div class="sub">When it says 70%, it happens about 70% of the time.</div>${calibrationChart()}</section>
+      <section class="card glass rel">${info("confidence")}<h2>More sure = more right</h2><div class="sub">Accuracy on votes where the confidence is at least…</div>
         ${vbars([{ name: "Accuracy", color: "var(--s1)", values: D.confidence.map((x) => x.accuracy) }], D.confidence.map((x) => pct(x.min_confidence) + "+"), { y0: 0.5, y1: 0.9 })}
         <div class="legend">${D.confidence.map((x) => `<span>${pct(x.min_confidence)}+ · ${pct(x.share_of_votes)} of votes</span>`).join("")}</div></section>
-      <section class="card glass span2"><h2>Same result in every fold</h2><div class="sub">AUC per vote on each held-out fold.</div>
+      <section class="card glass span2 rel">${info("folds")}<h2>Same result in every fold</h2><div class="sub">AUC per vote on each held-out fold.</div>
         ${vbars([{ name: "48 regressions (ours)", color: "var(--s1)", values: folds.map((f) => f.auc_48) }, { name: "Big Bradley–Terry model", color: "var(--s3)", values: folds.map((f) => f.auc_big_01) }, { name: "General leaderboard", color: "var(--neutral)", values: folds.map((f) => f.auc_general) }], folds.map((f) => "Fold " + f.fold), { y0: 0.66, y1: 0.7, fmt: (v) => v.toFixed(3), H: 300, W: 1000 })}</section>
     </div>
     <div class="grid mt">
@@ -497,18 +628,18 @@
     const eta = parts.reduce((s, t) => s + t.b * t.x, 0);
     const math = parts.map((t) => `${t.k.padEnd(22)} ${t.b >= 0 ? " " : ""}${t.b.toFixed(4)} × ${t.x} = ${t.b * t.x >= 0 ? " " : ""}${(t.b * t.x).toFixed(4)}`).join("\n") +
       `\n${"".padEnd(44, "─")}\nη (log-odds)${"".padEnd(23)}= ${eta.toFixed(4)}\nwin chance = 1/(1+e^−η)${"".padEnd(12)}= ${plogis(eta).toFixed(4)}`;
-    const opts = [...D.models].sort((a, b) => a.name.localeCompare(b.name)).map((m) => `<option value="${m.id}" ${m.id === focus.id ? "selected" : ""}>${esc(m.name)}</option>`).join("");
+    const opts = [...models()].sort((a, b) => a.name.localeCompare(b.name)).map((m) => `<option value="${m.id}" ${m.id === focus.id ? "selected" : ""}>${esc(m.name)}${m.est ? " · 2026 est." : ""}</option>`).join("");
     return `
     ${head("The 0/1 calculator.", "Set each trait to 0 or 1. Every score is recomputed from the regression.", seg)}
     <div class="grid g2" style="align-items:start">
       <section class="card glass"><div class="card-head"><div><h2>Question traits</h2><div class="sub">On = 1, off = 0.</div></div><button class="link" data-clear>Reset to 0</button></div>
         <div class="traits">${P.map((p, i) => `<label class="switch">${LABEL[p]}<input type="checkbox" data-sw="${i}" ${S.bits[i] ? "checked" : ""}></label>`).join("")}</div></section>
-      <section class="card glass"><h2>The math</h2><div class="sub">For one model, step by step.</div>
+      <section class="card glass rel">${info("calc")}<h2>The math</h2><div class="sub">For one model, step by step.</div>
         <label class="ctl" style="margin-bottom:14px"><select data-focus aria-label="Model">${opts}</select></label>
         <div class="math">${esc(math)}</div>
         <div class="bignum" style="font-size:56px;margin-top:18px">${pct(plogis(eta), 1)}</div><div class="cap">win chance for ${esc(focus.name)}</div></section>
     </div>
-    <section class="card glass mt"><h2>Ranking for this exact question</h2><div class="sub">All 48 models with 95% ranges.</div>
+    <section class="card glass mt"><h2>Ranking for this exact question</h2><div class="sub">All ${models().length} models with 95% ranges.</div>
       <div class="scroll"><table class="list"><thead><tr><th>#</th><th>Model</th><th class="num">η</th><th>Win chance</th><th class="num">95% range</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr ${r.m.id === focus.id ? 'style="background:var(--accent-soft)"' : ""}><td>${i + 1}</td><td>${esc(r.m.name)}</td><td class="num">${r.eta.toFixed(3)}</td><td><div class="ci" style="margin:0;min-width:120px"><span style="left:${100 * r.lo}%;right:${100 - 100 * r.hi}%"></span><b style="left:calc(${100 * r.p}% - 2px)"></b></div></td><td class="num"><b>${pct(r.p, 1)}</b> <span class="sm">${pct(r.lo)}–${pct(r.hi)}</span></td></tr>`).join("")}
       </tbody></table></div></section>`;
@@ -575,6 +706,7 @@
   const keep = (fn) => { const y = window.scrollY; const open = [...document.querySelectorAll("details[open] > summary")].map((s) => s.textContent); fn(); render(); document.querySelectorAll("details > summary").forEach((s) => { if (open.includes(s.textContent)) s.parentElement.open = true; }); window.scrollTo(0, y); };
 
   document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-close]")) { const sh = document.getElementById("sheet"); if (sh) sh.remove(); return; }
     const t = e.target.closest("button");
     if (!t) return;
     const d = t.dataset;
@@ -586,6 +718,10 @@
     else if (d.heat != null) keep(() => (S.heatAll = d.heat === "1"));
     else if (d.mseg) keep(() => (S.modelSeg = d.mseg));
     else if (t.hasAttribute("data-csv")) downloadCSV();
+    else if (d.src) { const el = document.createElement("div"); el.id = "sheet"; el.innerHTML = sheet(d.src); document.body.appendChild(el); }
+    else if (d.era) keep(() => { S.era = d.era; if (!byId[S.a] || (S.era === "2025" && byId[S.a].est)) S.a = "gemini-2.5-pro"; if (S.era === "2025" && byId[S.b].est) S.b = "deepseek-r1-0528"; if (S.era === "2025" && S.focus && byId[S.focus].est) S.focus = null; })
+    else if (d.usage) keep(() => (S.usage = d.usage));
+    else if (d.seats) keep(() => (S.seats = +d.seats));
   });
   document.addEventListener("change", (e) => {
     const t = e.target, d = t.dataset;
@@ -596,16 +732,22 @@
     else if (d.pick) keep(() => (S[d.pick] = t.value));
     else if (d.focus != null) keep(() => (S.focus = t.value));
     else if (d.sw != null) keep(() => (S.bits[+d.sw] = t.checked ? 1 : 0));
-    else if (d.volume != null) keep(() => (S.volume = Number(t.value)));
   });
   document.addEventListener("input", (e) => {
     const t = e.target;
-    if (t.dataset.tol != null) { S.tol = +t.value; const v = $("[data-tolv]"); if (v) v.textContent = S.tol ? "up to " + S.tol + " pts" : "none"; const out = $("#planOut"); if (out) out.innerHTML = planOut(); return; }
-    if (t.dataset.mix == null) return;
-    S.mix[t.dataset.mix] = +t.value;
-    const tot = MIX_TASKS.reduce((s, x) => s + (S.mix[x.k] || 0), 0) || 1;
-    MIX_TASKS.forEach((x) => { const el = $(`[data-mixv="${x.k}"]`); if (el) el.textContent = pct((S.mix[x.k] || 0) / tot); });
-    const out = $("#planOut"); if (out) out.innerHTML = planOut();
+    if (t.dataset.mix != null) {
+      S.mix[t.dataset.mix] = +t.value;
+      TASKS.forEach((x) => { const el = $(`[data-mixv="${x.k}"]`); if (el) el.textContent = mixPct(x.k); });
+    } else if (t.dataset.tol != null) {
+      S.tol = +t.value;
+      const l = $("[data-tolv]"), r = $("#devRes"), B = planBase();
+      if (l) l.textContent = tolText();
+      if (r && B) r.innerHTML = devRes(B);
+      return;
+    } else return;
+    const open = !!document.querySelector("#devOut details[open]");
+    const out = $("#planOut");
+    if (out) { out.innerHTML = planOut(); if (open) { const dd = document.querySelector("#devOut details"); if (dd) dd.open = true; } }
   });
   function downloadCSV() {
     const rows = rank(S.bits);
@@ -630,6 +772,7 @@
   });
   document.addEventListener("pointerleave", () => tip.classList.remove("show"));
   window.addEventListener("scroll", () => tip.classList.remove("show"), { passive: true });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const sh = document.getElementById("sheet"); if (sh) sh.remove(); } });
   window.addEventListener("hashchange", () => { render(true); window.scrollTo(0, 0); });
   render(true);
 })();
