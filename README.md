@@ -2,7 +2,7 @@
 
 <h1 align="center">ModelMatch</h1>
 
-<p align="center"><b>Pick the AI model worth paying for.</b><br>Which model should your team use for each kind of work, and what will it cost? Answered with 77,843 real human votes and 48 logistic regressions in R.</p>
+<p align="center"><b>Pick the AI model worth paying for.</b><br>Free tier, $20, $100 or pay per use? Which model for each kind of work? Answered with 77,843 real human votes and 48 logistic regressions in R, plus a clearly labeled 2026 scenario with today's models and plans.</p>
 
 <p align="center">
   <a href="https://jfridzon.github.io/Capstone/"><b>Open the app</b></a> ·
@@ -14,7 +14,7 @@
 
 <p align="center">
   <img src="docs/screenshots/phone-match.jpg" width="23%" alt="Match: the best model for a task and budget">
-  <img src="docs/screenshots/phone-plan.jpg" width="23%" alt="Plan: route each task and see monthly spend">
+  <img src="docs/screenshots/phone-plan.jpg" width="23%" alt="Plan: set your mix of work and see which plan is worth paying for">
   <img src="docs/screenshots/phone-compare.jpg" width="23%" alt="Compare: model A against model B">
   <img src="docs/screenshots/phone-insights.jpg" width="23%" alt="Insights: what people ask and who wins">
 </p>
@@ -27,14 +27,19 @@ Most companies pick one AI model and use it for everything, chosen by brand or b
 
 - **Match:** choose a task (coding, math, creative writing, expert analysis…) and a budget. Get the best model, the runners-up, a **value pick** that costs less for almost the same quality, and a quality-vs-price chart.
 - **Compare:** put two models head to head. See who wins how often, the price ratio, and the traits where each one is stronger.
-- **Plan:** set your team's mix of work and monthly volume. ModelMatch routes each kind of question to a model and shows the monthly bill. With a typical mix, accepting up to 10 points less win chance per task cuts the bill by about **74%** compared with one top model for everything.
+- **Plan — is it worth paying?** Drag sliders to set your mix of work (say 40% coding, 30% expert analysis, 10% math…), how often you use AI and for how many people. ModelMatch compares every free tier, $8–$30 plan, $100–$250 plan, team seat and pay-per-use option, and answers in one line: *"Pay $20 a month for Google AI Pro"*, with the best free option and what the next tier up would add. For developers, an expander routes each kind of question to its own API model and shows the monthly bill and the quality-vs-cost curve.
 - **Insights:** what people ask, who gets shown versus who wins, the full strengths map of regression coefficients, and the "longer answer wins" bias.
 - **Accuracy:** every out-of-sample test, from the professor's 48 × 7 AUC table to calibration and a simulated noise ceiling.
 - **Model:** a 0/1 calculator that shows every step of the logistic formula, and how the pipeline is built.
 
+**2025 measured · 2026 estimated.** A switch at the top of Match, Compare and Plan. *2025* is the tested data. *2026* adds 17 newer models (Claude Fable 5.2, Opus / Sonnet / Haiku 5.5, GPT-5.2, Gemini 3 Pro and Flash, Grok 4.1, DeepSeek V3.2…) and today's plans (ChatGPT Go / Plus / Pro / Business, Claude Pro / Max 5× / Max 20× / Team, Google AI Pro / Ultra, SuperGrok). Every 2026 number carries an **est.** badge: see [Limits](#limits-worth-knowing).
+
+**Where does this number come from?** Every chart and headline number has an ⓘ button. It opens a short card with the data, the method, the formula, the R code and the script that produced it — so a reviewer can audit any number in two taps.
+
 It runs in any browser, works offline, installs to a phone's Home Screen, and exports any ranking as CSV.
 
-<p align="center"><img src="docs/screenshots/desktop-match.jpg" width="100%" alt="ModelMatch on desktop"></p>
+<p align="center"><img src="docs/screenshots/desktop-plan.jpg" width="100%" alt="Plan: is it worth paying?"></p>
+<p align="center"><img src="docs/screenshots/desktop-match.jpg" width="49%" alt="Match"> <img src="docs/screenshots/desktop-compare.jpg" width="49%" alt="Compare"></p>
 
 ## How it works
 
@@ -52,7 +57,9 @@ glm(won ~ is_code + math + creative_writing + instruction_following + complexity
 
 Win chance = `plogis(b0 + Σ b·x)`. Head to head, P(A beats B) = `plogis(η_A − η_B)`. A single Bradley–Terry model with model × trait interactions (564 coefficients, ridge with glmnet) gives the same accuracy, so the simpler model is the one in the product.
 
-**Cost.** Cost per 1,000 answers = median prompt tokens × input price + that model's median answer tokens × output price, with the source and date of every price.
+**Cost.** Price per answer = (median prompt tokens × input price + that model's median answer tokens × output price) / 1,000,000, with the source and date of every price. A subscription is a flat monthly price; the app fills each plan's best models first, up to their daily message limits, and scores the plan on your mix.
+
+**2026 scenario.** A newer model = the regression of its closest 2025 model, made uniformly stronger by an assumed Arena-score gain: `intercept_new = intercept_proxy + gain × ln(10) / 400` (the Elo / Bradley–Terry scale). It keeps the proxy's pattern of strengths across the 11 traits. Prices are list API prices; gains and plan limits are assumptions, all in one editable file, [app/scenario2026.js](app/scenario2026.js). None of it enters the accuracy tests.
 
 ## How accurate is it?
 
@@ -95,7 +102,8 @@ R/, docs/    the project's history, October to November
 ## Limits worth knowing
 
 - Voters are the public, not a company's employees.
-- Votes end in July 2025, so newer models are missing. The pipeline re-runs on a newer LMArena release in two minutes.
+- Votes end in July 2025. Newer models appear only in the **2026 scenario**, which is an estimate (proxy model + assumed gain), not a measurement. The pipeline re-runs on a newer LMArena release in two minutes, which would replace the estimates with measured numbers.
+- Plan message limits change often and are approximate (marked ≈).
 - The data has 11 labels per question, not the question text or the answers.
 - Prices change often; each one carries its source and date.
 
