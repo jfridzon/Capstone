@@ -14,4 +14,5 @@ source("code/04_big_model.R")         # one big Bradley-Terry model (0/1 and 0.5
 source("code/05_robustness.R")        # ties, July test, extra predictors, dark data
 source("code/06_prices_value.R")      # cost per 1,000 answers
 source("code/07_export_app.R")        # numbers for the app
+source("code/08_arena_scale_2026.R")   # 2026 scenario scale (app/scenario2026.js)
 cat("Done in", round(difftime(Sys.time(), t0, units = "mins"), 1), "minutes\n")
