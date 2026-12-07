@@ -17,6 +17,8 @@ source("code/00_run_all.R")                         # about 2 minutes
 | `05_robustness.R` | Ties as 0.5, July as the future, extra pre-answer predictors, and answer length as "dark data" (known only after answering). | `output/05_robustness.csv` |
 | `06_prices_value.R` | Cost per 1,000 answers = median prompt tokens × input price + model's median answer tokens × output price. | `output/06_prices_cost.csv` |
 | `07_export_app.R` | Everything the app shows, plus descriptive insights, into `app/data.js`. | `app/data.js` |
+| `08_arena_scale_2026.R` | Puts the 2025 models on today's LMArena points scale (Bradley–Terry on our votes, anchored at Gemini 2.5 Pro = 1457.8). Used only by the 2026 scenario in `app/scenario2026.js`, never by the accuracy tests. | `output/08_arena_scale.csv`, `output/08_scale_check.csv`, `output/08_scale_slope.csv` |
+| `09_check_app.R` | Checks that every number in the app comes from `output/`: coefficients, the 48 × 7 table, prices, the headline numbers, the 2026 scale, and the Plan-tab savings (recomputed). Prints PASS or FAIL for each check, stops if one fails and ends with `ALL CHECKS PASSED`. `00_run_all.R` runs it last. | `output/09_check_app.csv` |
 | `display_names.R` | Readable model names. | — |
 
 Inputs: `data/lmarena_votes.csv` (LMArena arena-human-preference-140k, CC-BY-4.0), `data/derivados/precios_modelos_2026-11-02_v4.csv` (prices with sources and dates) and `R/resultados/auc/folds_5.csv` (fixed fold per session, seed 2026).
@@ -24,3 +26,5 @@ Inputs: `data/lmarena_votes.csv` (LMArena arena-human-preference-140k, CC-BY-4.0
 Key results (all out of sample): per-task AUC 0.966 (general leaderboard 0.956); per-vote AUC 0.689 vs. 0.684 (DeLong p ≈ 8e-10) with a noise ceiling of ≈ 0.704; mean per-model AUC 0.638 with all 48 above 0.60; July holdout accuracy 65.2% vs. 64.5%; 75% accuracy on the 30% of votes where the model is at least 70% confident.
 
 The scripts in `R/` are the project's history (October–November) and are kept for the record.
+
+Prepared with assistance from Claude (Anthropic) and OpenAI Codex.

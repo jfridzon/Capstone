@@ -1,0 +1,52 @@
+"check","expected","found","ok"
+"Data funnel (5 steps)","135630 108320 106630","135630 108320 106630",TRUE
+"48 x 12 regression estimate","-0.30629 -0.2626 -0.43193","-0.30629 -0.2626 -0.43193",TRUE
+"48 x 12 regression std_error","0.12392 0.12165 0.20662","0.12392 0.12165 0.20662",TRUE
+"48 x 12 regression p_value","0.01345 0.030874 0.036577","0.01345 0.030874 0.036577",TRUE
+"Votes per model","1819 3687 4459","1819 3687 4459",TRUE
+"Wins per model","743 1153 2861","743 1153 2861",TRUE
+"Models significant after Holm correction","26","26",TRUE
+"Joint chi-square of the 11 traits","1720","1720",TRUE
+"Joint degrees of freedom (11 x 48)","528","528",TRUE
+"Price table: cost1000","same as 06_prices_cost.csv","app value",TRUE
+"Price table: priceIn","same as 06_prices_cost.csv","app value",TRUE
+"Price table: priceOut","same as 06_prices_cost.csv","app value",TRUE
+"Median answer tokens","1079 639 839.5","1079 639 839.5",TRUE
+"Per-vote auc_48 (5 folds + pooled)","0.69017 0.69209 0.69543","0.69017 0.69209 0.69543",TRUE
+"Per-vote auc_general (5 folds + pooled)","0.68441 0.68732 0.69078","0.68441 0.68732 0.69078",TRUE
+"Per-vote accuracy_48 (5 folds + pooled)","0.6423 0.64042 0.64459","0.6423 0.64042 0.64459",TRUE
+"Per-vote logloss_48 (5 folds + pooled)","0.63694 0.63495 0.63362","0.63694 0.63495 0.63362",TRUE
+"Per-vote brier_48 (5 folds + pooled)","0.22292 0.22214 0.22139","0.22292 0.22214 0.22139",TRUE
+"48 x 7 AUC table, match","0.67228 0.64683 0.61654","0.6723 0.6468 0.6165",TRUE
+"48 x 7 column means, match","0.63718 0.64088 0.64383","0.6372 0.6409 0.6438",TRUE
+"48 x 7 AUC table, question_only","0.55524 0.52131 0.49972","0.5552 0.5213 0.4997",TRUE
+"48 x 7 column means, question_only","0.53744 0.54056 0.54178","0.5374 0.5406 0.5418",TRUE
+"Calibration (10 bins)","0.084049 0.16288 0.25558","0.084049 0.16288 0.25558",TRUE
+"Accuracy by confidence","1 0.62 0.44667","1 0.62 0.44667",TRUE
+"Confusion matrix","25216 13917 14125 24585","25216 13917 14125 24585",TRUE
+"Noise ceiling (mean, sd)","0.70375 0.0018677","0.70375 0.0018677",TRUE
+"Per-task metrics","0.96578 0.9463 0.90716","0.96578 0.9463 0.90716",TRUE
+"Big Bradley-Terry model, AUC per fold","0.69129 0.69362 0.69738","0.69129 0.69362 0.69738",TRUE
+"Robustness checks (8 values)","0.68937 0.68949 0.6516","0.68937 0.68949 0.6516",TRUE
+"'77,843 votes' in the app text","77843","77843",TRUE
+"'135,634 raw votes' in the app text","135634","135634",TRUE
+"'106,602 first votes (ties included)' in the app text","106602","106602",TRUE
+"'48 AI models' in the app text","48","48",TRUE
+"Per-task AUC 0.966 vs 0.956","0.966 / 0.956","0.966 0.956",TRUE
+"Pairs in the right order 90.7%","0.907","0.907",TRUE
+"Mean 48 x 7 AUC 0.638, all above 0.60","0.638 / 48","0.638 48",TRUE
+"Per-vote AUC 0.689 vs 0.684","0.689 / 0.684","0.689 0.684",TRUE
+"Noise ceiling about 0.70","0.70","0.704",TRUE
+"75% accurate when at least 70% confident, on 30% of votes","0.75 / 0.30","0.75 0.3",TRUE
+"July test accuracy 65.2% vs 64.5%","0.652 / 0.645","0.652 0.645",TRUE
+"Big model AUC 0.691 (mean of folds)","0.691","0.691",TRUE
+"Ties as 0.5: AUC 0.6895; extra predictors 0.6897; dark data 0.705","0.6895 / 0.6897 / 0.705","0.6895 0.6897 0.705",TRUE
+"26 of 48 models significant","26","26",TRUE
+"2026 scale: anchor (Gemini 2.5 Pro) and slope","1457.8 0.443","1457.8 0.443",TRUE
+"2026 scenario: number of estimated models","21","21",TRUE
+"2026 proxy exists in the 48 models","all","21 of 21",TRUE
+"2026 proxyScore = 2025 Arena score in 08_arena_scale.csv","all within 0.1","max diff 0",TRUE
+"Slope check: the two models still on today's board","deepseek-r1-0528, gemini-2.5-flash","1427.7, 1416.9",TRUE
+"Plan tab, 2025: saving when accepting 10 points worse (PROYECTO.md: ~73%)","0.73","0.731",TRUE
+"Plan tab, 2026 estimate: saving when accepting 10 points worse (PROYECTO.md: ~61%)","0.61","0.61",TRUE
+"Plan tab, 2026: win chance 68% -> 64% (PROYECTO.md)","0.68 / 0.64","0.68 0.64",TRUE

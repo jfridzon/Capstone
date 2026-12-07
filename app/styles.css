@@ -402,8 +402,8 @@ svg text { font-family: var(--font); }
 .opt.nofit { opacity: .55; }
 .opt .dot { width: 10px; height: 10px; border-radius: 50%; }
 .opt .oname { min-width: 0; }
-.opt .oname b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.opt .oname span { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.opt .oname b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.opt .oname span { font-size: 12.5px; color: var(--ink-3); display: block; overflow-wrap: anywhere; }
 .opt .t { display: block; height: 8px; border-radius: 999px; background: var(--line); position: relative; overflow: hidden; }
 .opt .t i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--s1); }
 .opt .oq, .opt .op { text-align: right; font-variant-numeric: tabular-nums; font-size: 15px; }
