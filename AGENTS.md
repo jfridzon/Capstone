@@ -53,8 +53,7 @@ Reglas del formato:
 ## 3. Cómo subir cambios a GitHub (por pull request)
 
 - **Nadie sube directo a `main`.** Todo cambio va en una rama tuya (`nombre/tema`) y un **pull request hacia `main`**.
-- **Si el PR solo agrega archivos nuevos** (no modifica, borra ni renombra nada que ya exista, y no toca `.github/`), un bot lo fusiona solo en segundos.
-- **Si modifica, borra o renombra algo**, espera la aprobación de **Jaime, Mark o Nessim**. Nadie aprueba su propio PR: los PR de **Mark los aprueba Nessim** y los de **Nessim los aprueba Mark** (Jaime no está hasta el 16/12). Marco y Eli: avísale a Mark o a Nessim que tu PR está listo.
+- **Todo PR** (también los que solo agregan archivos) entra cuando lo aprueba **Jaime, Mark o Nessim**; GitHub no acepta otra aprobación. Nadie aprueba su propio PR: los PR de **Mark los aprueba Nessim** y los de **Nessim los aprueba Mark** (Jaime no está hasta el 16/12). Marco y Eli: avísale a Mark o a Nessim que tu PR está listo.
 - Cuando el PR entra a `main`, la app se republica sola ~1 min después.
 - Si tu herramienta **no puede escribir** en GitHub (solo leer): prepara los archivos y dile a la persona en 3 pasos exactos cómo subirlos (en github.com → la carpeta → *Add file* → *Upload files* → elegir **"Create a new branch… and start a pull request"** → *Propose changes* → *Create pull request*).
 - Título del PR / mensaje de commit: `Nombre: qué hiciste (clase X)`. Ejemplo: `Marco: datos 2026 (clase 1)`.
