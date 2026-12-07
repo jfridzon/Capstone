@@ -50,12 +50,14 @@ Reglas del formato:
 - Números siempre con lo que significan (*"acierta 75 de cada 100 cuando está seguro"*).
 - Si la persona pide más detalle, ahí sí explicas más, pero igual corto y en bullets.
 
-## 3. Cómo subir cambios a GitHub (ya no hace falta aprobación)
+## 3. Cómo subir cambios a GitHub (por pull request)
 
-- Desde el 6/12 **nadie tiene que aprobar nada.** Puedes hacer **commit directo a `main`**.
-- Si tu herramienta solo puede abrir un pull request, ábrelo hacia `main`: **un bot lo fusiona solo** en segundos. No esperes a nadie.
-- Si tu herramienta **no puede escribir** en GitHub (solo leer): prepara los archivos y dile a la persona en 3 pasos exactos cómo subirlos (en github.com → la carpeta → *Add file* → *Upload files* → *Commit changes*).
-- Mensaje de commit: `Nombre: qué hiciste (clase X)`. Ejemplo: `Marco: apéndice final con 6 preguntas (clase 2)`.
+- **Nadie sube directo a `main`.** Todo cambio va en una rama tuya (`nombre/tema`) y un **pull request hacia `main`**.
+- **Si el PR solo agrega archivos nuevos** (no modifica, borra ni renombra nada que ya exista, y no toca `.github/`), un bot lo fusiona solo en segundos.
+- **Si modifica, borra o renombra algo**, espera la aprobación de **Jaime, Mark o Nessim**. Nadie aprueba su propio PR: los PR de **Mark los aprueba Nessim** y los de **Nessim los aprueba Mark** (Jaime no está hasta el 16/12). Marco y Eli: avísale a Mark o a Nessim que tu PR está listo.
+- Cuando el PR entra a `main`, la app se republica sola ~1 min después.
+- Si tu herramienta **no puede escribir** en GitHub (solo leer): prepara los archivos y dile a la persona en 3 pasos exactos cómo subirlos (en github.com → la carpeta → *Add file* → *Upload files* → elegir **"Create a new branch… and start a pull request"** → *Propose changes* → *Create pull request*).
+- Título del PR / mensaje de commit: `Nombre: qué hiciste (clase X)`. Ejemplo: `Marco: datos 2026 (clase 1)`.
 - Antes de subir, **trae lo último de `main`** para no pisar el trabajo de otro.
 
 ## 4. Reglas que no se rompen
