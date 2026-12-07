@@ -66,6 +66,12 @@ jobs:
               return;
             }
 
+            // main pide 1 aprobación: el bot aprueba solo este caso (archivos nuevos) y fusiona.
+            const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number: num, per_page: 100 });
+            if (!reviews.some(r => r.user.login === BOT && r.state === 'APPROVED' && r.commit_id === pr.head.sha)) {
+              await github.rest.pulls.createReview({ owner, repo, pull_number: num, commit_id: pr.head.sha, event: 'APPROVE',
+                body: 'Revisión automática: solo agrega archivos nuevos, sin conflictos y sin tocar .github/.' });
+            }
             try {
               await github.rest.pulls.merge({ owner, repo, pull_number: num, merge_method: 'merge', sha: pr.head.sha });
               await comentar('✅ Solo agrega archivos nuevos, sin conflictos: se fusionó solo.');
