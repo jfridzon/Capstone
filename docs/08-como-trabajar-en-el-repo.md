@@ -3,8 +3,7 @@
 **Todo entra a `main` por pull request.** Desde el 7 de diciembre (otra vez como antes del 6/12):
 
 - Nadie hace commit directo a `main`: se trabaja en una rama y se abre un pull request.
-- Un PR que **solo agrega archivos nuevos** (no modifica, borra ni renombra nada existente, y no toca `.github/`) lo fusiona solo el bot `.github/workflows/auto-merge.yml`.
-- Cualquier otro PR necesita la aprobación de **Jaime, Mark o Nessim** (`.github/CODEOWNERS`). Nadie aprueba su propio PR: Mark aprueba los de Nessim y Nessim los de Mark.
+- **Todo PR** necesita la aprobación de **Jaime, Mark o Nessim** (`.github/CODEOWNERS`; la regla de `main` exige que apruebe un code owner). Un bot solo deja un comentario recordando quién tiene que aprobar. Nadie aprueba su propio PR: Mark aprueba los de Nessim y Nessim los de Mark.
 - `main` además prohíbe borrar la rama y `force push`.
 
 Antes de subir, trae lo último de `main`. El mensaje del commit dice quién y qué: `Marco: apéndice final (clase 2)`.

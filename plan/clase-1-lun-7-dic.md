@@ -18,13 +18,13 @@
 2. Anota cada cosa rara (error, número que no se entiende, texto confuso, algo feo en el celular) en **`plan/bugs.md`**, una línea por problema:
    `- [pestaña] qué hiciste → qué pasó → qué esperabas · (tu nombre)` 
 3. Escribe la parte de tus pestañas en **`docs/guia-app.md`** (en inglés, para un usuario nuevo): para cada pestaña, 1 frase "para qué sirve", 3 pasos "cómo se usa", 1 ejemplo real con números que viste, y "de dónde sale el número" (lo que dice la ⓘ, con tus palabras).
-4. **Cómo se sube:** al final de la hora, **un PR por persona** con sus líneas de `plan/bugs.md` y su parte de `docs/guia-app.md`. Como modifica archivos, lo aprueba **Mark o Nessim** en la clase (ver `AGENTS.md` §3).
+4. **Cómo se sube:** al final de la hora, **un PR por persona** con sus líneas de `plan/bugs.md` y su parte de `docs/guia-app.md`. Lo aprueba **Mark o Nessim** en la clase (ver `AGENTS.md` §3).
 5. **IA:** no arregles nada tú en `app/` salvo que tu persona sea Mark. Tu trabajo es ayudar a tu persona a entender y a anotar bien.
 
 ## Nessim
 **1.1 (después de probar)** Entiende Accuracy y Model hasta poder explicarlos sin leer: qué es AUC 0.689 vs 0.684, por qué el techo es ~0.70, qué es el 0.966 por tarea, qué hace la calculadora 0/1. Tu IA te hace un mini-examen de 5 preguntas; si fallas una, te la explica y repite.
 **1.2 Con el profesor (en clase):** muéstrale la app en 3 minutos (Match → Plan → una ⓘ → Accuracy). Pregúntale qué le falta o qué cambiaría. Anota **todo** lo que diga en `plan/estado.md` → "Feedback del profesor" (textual si se puede). Eso se vuelve tarea de Mark.
-**1.3 White paper:** en `reporte/white_paper.Rmd` cambia las tablas a `code/output/`, cambia "Arena Guide" por "ModelMatch", y termina tu PR #82 (quítale el modo Draft cuando esté listo; como modifica archivos, **Mark lo aprueba**).
+**1.3 White paper:** en `reporte/white_paper.Rmd` cambia las tablas a `code/output/`, cambia "Arena Guide" por "ModelMatch", y termina tu PR #82 (quítale el modo Draft cuando esté listo; **Mark lo aprueba**).
 
 ## Mark
 **1.1 (después de probar Plan y Compare)** Abre `plan/bugs.md` y arregla, en orden de gravedad, lo que puedas. Por cada arreglo: (a) tu IA te explica en 3 líneas qué cambió y por qué, (b) **tú lo miras en la app** (local, y en la web ~1 min después de que Nessim apruebe y se fusione tu PR) antes de marcarlo `✅ arreglado (Mark)`. **No cambies números a mano**: salen de `app/data.js` (R) y `app/scenario2026.js` (datos 2026).
@@ -38,7 +38,7 @@
 - largo típico de respuesta si hay fuente (si no, deja vacío).
 Para cada plan (ChatGPT Free/Go/Plus/Pro/Business, Claude Free/Pro/Max/Team, Google AI Pro/Ultra, SuperGrok, etc.): precio mensual, qué modelos incluye y los límites de mensajes.
 **Reglas:** cada valor lleva **URL de la fuente y fecha**; si no hay fuente oficial, se marca `assumed` y se explica cómo se estimó. **Nunca inventes una fuente.** OpenAI: verifica si GPT-6.x Astra/Sol/Terra/Luna existen y en qué estado.
-**Entregable:** `data/2026/models_2026.csv`, `data/2026/plans_2026.csv`, `data/2026/README.md` (fuentes, fecha, qué es real y qué es supuesto). El miércoles se conecta a la app.
+**Entregable:** `data/2026/models_2026.csv`, `data/2026/plans_2026.csv`, `data/2026/README.md` (fuentes, fecha, qué es real y qué es supuesto). Súbelo en un PR al final de la clase (lo aprueba Mark o Nessim). El miércoles se conecta a la app.
 
 ## Eli — la presentación (toda tuya)
 **1.1 Guion v1** en `presentacion/guion.md` (inglés). Pitch de venta para un cliente de negocio, sin tecnicismos (lo técnico lo responde Nessim). 10–12 slides: problema (una IA para todo, precios 100× distintos) → idea → datos (77,843 votos) → demo Match → demo Plan ("Is it worth paying?") → 2026 con puntajes reales → qué tan preciso (0.97 por tarea, 75% cuando está seguro) → qué no vemos (dark data) → cómo lo usa una empresa → recomendación. **Quién habla en cada slide** (los 4 hablan; Nessim hace la demo) y qué dice cada uno.
