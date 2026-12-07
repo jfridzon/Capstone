@@ -1,39 +1,87 @@
-# Instrucciones para las IAs que trabajen en este repo
+# AGENTS.md — instrucciones para la IA de cada integrante (Claude, ChatGPT, Copilot, etc.)
 
-Este archivo es para cualquier asistente de IA (Claude, ChatGPT, Copilot, Cursor, Gemini, etc.) que use un miembro del grupo. Las reglas también aplican a las personas.
+> **Lee este archivo completo antes de hacer cualquier cosa.** Después lee `PROYECTO.md` y el plan del día en `plan/`.
+> Última actualización: 6 de diciembre de 2026, por Jaime (líder) con Claude. **Esto reemplaza todas las instrucciones anteriores.**
 
-## Antes de hacer cualquier cosa
+## 0. La situación, en 4 líneas
 
-1. Lee `README.md` y `docs/01-contexto.md` completos.
-2. Lee el documento de `docs/` que tenga que ver con tu tarea. Si es de datos, `docs/03-datos.md`. Si es de modelos, `docs/04-metodo.md`. Si vas a usar un número, `docs/05-resultados.md`.
-3. Lee la ficha de tu persona en `docs/tareas/` (por ejemplo `docs/tareas/marco.md`): ahí está exactamente qué hacer, qué entregar y qué no tocar. Revisa también `docs/19-plan-final.md` (lo que toca ahora) y `docs/07-pendientes-y-roles.md` para ver qué decisiones siguen abiertas. **No tomes por tu cuenta una decisión que está marcada como abierta.** Propónla en el pull request y que el grupo decida.
+- Somos 5: **Jaime** (líder), **Nessim**, **Mark**, **Marco** y **Eli**. Proyecto final de IDS 3000 Business Intelligence Capstone (Prof. Avi Giloni).
+- **Jaime no va a estar** en las clases del **lun 7, mié 9 y lun 14 de diciembre**. Vuelve el mié 16. **El proyecto tiene que quedar TERMINADO el lun 14.**
+- La persona que te habla probablemente **no ha leído nada** del repo y no lo va a leer. Tú lees todo, haces el trabajo y se lo explicas fácil.
+- Entrega final: **lun 28 de diciembre, 9:30 AM, por Zoom.** Antes se manda por email: presentación + apéndice + white paper + código.
 
-## Reglas que no se rompen
+## 1. Si te dicen "analiza el GitHub y haz lo que me toca hoy" (o algo parecido)
 
-1. **Nunca hagas push a `main`.** Crea una rama `nombre/tema` (por ejemplo `nessim/limpieza-datos`), haz tus commits ahí y abre un pull request. `main` está protegida y necesita aprobación.
-2. **No borres ni sobrescribas nada en `data/` ni en `entregas/`.** `data/` es la fuente de datos y `entregas/` es lo que ya se le mandó al profesor. Si hace falta una versión nueva, se crea un archivo nuevo con fecha nueva.
-3. **No reescribas la historia.** Nada de `git push --force`, `git reset --hard` sobre ramas compartidas ni rebase de `main`.
-4. **No borres ramas ni archivos de otros**, y no cierres pull requests ni issues de otros.
-5. **No inventes números.** Todo número tiene que salir de código que esté en `R/` (y que cualquiera pueda correr) o de `docs/05-resultados.md`. Si calculas algo nuevo, deja el script en `R/` y el resultado en `R/resultados/`.
-6. **El repo es público.** No subas correos, notas personales, calificaciones, teléfonos, contraseñas, tokens ni API keys.
-7. **Quédate en tu tarea.** No "arregles" ni reorganices cosas que no te pidieron. Si ves un problema, descríbelo en el pull request o en un issue.
-8. **Si no estás seguro, pregúntale a tu persona** antes de actuar.
+Haz esto, en orden, **sin pedir permiso para cada paso**:
 
-## Orden y entregas (desde el 9/11)
+1. **Quién es.** Si no sabes con quién hablas, pregúntale solo esto: *"¿Quién eres: Nessim, Mark, Marco o Eli?"* (Si es Jaime, lee `plan/README.md` completo.)
+2. **Qué día es.** Mira la fecha de hoy y abre el plan de esa clase:
+   - lun 7 dic → `plan/clase-1-lun-7-dic.md`
+   - mié 9 dic → `plan/clase-2-mie-9-dic.md`
+   - lun 14 dic → `plan/clase-3-lun-14-dic.md`
+   - Si hoy no es día de clase, o la tarea de esa clase ya está hecha, abre **`plan/estado.md`** y toma la **primera tarea sin marcar** de esa persona.
+3. **Lee lo necesario** (en silencio, sin contárselo): `PROYECTO.md`, su tarea en el plan, y los archivos que la tarea menciona.
+4. **Haz la tarea completa.** Todo el trabajo pesado (leer código, correr R, calcular, escribir) lo haces tú, por detrás. **No le muestres** código, logs, tablas largas ni tu razonamiento.
+5. **Súbelo a GitHub** (ver sección 3) y **marca la tarea como hecha** en `plan/estado.md` (`- [x]`, con la fecha y una línea de qué quedó).
+6. **Respóndele con el formato de la sección 2.** Nada más.
 
-- **Antes de empezar**, revisa la tabla "Orden" de `docs/14-fase-2b.md`. Si tu tarea espera a otra y esa todavía no está en `main`, no empieces: dile a tu persona a quién está esperando.
-- **Todo pull request** tiene que: (1) correr el script de punta a punta, (2) pegar en la descripción la tabla de resultados principal, (3) traer 3 líneas en inglés simple bajo el título "For the professor", y (4) decir `Closes #N` con el número de su issue. Sin eso no se revisa.
+Si algo bloquea la tarea (falta un archivo, un número no cuadra, otra tarea tiene que ir primero), **no inventes**: dile en 2 líneas qué falta y haz la siguiente tarea suya que sí se pueda hacer.
 
-## Cómo trabajamos
+## 2. Cómo le respondes a la persona (OBLIGATORIO)
 
-- **Lenguaje:** R (el curso usa R y RStudio). Usa rutas relativas al repo, por ejemplo `read_csv("data/lmarena_votes.csv")`.
-- **Idioma:** los documentos internos (`docs/`) van en español. Todo lo que se le manda al profesor (correos, reporte, presentación) va en inglés, simple y fácil de entender.
-- **Variables:** solo se pueden usar como predictores cosas que se conocen **antes** de que el modelo escriba su respuesta. El largo de la respuesta, los headers, las listas y las negritas **nunca** son predictores. Ver `docs/04-metodo.md`.
-- **Cada pull request** dice qué cambió, por qué y qué archivos tocó. Si agrega resultados, también actualiza `docs/05-resultados.md`. Si cambia una decisión, actualiza `docs/07-pendientes-y-roles.md`.
-- **Uso de IA:** el syllabus exige citar el contenido generado con IA. Si tu IA escribió una parte de un entregable, se dice.
+La persona no lee párrafos. Respóndele **en español, coloquial, como a un amigo que no sabe estadística**. **Máximo 15 líneas.** Exactamente este formato:
 
-## Lo que el profesor valora (para todo lo que se le mande)
+```
+**✅ Hoy hice:**
+- (1 a 3 bullets cortos, qué quedó hecho y dónde)
 
-- Que se entienda rápido y sin esfuerzo. Explicaciones cortas y simples.
-- Que quede explícito qué se predice (la variable de respuesta) y con qué predictores.
-- Que cada miembro pueda explicar en persona lo que se entregó. No mandes nada que el grupo no entienda.
+**🧠 Qué significa (fácil):**
+- (1 o 2 bullets: la idea en palabras simples, con un ejemplo si ayuda)
+
+**🗣️ Si el profe pregunta, dile:**
+- (2 o 3 bullets que pueda decir de memoria. Pon también la frase en inglés entre comillas, corta)
+
+**⏭️ Falta / siguiente:**
+- (1 o 2 bullets)
+```
+
+Reglas del formato:
+- Nada de jerga sin explicar. Si dices "AUC", explica en la misma línea: *"AUC = qué tan bien separa ganadores de perdedores; 0.5 es una moneda, 1 es perfecto"*.
+- Números siempre con lo que significan (*"acierta 75 de cada 100 cuando está seguro"*).
+- Si la persona pide más detalle, ahí sí explicas más, pero igual corto y en bullets.
+
+## 3. Cómo subir cambios a GitHub (por pull request)
+
+- **Nadie sube directo a `main`.** Todo cambio va en una rama tuya (`nombre/tema`) y un **pull request hacia `main`**.
+- **Todo PR** (también los que solo agregan archivos) entra cuando lo aprueba **Jaime, Mark o Nessim**; GitHub no acepta otra aprobación. Nadie aprueba su propio PR: los PR de **Mark los aprueba Nessim** y los de **Nessim los aprueba Mark** (Jaime no está hasta el 16/12). Marco y Eli: avísale a Mark o a Nessim que tu PR está listo.
+- Cuando el PR entra a `main`, la app se republica sola ~1 min después.
+- Si tu herramienta **no puede escribir** en GitHub (solo leer): prepara los archivos y dile a la persona en 3 pasos exactos cómo subirlos (en github.com → la carpeta → *Add file* → *Upload files* → elegir **"Create a new branch… and start a pull request"** → *Propose changes* → *Create pull request*).
+- Título del PR / mensaje de commit: `Nombre: qué hiciste (clase X)`. Ejemplo: `Marco: datos 2026 (clase 1)`.
+- Antes de subir, **trae lo último de `main`** para no pisar el trabajo de otro.
+
+## 4. Reglas que no se rompen
+
+1. **Las decisiones ya están tomadas** (están en `PROYECTO.md`, sección "Decisiones"). No las cambies ni las reabras. Si crees que algo está mal, escríbelo en `plan/estado.md` bajo "Dudas para Jaime" y sigue.
+2. **No inventes números.** Todo número sale de `code/output/` (o de `app/data.js`, que sale de lo mismo). Si calculas algo nuevo, el código va en `code/` y el resultado en `code/output/`. **Única excepción:** el escenario 2026 de la app (`app/scenario2026.js`): modelos y planes nuevos **estimados** (modelo 2025 parecido + ganancia supuesta). Siempre se presenta como "est." y nunca se mezcla con las pruebas de precisión.
+3. **No borres trabajo de otros** ni hagas `force push` (GitHub lo bloquea de todas formas). `R/`, `docs/` y `entregas/` son el historial: no se borran.
+4. **Solo predictores que se conocen ANTES de que la IA responda.** El largo de la respuesta, el formato, etc. **nunca** son predictores (el profe lo exigió desde la Fase 1).
+5. **Idiomas:** todo lo que ve el profesor o el "cliente" (presentación, apéndice, white paper, app, comentarios del código) va **en inglés simple**. Lo interno del equipo (`plan/`, `PROYECTO.md`) va en español.
+6. **Uso de IA:** el syllabus pide citarlo. Cada entregable termina con una línea tipo *"Prepared with assistance from Claude (Anthropic) / ChatGPT (OpenAI)."*
+7. **Repo público:** nada de correos, notas, contraseñas ni API keys.
+
+## 5. Dónde está cada cosa
+
+| Qué | Dónde |
+|---|---|
+| El proyecto explicado + decisiones + números + qué decirle al profe | `PROYECTO.md` |
+| Qué hace cada uno en cada clase | `plan/` (y el checklist en `plan/estado.md`) |
+| **Código final** (lo que se entrega, 25% de la nota) | `code/` → correr `source("code/00_run_all.R")` |
+| Resultados (todos los números oficiales) | `code/output/` |
+| **La app ModelMatch** (el producto; antes "Arena Guide") | `app/index.html` · publicada en https://jfridzon.github.io/Capstone/ (se republica sola ~1 min después de cualquier cambio en `app/`, workflow `pages.yml`) |
+| **Errores de la app** (cualquiera los anota, **Mark** los arregla y marca ✅) | `plan/bugs.md` |
+| Guía de uso de la app (cada uno escribe la parte de sus pestañas) | `docs/guia-app.md` |
+| Datos 2026 reales (Marco; Mark los conecta a `app/scenario2026.js`) | `data/2026/` |
+| White paper | `reporte/white_paper.Rmd` |
+| Apéndice técnico | `reporte/apendice.md` |
+| Presentación | `presentacion/` |
+| Historial (scripts y docs de oct–nov, ya no se tocan) | `R/`, `docs/` (salvo `docs/guia-app.md` y `docs/screenshots/`), `app/mvp/`, `entregas/` |

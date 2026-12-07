@@ -1,2 +1,3 @@
-# Cualquier cambio a main necesita la aprobación de uno de estos responsables.
+# Todo cambio a main entra por pull request y necesita la aprobación de uno de estos tres.
+# Nadie aprueba su propio PR.
 * @jfridzon @markbzq @NDB13

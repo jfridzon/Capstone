@@ -1,0 +1,4 @@
+"metric","task_aware_48","general_ranking","n"
+"AUC: will this AI model win most matchups on this task?",0.965777730078554,0.956408294587331,2633
+"Correlation predicted vs observed win rate",0.946303528576979,0.935727472247116,2633
+"Pairs of AI models ordered correctly within a task",0.907155610493064,0.901060980634528,58248

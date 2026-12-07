@@ -1,0 +1,41 @@
+# Publishes the ModelMatch app (app/) to GitHub Pages: https://jfridzon.github.io/Capstone/
+# Runs on every push to main that touches app/. No one has to do anything by hand.
+name: Publish app to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-publish
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - name: Copy the app into gh-pages
+        run: |
+          cd site
+          for f in index.html app.js styles.css data.js scenario2026.js icon.svg icon-512.png icon-180.png manifest.json; do
+            cp "../src/app/$f" .
+          done
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nothing to publish" && exit 0
+          git commit -m "Publish app from ${GITHUB_SHA::7}"
+          git push
