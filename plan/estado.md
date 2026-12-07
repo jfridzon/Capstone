@@ -40,7 +40,7 @@
 
 ## Clase 2 — mié 9 dic
 - [ ] Nessim 2.1 — White paper completo y renderizado a HTML
-- [ ] Nessim 2.2 — Sección "How to replicate" apuntando a `code/`
+- [x] Nessim 2.2 — hecho el 07/12 por Nessim con Codex: sección «2026 scenario» añadida y HTML verificado; el valor del ancla queda pendiente de confirmación. «How to replicate» ya apunta a `code/`.
 - [ ] Mark 2.1 — Comentarios y `code/README.md` revisados (código = 25%)
 - [ ] Mark 2.2 — Slides de la demo (parte 2) con capturas  <!-- ojo: el plan de clase 2 llama 2.2 también al verificador, ya hecho en 1.2 -->
 - [ ] Marco 2.1 — Apéndice final + PDF

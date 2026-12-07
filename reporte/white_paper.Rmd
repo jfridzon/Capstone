@@ -365,6 +365,47 @@ Actual bills vary with token usage. Providers may bill for hidden reasoning
 tokens or offer cache and batch discounts. The table uses list rates and
 observed token lengths.
 
+# 2026 scenario
+
+ModelMatch's **2026 · estimated** view uses newer LMArena text scores to
+estimate how newer models might perform on each task. The validation tests
+in this paper use held-out 2025 votes and exclude these estimates.
+
+```{r arena-scale, include=FALSE}
+arena_scale <- output("08_scale_slope.csv")
+stopifnot(nrow(arena_scale) == 1L,
+          arena_scale$anchor_model == "gemini-2.5-pro",
+          is.finite(arena_scale$anchor_score),
+          is.finite(arena_scale$slope), arena_scale$slope > 0)
+```
+
+**How we estimate a score.** We fit a Bradley–Terry model to the decisive
+2025 votes to estimate each model's overall strength and express it in
+Arena points relative to Gemini 2.5 Pro. The current calibration estimates
+that a one-point gap in our 2025 votes corresponds to about
+`r f(arena_scale$slope, 3)` points on the newer board. It uses two models
+whose exact versions appear in both datasets. Our votes favored longer
+answers, which may help explain why they show wider gaps than the newer
+board, which adjusts for answer length and style. For each newer model, we
+keep the eleven question-trait effects from a similar 2025 model and use
+the calibration to adjust its baseline strength to its newer Arena score.
+See [the calibration script](https://github.com/jfridzon/Capstone/blob/main/code/08_arena_scale_2026.R)
+and [the scenario implementation](https://github.com/jfridzon/Capstone/blob/main/app/scenario2026.js).
+
+**Anchor pending confirmation.** The current implementation uses
+**`r f(arena_scale$anchor_score, 1)`** for Gemini 2.5 Pro from the December 4
+snapshot cited in the code. The team's notes record **1445** from the
+official Arena board dated November 22. The team still needs to confirm
+which leaderboard snapshot to use. The calibration and scenario estimates
+depend on that choice.
+[Team's source notes](https://github.com/jfridzon/Capstone/blob/main/data/2026/README.md).
+
+**Limits.** We assume that the older model's pattern of strengths across
+tasks carries over to the newer model. The adjustment relies on two
+overlapping models, and the current estimates of API costs and plan limits
+use assumptions. Treat the recommendations as candidates for a pilot on
+your own prompts.
+
 # Limitations
 
 - **Who voted and when.** LMArena voters came from the general public. A
@@ -428,7 +469,8 @@ reported figures against the published R outputs.
 - **Nessim Betesh** used OpenAI Codex to draft and verify the model, results,
   and reproduction sections and to prepare the executive summary, business
   framing, and limitations for team review. Codex also helped migrate
-  the report to the final pipeline and verify the HTML.
+  the report to the final pipeline, document the 2026 scenario, and verify
+  the HTML.
 
 # References
 
