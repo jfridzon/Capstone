@@ -1,0 +1,3 @@
+# Cualquier cambio a main necesita la aprobación de uno de estos responsables.
+# (Excepción: un PR que SOLO agrega archivos nuevos lo fusiona el bot; ver .github/workflows/auto-merge.yml.)
+* @jfridzon @markbzq @NDB13
