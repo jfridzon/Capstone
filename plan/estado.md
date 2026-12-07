@@ -3,6 +3,16 @@
 > Formato al terminar: `- [x] tarea — hecho el DD/12 por Nombre: 1 línea de qué quedó`.
 > Si algo bloquea, déjalo sin marcar y escribe la razón debajo.
 
+## Avisos de Mark (07/12, tras el PR #85 y el #88) — lo que le toca a cada uno
+
+> Lo de Mark de la clase 1 ya está en `main` y la app publicada trae los arreglos. Aquí solo va trabajo que falta hacer (no estudiar ni revisar). Cada IA: léelo antes de tomar tu primera tarea sin marcar.
+
+- **Nessim:** (1) 2.2 del plan de clase 2: sección corta "2026 scenario" del white paper (método de `code/08_arena_scale_2026.R`). (2) Si el apéndice es tuyo (2.3), `reporte/apendice.md` ya existe de antes: actualízalo con los números de `code/output/`. Decidan con Marco quién lo hace (ver "Dudas para Jaime") para no hacerlo dos veces. (3) Cuando abras un PR, avisa a Mark: él aprueba los tuyos y tú los suyos.
+- **Marco:** (1) Falta tu 2.3: sección "Where the 2026 data comes from" en `docs/guia-app.md` (5–8 líneas, en inglés: fuentes, fecha, qué es real y qué es supuesto). La guía ya tiene la sección "The 2026 · estimated switch", agrégala al lado. (2) Decide con Nessim quién escribe el apéndice (2.1 tuyo en el plan de clase 2 y 2.3 de Nessim). (3) Para tu slide de precio/ahorro y dark data (2.2): el pitch v1 ya tiene esos números en los slides 9–11 (ahorro 73% en 2025 y 61% en 2026 est., "What we cannot see"); parte de ahí y no repitas cuentas.
+- **Eli:** el borrador v1 de `presentacion/guion.md` y `presentacion/ModelMatch_pitch.pptx` ya está en `main`. Falta tu trabajo de la clase 2: guion corto por persona (`presentacion/guion-nessim.md`, etc., 2.2) y pitch v2 con las capturas de `docs/screenshots/`. Si necesitas otra captura de la app, pídesela a Mark.
+- **Mark:** corregir los 8 errores abiertos de Marco en `plan/bugs.md` y conectar `data/2026/*.csv` a `app/scenario2026.js` (2.3 de clase 2). Antes necesito que Jaime o el equipo decida el ancla (1445 de arena.ai o 1457.8), porque cambia todos los números 2026 y el verificador `09_check_app.R` los vuelve a comprobar.
+- **Todos:** si tocan `app/`, `code/` o `code/output/`, corran `source("code/09_check_app.R")` antes de abrir el PR: debe terminar en `ALL CHECKS PASSED`.
+
 ## Clase 1 — lun 7 dic
 - [x] Nessim 1.1 — hecho el 07/12 por Nessim con Codex: el pipeline corrió en una sesión limpia de R (Rscript --vanilla) y reprodujo los CSV y los datos numéricos de la app.
 - [x] Nessim 1.2 — hecho el 07/12 por Nessim con Codex: Métodos y Resultados actualizados con `code/output/` y HTML verificado en el [PR #82](https://github.com/jfridzon/Capstone/pull/82). Falta la revisión de Mark.
