@@ -26,4 +26,28 @@
 
 **Where the number comes from.** Each model starts with its own intercept. A trait set to 1 adds its fitted coefficient. A trait set to 0 contributes zero. The calculator then converts the sum into a probability using the logistic formula. See [`02_fit_48_regressions.R`](../code/02_fit_48_regressions.R) and [the fitted coefficients](../code/output/02_coefficients.csv).
 
-*Prepared with assistance from OpenAI Codex.*
+## Insights
+
+**Insights** shows what people asked in the 2025 votes, which companies won, and what each model is strong or weak at.
+
+1. Open **Insights**. Read the four top cards: how many questions had a winner, how many ended in a tie, how often the longer answer won, and how many models we study.
+2. Look at **What people ask** and **Who wins most**. Open **Why does one model win almost everything in 2025?** and **What it means** for the short explanation.
+3. Scroll to **Strengths map**. Switch between **Top 14 active** and **All 48**. Blue means the model wins more on that kind of question; faded cells are not significant. On a phone, scroll the table sideways.
+
+**Example.** 81% of questions need domain knowledge, but only 8% are math. Google and DeepSeek win 60% of their decisive votes, while Anthropic wins 40%, even though Anthropic is one of the most-shown companies every month (attention is not preference). The longer answer won 62% of the time.
+
+**Where the numbers come from.** All 77,843 decisive votes (106,602 first votes for "Who gets shown" and "How people vote"). Shares are simple averages; win rate = wins / matchups for companies with 3,000+ matchups. The Strengths map shows each model's regression coefficients (b) from the 48 logistic regressions. See [`07_export_app.R`](../code/07_export_app.R) and [`02_fit_48_regressions.R`](../code/02_fit_48_regressions.R).
+
+## The 2026 · estimated switch
+
+The switch at the top of **Match**, **Compare** and **Plan** changes the measured 2025 models into today's models.
+
+1. Press **2026 · estimated**. Models now show **est.** next to their name.
+2. Pick a **Company** (for example, OpenAI if you already pay for ChatGPT) to see only its models.
+3. Press **2025 · measured** to go back to the numbers tested on real votes.
+
+**Example.** In 2026 · estimated, for coding, the best match is **Gemini 4 Carbon** with a **67%** win chance at **3.2¢** an answer. The value pick is **Claude Opus 5.5** at **64%** for **0.80¢**, about 75% cheaper.
+
+**Where the number comes from.** Our votes end in July 2025, so 2026 is an estimate, not a measurement. Each new model keeps the strengths pattern of its closest 2025 model and is moved up or down to match its real LMArena score today. Prices are today's list prices. These estimates never enter the accuracy tests. The real 2026 scores and prices are in [`data/2026/`](../data/2026/README.md) (LMArena board of Nov 22, 2026; official price pages read Dec 7, 2026).
+
+*Prepared with assistance from OpenAI Codex. Insights and 2026 sections prepared with assistance from Claude (Anthropic).*
