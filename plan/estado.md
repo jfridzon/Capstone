@@ -4,8 +4,8 @@
 > Si algo bloquea, déjalo sin marcar y escribe la razón debajo.
 
 ## Clase 1 — lun 7 dic
-- [ ] Nessim 1.1 — Correr `code/00_run_all.R` en RStudio limpio y confirmar los números
-- [ ] Nessim 1.2 — White paper: actualizar Métodos y Resultados con `code/output/`
+- [x] Nessim 1.1 — hecho el 07/12 por Nessim con Codex: el pipeline corrió en una sesión limpia de R (Rscript --vanilla) y reprodujo los CSV y los datos numéricos de la app.
+- [x] Nessim 1.2 — hecho el 07/12 por Nessim con Codex: Métodos y Resultados actualizados con `code/output/` y HTML verificado en el [PR #82](https://github.com/jfridzon/Capstone/pull/82). Falta la revisión de Mark.
 - [ ] Mark 1.1 — Revisar la app (compu + celular) y arreglar lo que falle
 - [ ] Mark 1.2 — `code/08_check_app.R`: verificar que cada número de la app sale de `code/output/`
 - [ ] Mark 1.3 — Capturas de la app para la presentación
@@ -13,6 +13,12 @@
 - [ ] Marco 1.2 — Revisar precios y fuentes de los modelos recomendados
 - [ ] Eli 1.1 — Guion de la presentación v1 (`presentacion/guion.md`)
 - [ ] Eli 1.2 — Esqueleto del pitch (pptx, 12 slides)
+
+- [x] Nessim — hecho el 07/12 con Codex: pruebas de Accuracy y Model en escritorio y emulación de teléfono, guía y hallazgos registrados.
+
+## Feedback del profesor
+
+- Pendiente de la demostración de Nessim.
 
 ## Clase 2 — mié 9 dic
 - [ ] Nessim 2.1 — White paper completo y renderizado a HTML
