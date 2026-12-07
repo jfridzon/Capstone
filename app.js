@@ -212,7 +212,7 @@
     price: ["Price per answer", "Public API prices (input / output per 1M tokens) with source and date; median prompt and answer length from the votes.", "Cost of a typical answer through the API.", "cost = (median prompt tokens × input price + model's median answer tokens × output price) / 1,000,000", "cost$usd_per_1000_answers <- (prompt_tok * usd_in + answer_tok * usd_out) / 1e6 * 1000", "06_prices_value.R"],
     scatter: ["Quality vs. price", "Win chance (regressions) and price per answer (price table).", "Dashed line = Pareto frontier: models no other model beats on both quality and price.", "frontier: sort by price; keep a model if its win chance beats every cheaper one", "—", "06_prices_value.R"],
     compare: ["Head to head", "The two models' regressions.", "Bradley–Terry logic: only the difference in strengths matters.", "P(A beats B) = 1 / (1 + e^−(η_A − η_B))", "plogis(predict(fit_A, q) - predict(fit_B, q))", "03_validate.R"],
-    plans: ["Is it worth paying?", "Win chances from the 48 regressions; plan prices and message limits as of mid-2025 (limits are estimates).", "For each plan, your daily messages go to its best model first, up to the limit, then the next model. Pay per use = messages × price per answer × 22 working days.", "quality = Σ messagesₘ × win chanceₘ / Σ messages", "—", "02_fit_48_regressions.R"],
+    plans: ["Is it worth paying?", "Win chances from the 48 regressions (2026 view: estimated from the closest 2025 model). Plan prices and message limits: mid-2025 in the 2025 view; in the 2026 view, the list prices and approximate limits set in app/scenario2026.js. Limits are estimates.", "For each plan, your daily messages go to its best model first, up to the limit, then the next model. Pay per use = messages × price per answer × 22 working days.", "quality = Σ messagesₘ × win chanceₘ / Σ messages", "—", "02_fit_48_regressions.R"],
     prevalence: ["What people ask", "All 77,843 decisive questions.", "Share of questions where each trait is 1 (descriptive statistics).", "share = mean(trait == 1)", "colMeans(votes[decisive, predictors])", "07_export_app.R"],
     companies: ["Who wins most", "Decisive votes, by the company of each model.", "Win rate = wins / matchups, for companies with 3,000+ matchups.", "win rate = mean(won)", "tapply(long$won, long$company, mean)", "07_export_app.R"],
     shown: ["Who gets shown", "All 106,602 first votes (ties included), by month.", "Share of matchups by company: a measure of attention, not preference.", "share = appearances of company / all appearances, per month", "prop.table(table(month, company), 1)", "07_export_app.R"],
@@ -220,7 +220,7 @@
     ceiling: ["AUC for one vote, and its ceiling", "Out-of-sample predictions, 5-fold cross-validation by voting session.", "AUC with pROC; DeLong test vs. the general leaderboard. Ceiling: votes simulated 200× from our own probabilities.", "AUC = P(score of a winner > score of a loser)", "roc(won, p_task); roc.test(roc_48, roc_general, method = \"delong\")", "03_validate.R"],
     calibration: ["Calibration", "Out-of-sample predictions, grouped in 10 bins.", "Predicted chance vs. how often it happened.", "observed = mean(won) within each bin of predicted p", "tapply(won, cut(p, seq(0, 1, .1)), mean)", "03_validate.R"],
     folds: ["Every fold", "5 held-out folds, fixed by session (seed 2026).", "Same test votes for the 48 regressions, the big Bradley–Terry model (glmnet ridge, 564 coefficients) and the general leaderboard.", "AUC per fold", "cv.glmnet(X, y, alpha = 0, family = \"binomial\", intercept = FALSE)", "04_big_model.R"],
-    confidence: ["More sure = more right", "Out-of-sample predictions.", "Accuracy only on votes where max(p, 1 − p) is at least the threshold (selective accuracy).", "accuracy = mean(correct | confidence ≥ t)", "mean((p > .5) == won)[pmax(p, 1 - p) >= t]", "03_validate.R"],
+    confidence: ["More sure = more right", "Out-of-sample predictions.", "Accuracy only on votes where max(p, 1 − p) is at least the threshold (selective accuracy).", "accuracy = mean(correct | confidence ≥ t)", "mean(((p > .5) == won)[pmax(p, 1 - p) >= t])", "03_validate.R"],
     task: ["Per task", "Model × task × fold cells with 50+ votes.", "Does the predicted win rate rank the models that really win most on each task?", "AUC over cells; pairs ordered correctly", "roc(real_win_rate > .5, predicted_win_rate)", "03_validate.R"],
     era: ["2025 measured vs. 2026 estimated", "2025: 77,843 real votes (Apr–Jul 2025), tested out of sample. 2026: 21 current models with their real LMArena text score (Dec 4, 2026) and blended price; today's plans (≈ limits).", "Bradley–Terry on our votes puts 2025 models on Arena points, anchored at Gemini 2.5 Pro = 1457.8. Our raw votes spread models 1/0.443 times wider than today's style-controlled board (fitted on 2 models still listed). A 2026 model keeps its closest 2025 model's 11-trait pattern and moves up to its real score. Win chance is vs. a typical 2026 model. Never used in the accuracy tests.", "shift = (1457.8 + (score − 1457.8) / 0.443 − proxy_score) × ln(10) / 400", "bt <- glm(y ~ X - 1, family = binomial)  # +1 model A, −1 model B", "08_arena_scale_2026.R"],
     calc: ["0/1 calculator", "The fitted coefficients of all 48 regressions.", "Set each trait to 0 or 1; the score is the logistic formula, step by step.", "η = b0 + Σ bₖ·xₖ ; p = 1 / (1 + e^−η)", "predict(fit, newdata = profile, type = \"response\")", "02_fit_48_regressions.R"],
@@ -393,12 +393,16 @@
     // pay per use (API): best model, and the cheapest model within 3 points of it
     const api = inCo().filter((m) => m.cost1000 != null && m.julyVotes >= 100).map((m) => ({ m, q: q(m) })).sort((a, b) => b.q - a.q);
     const perMonth = (m) => (use * DAYS * S.seats * m.cost1000) / 1000;
-    const apiBest = api[0], apiValue = api.filter((x) => x.q >= apiBest.q - 0.03).sort((a, b) => a.m.cost1000 - b.m.cost1000)[0];
-    opts.push({ kind: "api", co: "API", name: "Pay per use · " + apiBest.m.name, monthly: perMonth(apiBest.m), quality: apiBest.q, fits: true, main: apiBest, perAnswer: apiBest.m.cost1000 / 1000 });
-    if (apiValue.m !== apiBest.m) opts.push({ kind: "api", co: "API", name: "Pay per use · " + apiValue.m.name, monthly: perMonth(apiValue.m), quality: apiValue.q, fits: true, main: apiValue, perAnswer: apiValue.m.cost1000 / 1000 });
+    if (api.length) { // a company can have no priced, active model
+      const apiBest = api[0], apiValue = api.filter((x) => x.q >= apiBest.q - 0.03).sort((a, b) => a.m.cost1000 - b.m.cost1000)[0];
+      opts.push({ kind: "api", co: "API", name: "Pay per use · " + apiBest.m.name, monthly: perMonth(apiBest.m), quality: apiBest.q, fits: true, main: apiBest, perAnswer: apiBest.m.cost1000 / 1000 });
+      if (apiValue.m !== apiBest.m) opts.push({ kind: "api", co: "API", name: "Pay per use · " + apiValue.m.name, monthly: perMonth(apiValue.m), quality: apiValue.q, fits: true, main: apiValue, perAnswer: apiValue.m.cost1000 / 1000 });
+    }
     const fit = opts.filter((o) => o.fits).sort((a, b) => b.quality - a.quality || a.monthly - b.monthly);
+    if (!fit.length) return null; // nothing to recommend for this company (e.g. no plan and no priced model)
     const best = fit[0];
-    const pool = S.usage === "power" ? fit : fit.filter((o) => o.kind === "plan");
+    const plansFit = fit.filter((o) => o.kind === "plan");
+    const pool = S.usage === "power" || !plansFit.length ? fit : plansFit; // a company with no consumer plan: show pay per use
     const top = pool[0];
     const pick = pool.filter((o) => o.quality >= top.quality - 0.05).sort((a, b) => a.monthly - b.monthly)[0];
     const free = fit.filter((o) => o.monthly === 0).sort((a, b) => b.quality - a.quality)[0];
@@ -456,6 +460,8 @@
   function planOut() {
     if (!TASKS.some((t) => S.mix[t.k] > 0)) return '<section class="card glass"><h2>Move at least one slider.</h2></section>';
     const E = planEval();
+    if (!E) return `<section class="card glass"><h2>Nothing to recommend for ${esc(S.co)}.</h2><p class="sub">We have no plan and no priced, active model for this company.</p><button class="btn" data-cobtn="Any">Show all companies</button></section>`;
+    const noPlan = S.co !== "Any" && !E.opts.some((o) => o.kind === "plan");
     const who = S.seats > 1 ? `your team of ${S.seats}` : "you";
     const p = E.pick;
     const verdict = p.monthly === 0 ? `Stay free with ${p.name}.` : p.kind === "api" ? `Pay per use: ${p.main.m.name}.` : `Pay ${priceText(p).replace("/mo", "")} a month for ${p.name}.`;
@@ -465,7 +471,7 @@
     return `
       <section class="card glass verdict-card">
         ${info("plans")}<span class="badge-best">${I.spark.replace("<svg", '<svg width="16" height="16"')}Our pick for ${who}</span>
-        <div class="vtitle">${esc(verdict)}</div>${S.era === "2026" ? '<div class="cap" style="margin:-10px 0 16px">Using 2026 estimates: newer models and today\'s plans. Switch to “2025 · measured” for the data we tested.</div>' : ""}
+        <div class="vtitle">${esc(verdict)}</div>${S.era === "2026" ? '<div class="cap" style="margin:-10px 0 16px">Using 2026 estimates: newer models and today\'s plans. Switch to “2025 · measured” for the data we tested.</div>' : ""}${noPlan ? `<div class="cap" style="margin:-10px 0 16px">No consumer plan for ${esc(S.co)} in our list, so we show pay per use.</div>` : ""}
         <div class="vnums"><div><div class="midnum">${pct(p.quality)}</div><div class="cap">win chance on your work</div></div><div><div class="midnum">${priceText(p)}</div><div class="cap">${S.seats > 1 ? `for ${S.seats} people` : "total"}${p.monthly > 0 ? ` · ${bigMoney(p.monthly * 12)} a year` : ""}</div></div><div><div class="midnum">${esc(p.main.m.name)}</div><div class="cap">model you'll mostly use</div></div></div>
         <ul class="why">
           ${E.free && E.free !== p ? `<li>Best free option: <b>${esc(E.free.name)}</b>, ${pct(E.free.quality)} win chance.</li>` : ""}
@@ -483,7 +489,7 @@
             <b class="op">${priceText(o)}</b>
             <span class="ofit">${o.fits ? I.check.replace("<svg", '<svg width="16" height="16"') : `≈ ${o.cap}/day`}</span>
           </div>`).join("")}</div>
-        ${more("How we calculate this", `<p><b>Win chance</b> is how often people preferred that model's answers on questions like yours, from our 48 logistic regressions (77,843 votes). For each plan we fill your daily messages with its best model first, up to the plan's limit, then the next model.</p><p><b>Plans</b>: list prices and message limits as of mid-2025, the period of the votes; limits are estimates because companies change them often. <b>Pay per use</b> = messages × the model's API cost per answer (median prompt and answer length × its token prices). ${S.seats > 1 ? "Team prices are per person." : ""}</p>`)}
+        ${more("How we calculate this", `<p><b>Win chance</b> is how often people preferred that model's answers on questions like yours, from our 48 logistic regressions (77,843 votes). For each plan we fill your daily messages with its best model first, up to the plan's limit, then the next model.</p><p><b>Plans</b>: ${S.era === "2026" ? "list prices and approximate message limits set in app/scenario2026.js (estimates)" : "list prices and message limits as of mid-2025, the period of the votes"}; limits are estimates because companies change them often. <b>Pay per use</b> = messages × the model's API cost per answer (median prompt and answer length × its token prices). ${S.seats > 1 ? "Team prices are per person." : ""}</p>`)}
       </section>
       <div class="mt" id="devOut">${expander("Building an app? Route by task", "Pay per use: the right model for each kind of question", devRouting())}</div>`;
   }
@@ -509,7 +515,7 @@
           <div class="seg">${TEAM_SIZES.map((n) => `<button class="${S.seats === n ? "on" : ""}" data-seats="${n}">${n === 1 ? "Just me" : n}</button>`).join("")}</div>
           ${S.seats > 1 ? `<div class="cap">${S.seats} people, same kind of work</div>` : ""}</div>
         <div class="q"><div class="label">4 · Already use one company? (optional)</div>
-          <div class="seg">${["Any", "OpenAI", "Anthropic", "Google"].map((c) => `<button class="${S.co === c ? "on" : ""}" data-cobtn="${c}">${c === "Any" ? "Any" : c}</button>`).join("")}</div></div>
+          <div class="seg">${["Any", "OpenAI", "Anthropic", "Google", ...(["Any", "OpenAI", "Anthropic", "Google"].includes(S.co) ? [] : [S.co])].map((c) => `<button class="${S.co === c ? "on" : ""}" data-cobtn="${c}">${c === "Any" ? "Any" : c}</button>`).join("")}</div></div>
       </section>
       <div id="planOut">${planOut()}</div>
     </div>`;
@@ -617,7 +623,7 @@
       ${kpi(I.clock, pct(july48, 1), "", "Right on the future (July)", `leaderboard ${pct(julyG, 1)}`)}
       ${kpi(I.accuracy, pct(task[2].task_aware_48), "", "Model pairs in the right order", `${int(task[2].n)} pairs · correlation ${task[1].task_aware_48.toFixed(2)}`)}
     </div>
-    <section class="card glass mt"><div class="card-head"><div><h2>One vote is noisy. We're ${pct(share)} of the way to the max.</h2><div class="sub">AUC for a single vote. People disagree, so even perfect odds can't pass ≈ ${D.ceiling.mean.toFixed(2)}.</div></div>${info("ceiling")}</div>
+    <section class="card glass mt"><div class="card-head"><div><h2>One vote is noisy. We're ${pct(share)} of the way to the max.</h2><div class="sub">AUC for a single vote. People disagree: if our probabilities were exactly right, a simulation reaches only ≈ ${D.ceiling.mean.toFixed(2)}.</div></div>${info("ceiling")}</div>
       ${ceilingChart(pooled)}
       ${more("Why the ceiling?", `<p>We simulated votes from our own probabilities 200 times: even if they were exactly right, AUC would land at ${D.ceiling.mean.toFixed(3)} (sd ${D.ceiling.sd.toFixed(3)}). A company doesn't choose per vote — it picks a model for thousands of questions, where the noise averages out: AUC ${task[0].task_aware_48.toFixed(3)}.</p><p>Better than the leaderboard in every fold: DeLong test p = ${pooled.delong_p_pooled.toExponential(1)}.</p>`)}
     </section>
@@ -652,24 +658,30 @@
   }
   function viewCalc(seg) {
     const rows = rank(S.bits);
-    const focus = byId[S.focus] || rows[0].m;
+    const pool = inCo(); // same Company filter as the ranking below
+    const focus = pool.find((m) => m.id === S.focus) || rows[0].m;
     const x = [1, ...S.bits];
     const parts = x.map((xi, i) => ({ k: i ? P[i - 1] : "b0 (intercept)", b: focus.beta[i], x: xi }));
-    const eta = parts.reduce((s, t) => s + t.b * t.x, 0);
+    // 2026 estimates are centered (50% = an average 2026 model), exactly as in score() and the ranking.
+    const off = focus.est ? offset(S.bits) : 0;
+    const eta = parts.reduce((s, t) => s + t.b * t.x, 0) - off;
     const math = parts.map((t) => `${t.k.padEnd(22)} ${t.b >= 0 ? " " : ""}${t.b.toFixed(4)} × ${t.x} = ${t.b * t.x >= 0 ? " " : ""}${(t.b * t.x).toFixed(4)}`).join("\n") +
+      (focus.est ? `\n${"2026 centering".padEnd(22)} ${off >= 0 ? "−" : "+"} ${Math.abs(off).toFixed(4)}` : "") +
       `\n${"".padEnd(44, "─")}\nη (log-odds)${"".padEnd(23)}= ${eta.toFixed(4)}\nwin chance = 1/(1+e^−η)${"".padEnd(12)}= ${plogis(eta).toFixed(4)}`;
-    const opts = [...models()].sort((a, b) => a.name.localeCompare(b.name)).map((m) => `<option value="${m.id}" ${m.id === focus.id ? "selected" : ""}>${esc(m.name)}${m.est ? " · 2026 est." : ""}</option>`).join("");
+    const opts = [...pool].sort((a, b) => a.name.localeCompare(b.name)).map((m) => `<option value="${m.id}" ${m.id === focus.id ? "selected" : ""}>${esc(m.name)}${m.est ? " · 2026 est." : ""}</option>`).join("");
+    const coNote = S.co !== "Any" ? `<div class="cap" style="margin:-8px 0 14px">Company filter: <b>${esc(S.co)}</b> · ${pool.length} model${pool.length > 1 ? "s" : ""} · <button class="link" data-pickco="Any">Show all companies</button></div>` : "";
     return `
     ${head("The 0/1 calculator.", "Set each trait to 0 or 1. Every score is recomputed from the regression.", seg)}
+    ${coNote}
     <div class="grid g2" style="align-items:start">
       <section class="card glass"><div class="card-head"><div><h2>Question traits</h2><div class="sub">On = 1, off = 0.</div></div><button class="link" data-clear>Reset to 0</button></div>
         <div class="traits">${P.map((p, i) => `<label class="switch">${LABEL[p]}<input type="checkbox" data-sw="${i}" ${S.bits[i] ? "checked" : ""}></label>`).join("")}</div></section>
-      <section class="card glass rel">${info("calc")}<h2>The math</h2><div class="sub">For one model, step by step.</div>
+      <section class="card glass rel">${info("calc")}<h2>The math</h2><div class="sub">For one model, step by step.${focus.est ? " The 2026 centering line makes 50% an average 2026 model, as in the ranking." : ""}</div>
         <label class="ctl" style="margin-bottom:14px"><select data-focus aria-label="Model">${opts}</select></label>
         <div class="math">${esc(math)}</div>
         <div class="bignum" style="font-size:56px;margin-top:18px">${pct(plogis(eta), 1)}</div><div class="cap">win chance for ${esc(focus.name)}</div></section>
     </div>
-    <section class="card glass mt"><h2>Ranking for this exact question</h2><div class="sub">All ${models().length} models with 95% ranges.</div>
+    <section class="card glass mt"><h2>Ranking for this exact question</h2><div class="sub">${S.co === "Any" ? `All ${rows.length} models` : `${rows.length} ${esc(S.co)} model${rows.length > 1 ? "s" : ""}`} with 95% ranges.</div>
       <div class="scroll"><table class="list"><thead><tr><th>#</th><th>Model</th><th class="num">η</th><th>Win chance</th><th class="num">95% range</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr ${r.m.id === focus.id ? 'style="background:var(--accent-soft)"' : ""}><td>${i + 1}</td><td>${esc(r.m.name)}</td><td class="num">${r.eta.toFixed(3)}</td><td><div class="ci" style="margin:0;min-width:120px"><span style="left:${100 * r.lo}%;right:${100 - 100 * r.hi}%"></span><b style="left:calc(${100 * r.p}% - 2px)"></b></div></td><td class="num"><b>${pct(r.p, 1)}</b> <span class="sm">${pct(r.lo)}–${pct(r.hi)}</span></td></tr>`).join("")}
       </tbody></table></div></section>`;
@@ -733,7 +745,9 @@
     v.classList.toggle("enter", enter);
     v.innerHTML = VIEWS[r]();
   }
-  const keep = (fn) => { const y = window.scrollY; const open = [...document.querySelectorAll("details[open] > summary")].map((s) => s.textContent); fn(); render(); document.querySelectorAll("details > summary").forEach((s) => { if (open.includes(s.textContent)) s.parentElement.open = true; }); window.scrollTo(0, y); };
+  // Keep expanders open after a re-render. The key is the title (h2) only: the subtitle can change (e.g. the mean in the 48 × 7 table).
+  const sumKey = (s) => (s.querySelector("h2") || s).textContent;
+  const keep = (fn) => { const y = window.scrollY; const open = [...document.querySelectorAll("details[open] > summary")].map(sumKey); fn(); render(); document.querySelectorAll("details > summary").forEach((s) => { if (open.includes(sumKey(s))) s.parentElement.open = true; }); window.scrollTo(0, y); };
 
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) { const sh = document.getElementById("sheet"); if (sh) sh.remove(); return; }
