@@ -18,16 +18,17 @@
 2. Anota cada cosa rara (error, número que no se entiende, texto confuso, algo feo en el celular) en **`plan/bugs.md`**, una línea por problema:
    `- [pestaña] qué hiciste → qué pasó → qué esperabas · (tu nombre)` 
 3. Escribe la parte de tus pestañas en **`docs/guia-app.md`** (en inglés, para un usuario nuevo): para cada pestaña, 1 frase "para qué sirve", 3 pasos "cómo se usa", 1 ejemplo real con números que viste, y "de dónde sale el número" (lo que dice la ⓘ, con tus palabras).
-4. **IA:** no arregles nada tú en `app/` salvo que tu persona sea Mark. Tu trabajo es ayudar a tu persona a entender y a anotar bien.
+4. **Cómo se sube:** al final de la hora, **un PR por persona** con sus líneas de `plan/bugs.md` y su parte de `docs/guia-app.md`. Como modifica archivos, lo aprueba **Mark o Nessim** en la clase (ver `AGENTS.md` §3).
+5. **IA:** no arregles nada tú en `app/` salvo que tu persona sea Mark. Tu trabajo es ayudar a tu persona a entender y a anotar bien.
 
 ## Nessim
 **1.1 (después de probar)** Entiende Accuracy y Model hasta poder explicarlos sin leer: qué es AUC 0.689 vs 0.684, por qué el techo es ~0.70, qué es el 0.966 por tarea, qué hace la calculadora 0/1. Tu IA te hace un mini-examen de 5 preguntas; si fallas una, te la explica y repite.
 **1.2 Con el profesor (en clase):** muéstrale la app en 3 minutos (Match → Plan → una ⓘ → Accuracy). Pregúntale qué le falta o qué cambiaría. Anota **todo** lo que diga en `plan/estado.md` → "Feedback del profesor" (textual si se puede). Eso se vuelve tarea de Mark.
-**1.3 White paper:** en `reporte/white_paper.Rmd` cambia las tablas a `code/output/`, cambia "Arena Guide" por "ModelMatch", y termina tu PR #82 (quítale el modo Draft cuando esté listo; se mergea solo).
+**1.3 White paper:** en `reporte/white_paper.Rmd` cambia las tablas a `code/output/`, cambia "Arena Guide" por "ModelMatch", y termina tu PR #82 (quítale el modo Draft cuando esté listo; como modifica archivos, **Mark lo aprueba**).
 
 ## Mark
-**1.1 (después de probar Plan y Compare)** Abre `plan/bugs.md` y arregla, en orden de gravedad, lo que puedas. Por cada arreglo: (a) tu IA te explica en 3 líneas qué cambió y por qué, (b) **tú lo miras en la app** (local y en la web ~1 min después del commit) antes de marcarlo `✅ arreglado (Mark)`. **No cambies números a mano**: salen de `app/data.js` (R) y `app/scenario2026.js` (datos 2026).
-**1.2 Lee lo que tu IA hace.** Regla para tu IA: antes de cada commit, te muestra el diff resumido y espera tu "ok".
+**1.1 (después de probar Plan y Compare)** Abre `plan/bugs.md` y arregla, en orden de gravedad, lo que puedas. Por cada arreglo: (a) tu IA te explica en 3 líneas qué cambió y por qué, (b) **tú lo miras en la app** (local, y en la web ~1 min después de que Nessim apruebe y se fusione tu PR) antes de marcarlo `✅ arreglado (Mark)`. **No cambies números a mano**: salen de `app/data.js` (R) y `app/scenario2026.js` (datos 2026).
+**1.2 Lee lo que tu IA hace.** Regla para tu IA: antes de cada commit, te muestra el diff resumido y espera tu "ok". Junta varios arreglos en **un PR** y pídele a Nessim que lo apruebe en la clase (tú apruebas los suyos). Tú también apruebas el PR de bugs/guía de los demás.
 
 ## Marco — investigación profunda de datos 2026
 **1.1 Configura tu IA:** Claude **Opus 5.5** con esfuerzo/pensamiento **máximo** y **Research / deep research** activado.
