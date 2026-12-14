@@ -6,11 +6,13 @@
 #    (glm, no intercept, +1 for model A, -1 for model B; Gemini 2.5 Pro = 0).
 # 2. Convert to Arena points (x 400 / ln 10) and anchor Gemini 2.5 Pro at its
 #    score on the official LMArena board (1445, board dated 2026-11-22; data/2026/README.md).
-# 3. Check the scale on the other 2025 models that are still on today's board.
+# 3. Fit a slope (today's board points per point of our votes) on the two 2025 models whose
+#    exact version is still on the board, and test it on two others.
 #
-# The app then estimates a 2026 model as: its closest 2025 model's regression,
-# with the intercept moved by (score_2026 - score_2025_proxy) x ln(10) / 400.
-# Output: code/output/08_arena_scale.csv, code/output/08_scale_check.csv
+# 10_export_scenario2026.R / the app then estimate a 2026 model as: its closest 2025 model's
+# regression (the "proxy"), with the intercept moved by
+#   (anchor + (score_2026 - anchor) / slope - proxy_score_2025) x ln(10) / 400.
+# Output: code/output/08_arena_scale.csv, 08_scale_check.csv, 08_scale_slope.csv
 
 if (!exists("votes")) source("code/01_prepare_data.R")
 

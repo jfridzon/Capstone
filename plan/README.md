@@ -1,6 +1,8 @@
 # Plan final: 3 clases sin Jaime (7, 9 y 14 de diciembre)
 
 > Para la IA de cada integrante. Primero lee `AGENTS.md` y `PROYECTO.md`.
+>
+> **14/12:** lo que pidió el profe en Canvas para la entrega del 28/12 (apéndice dentro de la presentación, white paper, código) y lo que falta de cada uno está en [`entrega-final.md`](entrega-final.md).
 
 ## Qué tiene que existir el lunes 14 al final de la clase
 
