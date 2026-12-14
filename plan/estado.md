@@ -10,7 +10,7 @@
 - **Nessim:** (1) 2.2 del plan de clase 2: sección corta "2026 scenario" del white paper (método de `code/08_arena_scale_2026.R`). (2) Si el apéndice es tuyo (2.3), `reporte/apendice.md` ya existe de antes: actualízalo con los números de `code/output/`. Decidan con Marco quién lo hace (ver "Dudas para Jaime") para no hacerlo dos veces. (3) Cuando abras un PR, avisa a Mark: él aprueba los tuyos y tú los suyos.
 - **Marco:** (1) Falta tu 2.3: sección "Where the 2026 data comes from" en `docs/guia-app.md` (5–8 líneas, en inglés: fuentes, fecha, qué es real y qué es supuesto). La guía ya tiene la sección "The 2026 · estimated switch", agrégala al lado. (2) Decide con Nessim quién escribe el apéndice (2.1 tuyo en el plan de clase 2 y 2.3 de Nessim). (3) Para tu slide de precio/ahorro y dark data (2.2): el pitch v1 ya tiene esos números en los slides 9–11 (ahorro 73% en 2025 y 61% en 2026 est., "What we cannot see"); parte de ahí y no repitas cuentas.
 - **Eli:** el borrador v1 de `presentacion/guion.md` y `presentacion/ModelMatch_pitch.pptx` ya está en `main`. Falta tu trabajo de la clase 2: guion corto por persona (`presentacion/guion-nessim.md`, etc., 2.2) y pitch v2 con las capturas de `docs/screenshots/`. Si necesitas otra captura de la app, pídesela a Mark.
-- **Mark:** hecho el 14/12 (PR de datos 2026 oficiales, pendiente de aprobación de Nessim): los 8 errores de Marco corregidos y `data/2026/*.csv` conectado a `app/scenario2026.js` con el ancla oficial 1445. Ya no hace falta decidir el ancla. Cambian los números 2026: ahorro −79% ($1,317 → $280 al mes, 100 personas) y win chance 68% → 62%. **Nessim:** actualiza el white paper (ancla 1445, pendiente 0.377, −79%). **Eli:** actualiza el slide 10 y el guion si usas números 2026 (ya están en `presentacion/guion.md`).
+- **Mark:** hecho el 14/12 (PR #91, ya en `main` y publicado): los 8 errores de Marco corregidos y verificados (✅ en `plan/bugs.md`) y `data/2026/*.csv` conectado a `app/scenario2026.js` con el ancla oficial 1445. Números 2026 nuevos: ahorro −79% ($1,317 → $280 al mes, 100 personas) y win chance 68% → 62%. **Nessim:** el white paper debe decir ancla 1445, pendiente 0.377 y −79% (revisa tu PR #90). **Eli:** tu pitch final no trae cifras 2026 fijas; para la demo lee las de la app publicada. **App congelada: nadie cambia `app/` sin avisar a Mark.**
 - **Todos:** si tocan `app/`, `code/` o `code/output/`, corran `source("code/09_check_app.R")` antes de abrir el PR: debe terminar en `ALL CHECKS PASSED`.
 
 ## Clase 1 — lun 7 dic
@@ -63,7 +63,7 @@
 - [ ] Marco 3.4 — Paquete `entrega-final/` + borrador del email para Jaime
   - Sin marcar: falta que entren el pitch final (Eli 3.3) y el white paper/apéndice finales (Nessim 3.5). El borrador del email no va al repo (es público).
 - [ ] Nessim 3.5 — White paper final (HTML + PDF)
-- [ ] Mark 3.6 — App final publicada y verificada
+- [x] Mark 3.6 — hecho el 14/12 por Mark con Claude: app publicada con el PR #91; se verificó que el código publicado (`scenario2026.js`, `app.js`, `styles.css`) trae los cambios. `code/00_run_all.R` termina en ALL CHECKS PASSED (54 chequeos). App congelada.
 
 ## Dudas para Jaime (no bloquean; seguir trabajando)
 - (Marco, 07/12) `estado.md` y `clase-1-lun-7-dic.md` no coinciden en las tareas de Marco (apéndice vs. datos 2026). Seguí el plan de la clase 1 (datos 2026). ¿El apéndice lo hace Nessim (2.3) o Marco?
