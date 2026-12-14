@@ -55,11 +55,9 @@
 - [x] Eli 3.3 — PowerPoint y PDF de 12 slides preparados el 14/12 en `presentacion/` para revisión.
   - La slide 10 explica el escenario 2026. Para la demo, leer las cifras de la app publicada después de revisar el PR #91.
   - Pendiente: dos ensayos cronometrados con el equipo y el cruce final de Marco.
-- [x] Marco 3.1 — hecho el 14/12 por Marco con Claude: crucé los 12 slides del pitch (versión del PR #91) con `code/output/` y `data/2026/`. Todo coincide (embudo de votos, AUC 0.689/0.684, 0.966/0.956, 90.7%, 65.2%/64.5%, 75 de 100 en 30% de votos, 147×, −73% y −79%, 68% → 62%, 0.705, los 6 puntajes 2026). Para **Eli** (3 detalles, no son errores de números):
-  - Slide 10: lista el mejor modelo de cada empresa, pero falta **Meta: Muse Wonder (1512)**, que es la 2.ª empresa más alta. O se agrega, o el slide dice "selected companies".
-  - Slide 11: "the longer answer wins 62%" sale de `app/data.js` (0.624); `docs/05-resultados.md` y `reporte/slide_dark_data.md` dicen 61.8%. Las dos redondean a 62%: dejarlo así, pero en preguntas decir "about 62%".
-  - Slide 9 y 10: los dólares ($657 → $177, $1,317 → $280) no están en un CSV; salen de la app y `code/09_check_app.R` recalcula el % (73.1% y 78.7%). Bien así, pero si el profe pregunta, la fuente es la pestaña Plan.
-  - (Mark, 14/12) Este cruce fue sobre la versión del PR #91. Eli metió después su pitch final (PR #93), que reemplaza ese archivo: Marco, repite el cruce sobre el pitch final.
+- [x] Marco 3.1 — hecho el 14/12 por Marco con Claude, **segunda vuelta sobre el pitch final de Eli (PR #93, pptx y PDF)**: todos los números coinciden con `code/output/` (embudo 135,634 → 77,843; AUC 0.689/0.684 y 0.966/0.956; 90.7%; julio 65.2%/64.5%; 75 de 100 en 30% de votos; 147×, $0.21 y $30.7; −73%, $657 → $177, 75% → 68%; 0.705 y 62%). El slide 10 ya no muestra puntajes ni el −79%, así que la nota anterior sobre Meta ya no aplica. Dos detalles menores para **Eli**:
+  - `presentacion/guion.md` (líneas de orden de slides) todavía llama al slide 10 "Today's models with real scores (2026)"; el slide final se titula "Today's models (2026 estimate)" y no muestra puntajes.
+  - Slide 11: el 62% sale de `app/data.js` (0.624, `code/07_export_app.R`), no de un CSV de `code/output/`. Está bien; si preguntan, decir "about 62%".
 - [ ] Marco 3.4 — Paquete `entrega-final/` + borrador del email para Jaime
   - Sin marcar: falta que entren el pitch final (Eli 3.3) y el white paper/apéndice finales (Nessim 3.5). El borrador del email no va al repo (es público).
 - [ ] Nessim 3.5 — White paper final (HTML + PDF)
