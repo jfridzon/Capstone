@@ -32,7 +32,7 @@ Most companies pick one AI model and use it for everything, chosen by brand or b
 - **Accuracy:** every out-of-sample test, from the professor's 48 × 7 AUC table to calibration and a simulated noise ceiling.
 - **Model:** a 0/1 calculator that shows every step of the logistic formula, and how the pipeline is built.
 
-**2025 measured · 2026 estimated.** A switch at the top of Match, Compare and Plan. *2025* is the tested data. *2026* switches to 21 of today's models (Gemini 4 Carbon / Argon / Neon, Claude Opus 5.5, Fable 5.1 / 5.2, Sonnet 5.5, GPT-5.5, GPT-5.6 Sol / Terra, Grok 4.5, DeepSeek V4, Kimi K3, Qwen3.8 Max, Muse Spark…) placed with their **real LMArena score** (Dec 4, 2026), and today's plans (ChatGPT Go / Plus / Pro / Business, Claude Pro / Max / Team, Google AI Pro / Ultra, SuperGrok). A **Company** filter shows the best option if you already use OpenAI, Anthropic or Google. Every 2026 number carries an **est.** badge: see [Limits](#limits-worth-knowing).
+**2025 measured · 2026 estimated.** A switch at the top of Match, Compare and Plan. *2025* is the tested data. *2026* switches to 34 of today's models (Gemini 4 Carbon / Argon / Neon, Claude Opus 5.5 and Fable, Sonnet 5.5, GPT-6 and GPT-5.6, Grok 4.5 to 4.7, DeepSeek V4, Kimi K3 / K3.1, Qwen3.8 Max, GLM-5.3, MiMo, Muse…) placed with their **real LMArena score** (official board, Nov 22, 2026) and **real API prices**, and today's plans (ChatGPT Go / Plus / Pro / Business, Claude Pro / Max / Ultra / Team, Google AI Plus / Pro / Ultra, X Subscription) with their real monthly prices. A **Company** filter shows the best option if you already use OpenAI, Anthropic or Google. Every 2026 number carries an **est.** badge: see [Limits](#limits-worth-knowing).
 
 **Where does this number come from?** Every chart and headline number has an ⓘ button. It opens a short card with the data, the method, the formula, the R code and the script that produced it — so a reviewer can audit any number in two taps.
 
@@ -59,7 +59,7 @@ Win chance = `plogis(b0 + Σ b·x)`. Head to head, P(A beats B) = `plogis(η_A �
 
 **Cost.** Price per answer = (median prompt tokens × input price + that model's median answer tokens × output price) / 1,000,000, with the source and date of every price. A subscription is a flat monthly price; the app fills each plan's best models first, up to their daily message limits, and scores the plan on your mix.
 
-**2026 scenario.** [code/08_arena_scale_2026.R](code/08_arena_scale_2026.R) fits a Bradley–Terry model on our votes and puts every 2025 model on today's LMArena scale (anchor: Gemini 2.5 Pro = 1457.8). Our raw votes spread models about 2.3× wider than today's style-controlled board (people favor longer answers), so the scale is calibrated on the 2025 models still listed. A 2026 model keeps its closest 2025 model's 11-trait pattern and is moved to its real score: `shift = (1457.8 + (score − 1457.8) / 0.443 − proxy_score) × ln(10) / 400`. Win chance is then against a typical 2026 model. Prices come from the board's blended price; plan limits are approximate. Everything is in [app/scenario2026.js](app/scenario2026.js); none of it enters the accuracy tests.
+**2026 scenario.** [code/08_arena_scale_2026.R](code/08_arena_scale_2026.R) fits a Bradley–Terry model on our votes and puts every 2025 model on today's LMArena scale (anchor: Gemini 2.5 Pro = 1445, from the official board). Our raw votes spread models about 2.3× wider than today's style-controlled board (people favor longer answers), so the scale is calibrated on the 2025 models still listed. A 2026 model keeps its closest 2025 model's 11-trait pattern and is moved to its real score: `shift = (1445 + (score − 1445) / 0.377 − proxy_score) × ln(10) / 400`. Win chance is then against a typical 2026 model. Scores, API prices and plan prices are real (collected in `data/2026/`, built into the app by [code/10_export_scenario2026.R](code/10_export_scenario2026.R)). Plan message limits are our assumptions, because companies no longer publish a number. Everything is in [app/scenario2026.js](app/scenario2026.js); none of it enters the accuracy tests.
 
 ## How accurate is it?
 
@@ -102,7 +102,7 @@ R/, docs/    the project's history, October to November
 ## Limits worth knowing
 
 - Voters are the public, not a company's employees.
-- Votes end in July 2025. Newer models appear only in the **2026 scenario**, which is an estimate (proxy model + assumed gain), not a measurement. The pipeline re-runs on a newer LMArena release in two minutes, which would replace the estimates with measured numbers.
+- Votes end in July 2025. Newer models appear only in the **2026 scenario**, which is an estimate (proxy model + assumed gain), not a measurement. The scale slope was fit on two models and checked on two others: it predicts their board score within about 15 points. GLM and MiMo have no 2025 version, so they borrow an open-weight model as proxy. The pipeline re-runs on a newer LMArena release in two minutes, which would replace the estimates with measured numbers.
 - Plan message limits change often and are approximate (marked ≈).
 - The data has 11 labels per question, not the question text or the answers.
 - Prices change often; each one carries its source and date.

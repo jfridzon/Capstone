@@ -46,8 +46,8 @@ The switch at the top of **Match**, **Compare** and **Plan** changes the measure
 2. Pick a **Company** (for example, OpenAI if you already pay for ChatGPT) to see only its models.
 3. Press **2025 · measured** to go back to the numbers tested on real votes.
 
-**Example.** In 2026 · estimated, for coding, the best match is **Gemini 4 Carbon** with a **67%** win chance at **3.2¢** an answer. The value pick is **Claude Opus 5.5** at **64%** for **0.80¢**, about 75% cheaper.
+**Example.** In 2026 · estimated, for coding, the best match is **Gemini 4 Carbon** with a **67%** win chance at **3.0¢** an answer. The value pick is **Claude Opus 5.5** at **65%** for **0.80¢**, about 73% cheaper.
 
-**Where the number comes from.** Our votes end in July 2025, so 2026 is an estimate, not a measurement. Each new model keeps the strengths pattern of its closest 2025 model and is moved up or down to match its real LMArena score today. Prices are today's list prices. These estimates never enter the accuracy tests. The real 2026 scores and prices are in [`data/2026/`](../data/2026/README.md) (LMArena board of Nov 22, 2026; official price pages read Dec 7, 2026).
+**Where the number comes from.** Our votes end in July 2025, so 2026 is an estimate, not a measurement. Each new model keeps the strengths pattern of its closest 2025 model and is moved up or down to match its real LMArena score today. Scores, API prices and plan prices are real; plan message limits are our assumptions. These estimates never enter the accuracy tests. The real 2026 scores and prices are in [`data/2026/`](../data/2026/README.md) (LMArena board of Nov 22, 2026; official price pages read Dec 7, 2026).
 
 *Prepared with assistance from OpenAI Codex. Insights and 2026 sections prepared with assistance from Claude (Anthropic).*

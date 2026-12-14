@@ -3,7 +3,7 @@
 # =============================================================================
 # The app (app/) does no statistics of its own. Its numbers live in two places:
 #   app/data.js          written by 07_export_app.R  (measured: 2025 votes)
-#   app/scenario2026.js  typed by the team          (estimated: 2026 scenario)
+#   app/scenario2026.js  written by 10_export_scenario2026.R from data/2026/  (real 2026 scores and prices; estimated regressions)
 # This script reads both and compares them with the CSV files in code/output/
 # (the official results). It also recomputes the headline numbers and the savings
 # shown in the Plan tab. Every check prints PASS or FAIL; the script stops with an
@@ -104,16 +104,27 @@ slope <- out("08_scale_slope.csv"); scale <- out("08_arena_scale.csv")
 num <- function(pat, x = sc_txt) as.numeric(sub(pat, "\\1", regmatches(x, regexpr(pat, x))))
 add("2026 scale: anchor (Gemini 2.5 Pro) and slope", paste(slope$anchor_score, round(slope$slope, 3)), paste(num(".*anchor: ([0-9.]+).*", sc_txt[grepl("scale:", sc_txt)]), num(".*slope: ([0-9.]+).*", sc_txt[grepl("scale:", sc_txt)])),
     num(".*anchor: ([0-9.]+).*", sc_txt[grepl("scale:", sc_txt)]) == slope$anchor_score && num(".*slope: ([0-9.]+).*", sc_txt[grepl("scale:", sc_txt)]) == round(slope$slope, 3))
-ml <- sc_txt[grepl("^\\s*\\{ id: \"", sc_txt) & grepl("proxy:", sc_txt) & grepl("blended:", sc_txt)]
+ml <- sc_txt[grepl("^\\s*\\{ id: \"", sc_txt) & grepl("proxy:", sc_txt) & grepl("priceIn:", sc_txt)]
 field <- function(l, f, num = TRUE) { r <- sub(paste0(".*", f, ": ", if (num) "([0-9.]+)" else "\"([^\"]*)\"", ".*"), "\\1", l); if (num) as.numeric(r) else r }
-S <- data.frame(id = field(ml, "id", FALSE), name = field(ml, "name", FALSE), company = field(ml, "company", FALSE), score = field(ml, "score"), blended = field(ml, "blended"),
+S <- data.frame(id = field(ml, "id", FALSE), name = field(ml, "name", FALSE), company = field(ml, "company", FALSE), score = field(ml, "score"), priceIn = field(ml, "priceIn"), priceOut = field(ml, "priceOut"),
                 proxy = field(ml, "proxy", FALSE), proxyScore = field(ml, "proxyScore"), stringsAsFactors = FALSE)
-add("2026 scenario: number of estimated models", 21, nrow(S), nrow(S) == 21)
+real26 <- read.csv("data/2026/models_2026.csv", stringsAsFactors = FALSE)
+add("2026 scenario: one model per row of data/2026/models_2026.csv", nrow(real26), nrow(S), nrow(S) == nrow(real26) && setequal(S$id, real26$model_id))
+r26m <- real26[match(S$id, real26$model_id), ]
+add("2026 scores = official board scores in data/2026/models_2026.csv", "all equal", paste(sum(S$score == r26m$arena_text_score), "of", nrow(S)), all(S$score == r26m$arena_text_score))
+add("2026 API prices (input and output) = data/2026/models_2026.csv", "all equal", paste(sum(abs(S$priceIn - r26m$input_usd_per_1m) < 1e-3 & abs(S$priceOut - r26m$output_usd_per_1m) < 1e-3), "of", nrow(S)),
+    all(abs(S$priceIn - r26m$input_usd_per_1m) < 1e-3 & abs(S$priceOut - r26m$output_usd_per_1m) < 1e-3))
+pl_txt <- sc_txt[grepl("^\\s*\\{ co: \"", sc_txt)]
+real_pl <- read.csv("data/2026/plans_2026.csv", stringsAsFactors = FALSE)
+pl_price <- field(pl_txt, "price"); pl_name <- field(pl_txt, "name", FALSE)
+add("2026 plan names and monthly prices = data/2026/plans_2026.csv (3 free plans kept from the earlier estimate)", paste(nrow(real_pl), "+ 3"),
+    paste(sum(pl_name %in% real_pl$plan), "+", sum(!pl_name %in% real_pl$plan)),
+    all(real_pl$plan %in% pl_name) && length(pl_name) == nrow(real_pl) + 3 && all(abs(pl_price[match(real_pl$plan, pl_name)] - real_pl$usd_per_month) < 1e-3))
 add("2026 proxy exists in the 48 models", "all", paste(sum(S$proxy %in% M$id), "of", nrow(S)), all(S$proxy %in% M$id))
 true_proxy <- scale$arena_score_2025[match(S$proxy, scale$model)]
 add("2026 proxyScore = 2025 Arena score in 08_arena_scale.csv", "all within 0.1", paste("max diff", max(abs(true_proxy - S$proxyScore))), near(true_proxy, S$proxyScore, 0.1))
 sck <- out("08_scale_check.csv")
-add("Slope check: the two models still on today's board", paste(sck$model, collapse = ", "), paste(sck$lmarena_2026_12_04, collapse = ", "), nrow(sck) == 2)
+add("Slope check: 2 models in the fit, 2 only as a test (same official board)", paste(sck$model, collapse = ", "), paste(sck$lmarena_2026_11_22, collapse = ", "), nrow(sck) == 4 && sum(sck$used_in_fit) == 2)
 
 # ---- 8. Plan tab: monthly savings from routing each task to its own model ----
 # Same rules as app.js (planBase): pool = priced models with 100+ July votes; for each task,
@@ -140,15 +151,14 @@ add("Plan tab, 2025: saving when accepting 10 points worse (PROYECTO.md: ~73%)",
 
 # 2026 estimate = regression of the 2025 proxy, intercept moved to the real 2026 score; win chance centered on the average 2026 model
 ref <- which(M$id == "gemini-2.5-pro"); prompt_tok <- (M$cost1000[ref] * 1000 - M$answerTokens[ref] * M$priceOut[ref]) / M$priceIn[ref]
-ratio <- c(Google = 6, Anthropic = 5, OpenAI = 8); r_of <- ifelse(S$company %in% names(ratio), ratio[S$company], 4)
 shift <- ((slope$anchor_score + (S$score - slope$anchor_score) / round(slope$slope, 3)) - S$proxyScore) * log(10) / 400
 B26 <- B25[match(S$proxy, M$id), , drop = FALSE]; B26[, 1] <- B26[, 1] + shift
-pin <- 4 * S$blended / (3 + r_of); pout <- r_of * pin; ans <- M$answerTokens[match(S$proxy, M$id)]
+pin <- S$priceIn; pout <- S$priceOut; ans <- M$answerTokens[match(S$proxy, M$id)]
 cost26 <- (prompt_tok * pin + ans * pout) / 1e6 * 1000
 center <- function(x) mean(as.vector(B26 %*% c(1, x)))
 r26 <- route_saving(B26, cost26, 0.10, center)
-add("Plan tab, 2026 estimate: saving when accepting 10 points worse (PROYECTO.md: ~61%)", "0.61", round(r26$saving, 3), abs(r26$saving - 0.61) < 0.01)
-add("Plan tab, 2026: win chance 68% -> 64% (PROYECTO.md)", "0.68 / 0.64", paste(round(r26$p_one, 2), round(r26$p_routed, 2)), round(r26$p_one, 2) == 0.68 && round(r26$p_routed, 2) == 0.64)
+add("Plan tab, 2026 estimate: saving when accepting 10 points worse (PROYECTO.md: ~79%)", "0.79", round(r26$saving, 3), abs(r26$saving - 0.79) < 0.01)
+add("Plan tab, 2026: win chance 68% -> 62% (PROYECTO.md)", "0.68 / 0.62", paste(round(r26$p_one, 2), round(r26$p_routed, 2)), round(r26$p_one, 2) == 0.68 && round(r26$p_routed, 2) == 0.62)
 cat("   (Plan tab savings: 2025 ", round(100 * r25$saving, 1), "%, 2026 ", round(100 * r26$saving, 1), "%)\n", sep = "")
 
 # ---- report -----------------------------------------------------------------

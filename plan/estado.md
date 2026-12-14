@@ -10,7 +10,7 @@
 - **Nessim:** (1) 2.2 del plan de clase 2: sección corta "2026 scenario" del white paper (método de `code/08_arena_scale_2026.R`). (2) Si el apéndice es tuyo (2.3), `reporte/apendice.md` ya existe de antes: actualízalo con los números de `code/output/`. Decidan con Marco quién lo hace (ver "Dudas para Jaime") para no hacerlo dos veces. (3) Cuando abras un PR, avisa a Mark: él aprueba los tuyos y tú los suyos.
 - **Marco:** (1) Falta tu 2.3: sección "Where the 2026 data comes from" en `docs/guia-app.md` (5–8 líneas, en inglés: fuentes, fecha, qué es real y qué es supuesto). La guía ya tiene la sección "The 2026 · estimated switch", agrégala al lado. (2) Decide con Nessim quién escribe el apéndice (2.1 tuyo en el plan de clase 2 y 2.3 de Nessim). (3) Para tu slide de precio/ahorro y dark data (2.2): el pitch v1 ya tiene esos números en los slides 9–11 (ahorro 73% en 2025 y 61% en 2026 est., "What we cannot see"); parte de ahí y no repitas cuentas.
 - **Eli:** el borrador v1 de `presentacion/guion.md` y `presentacion/ModelMatch_pitch.pptx` ya está en `main`. Falta tu trabajo de la clase 2: guion corto por persona (`presentacion/guion-nessim.md`, etc., 2.2) y pitch v2 con las capturas de `docs/screenshots/`. Si necesitas otra captura de la app, pídesela a Mark.
-- **Mark:** corregir los 8 errores abiertos de Marco en `plan/bugs.md` y conectar `data/2026/*.csv` a `app/scenario2026.js` (2.3 de clase 2). Antes necesito que Jaime o el equipo decida el ancla (1445 de arena.ai o 1457.8), porque cambia todos los números 2026 y el verificador `09_check_app.R` los vuelve a comprobar.
+- **Mark:** hecho el 14/12 (PR de datos 2026 oficiales, pendiente de aprobación de Nessim): los 8 errores de Marco corregidos y `data/2026/*.csv` conectado a `app/scenario2026.js` con el ancla oficial 1445. Ya no hace falta decidir el ancla. Cambian los números 2026: ahorro −79% ($1,317 → $280 al mes, 100 personas) y win chance 68% → 62%. **Nessim:** actualiza el white paper (ancla 1445, pendiente 0.377, −79%). **Eli:** actualiza el slide 10 y el guion si usas números 2026 (ya están en `presentacion/guion.md`).
 - **Todos:** si tocan `app/`, `code/` o `code/output/`, corran `source("code/09_check_app.R")` antes de abrir el PR: debe terminar en `ALL CHECKS PASSED`.
 
 ## Clase 1 — lun 7 dic
@@ -41,7 +41,7 @@
 ## Clase 2 — mié 9 dic
 - [ ] Nessim 2.1 — White paper completo y renderizado a HTML
 - [ ] Nessim 2.2 — Sección "How to replicate" apuntando a `code/`
-- [ ] Mark 2.1 — Comentarios y `code/README.md` revisados (código = 25%)
+- [ ] Mark 2.1 — Comentarios y `code/README.md` revisados (código = 25%)  <!-- 14/12: `code/README.md` ya tiene el paso 10 y el ancla 1445, y `00_run_all.R` incluye el paso 10. Falta releer los comentarios de `code/01`–`07` -->
 - [ ] Mark 2.2 — Slides de la demo (parte 2) con capturas  <!-- ojo: el plan de clase 2 llama 2.2 también al verificador, ya hecho en 1.2 -->
 - [ ] Marco 2.1 — Apéndice final + PDF
 - [ ] Marco 2.2 — Slide de precio/ahorro y slide de dark data
@@ -58,6 +58,6 @@
 
 ## Dudas para Jaime (no bloquean; seguir trabajando)
 - (Marco, 07/12) `estado.md` y `clase-1-lun-7-dic.md` no coinciden en las tareas de Marco (apéndice vs. datos 2026). Seguí el plan de la clase 1 (datos 2026). ¿El apéndice lo hace Nessim (2.3) o Marco?
-- (Marco, 07/12) El ancla del escenario 2026 (Gemini 2.5 Pro = 1457.8, de pydantic.dev) no coincide con el board oficial de arena.ai del 22/11 (1445). Decidir cuál fuente usar antes de que Mark conecte los datos.
+- ✅ (Marco, 07/12) El ancla del escenario 2026 (1457.8 de pydantic.dev vs 1445 del board oficial de arena.ai): decidido el 14/12 por Mark, se usa **1445** (board oficial, 22/11).
 - `plan/clase-1` pide `code/08_check_app.R`, pero `08` ya existe; se usó `09_check_app.R` (y el plan de clase 2 ya lo llamaba así).
-- Al probar Plan: los planes 2026 de `app/scenario2026.js` y sus límites son aproximados; Marco los revisa (1.2).
+- Al probar Plan: los precios de los planes 2026 ya son reales (`data/2026/plans_2026.csv`). Los mensajes por día de cada plan son **supuestos** nuestros, porque las empresas ya no publican el número; la app lo dice. Tres planes gratis (Gemini Free, DeepSeek app, Meta AI) se arrastran de la estimación anterior y no están en el archivo de Marco.
