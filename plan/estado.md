@@ -62,6 +62,10 @@
   - Sin marcar: falta que entren el pitch final (Eli 3.3) y el white paper/apéndice finales (Nessim 3.5). El borrador del email no va al repo (es público).
 - [ ] Nessim 3.5 — White paper final (HTML + PDF)
 - [x] Mark 3.6 — hecho el 14/12 por Mark con Claude: app publicada con el PR #91; se verificó que el código publicado (`scenario2026.js`, `app.js`, `styles.css`) trae los cambios. `code/00_run_all.R` termina en ALL CHECKS PASSED (54 chequeos). App congelada.
+  - **Mark, con sus palabras:**
+    - I fixed errors in the app, for example when a company had no payment plans and the Plan tab gave an error. The calculator also gave different numbers than the ranking, so we made sure they match. The most important thing for me was that everything is connected to real sources and data, and nothing is made-up information. We did this on the computer.
+    - We used the official scores and prices because they come from real sources and anyone can check them. The 2026 estimate is much more recent, but to compare the real scores and prices of the models we use, we prefer the official ones, so we do not guess or create false information.
+    - We built a check that compares the numbers in the app against our files and code. If something does not match, it stops and we look at why it happened. That way we do not trust the app blindly, and everything is based on what we did.
 
 ## Dudas para Jaime (no bloquean; seguir trabajando)
 - ✅ (Marco, 07/12) ¿El apéndice lo hace Nessim (2.3) o Marco? Resuelto el 14/12: lo terminó Marco (ver Marco 2.1); Nessim lo revisa.
