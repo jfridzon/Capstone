@@ -23,6 +23,7 @@
   --div-pos: #257de0; --div-neg: #ec4647; --div-mid: #ececf0;
   --glass: rgba(255, 255, 255, .62);
   --glass-2: rgba(255, 255, 255, .86);
+  --solid: #f4f6fc;
   --glass-edge: rgba(255, 255, 255, .8);
   --shadow: 0 1px 1px rgba(11, 13, 18, .03), 0 10px 30px rgba(30, 40, 90, .08), 0 30px 70px rgba(30, 40, 90, .07);
   --r: 28px;
@@ -53,6 +54,7 @@
     --div-pos: #338ced; --div-neg: #eb6263; --div-mid: #34363d;
     --glass: rgba(26, 28, 35, .58);
     --glass-2: rgba(38, 41, 50, .82);
+    --solid: #23262e;
     --glass-edge: rgba(255, 255, 255, .1);
     --shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 14px 40px rgba(0, 0, 0, .4);
     color-scheme: dark;
@@ -260,7 +262,7 @@ svg text { font-family: var(--font); }
 .heat td.c { text-align: center; font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; padding: 0; height: 34px; min-width: 46px; border: 2px solid transparent; border-radius: 8px; background-clip: padding-box; }
 .heat { border-collapse: separate; border-spacing: 0; width: 100%; }
 .heat th.v { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; height: 120px; padding: 6px 0; font-size: 12px; font-weight: 600; color: var(--ink-2); position: static; background: none; border: 0; }
-.heat td.m { font-size: 13.5px; font-weight: 600; padding-right: 12px; white-space: nowrap; border: 0; }
+.heat td.m { font-size: 13.5px; font-weight: 600; padding-right: 12px; white-space: nowrap; border: 0; position: sticky; left: 0; z-index: 2; background: var(--solid); }
 .scale { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); margin-top: 12px; }
 .scale i { width: 140px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--div-neg), var(--div-mid), var(--div-pos)); }
 

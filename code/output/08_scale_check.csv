@@ -1,3 +1,5 @@
-"model","lmarena_2026_12_04","arena_score_2025","se_points","difference"
-"deepseek-r1-0528",1427.7,1386,8,-41.7
-"gemini-2.5-flash",1416.9,1368.7,7.2,-48.2
+"model","lmarena_2026_11_22","used_in_fit","arena_score_2025","se_points","difference","predicted_on_board","prediction_error"
+"deepseek-r1-0528",1421,TRUE,1373.2,8,-47.8,1418,-3
+"gemini-2.5-flash",1409,TRUE,1355.9,7.2,-53.1,1411.4,2.4
+"grok-4-0709",1411,FALSE,1393.4,13.6,-17.6,1425.6,14.6
+"o3-2025-04-16",1432,FALSE,1375.2,7.4,-56.8,1418.7,-13.3

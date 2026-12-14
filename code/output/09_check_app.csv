@@ -42,11 +42,14 @@
 "Big model AUC 0.691 (mean of folds)","0.691","0.691",TRUE
 "Ties as 0.5: AUC 0.6895; extra predictors 0.6897; dark data 0.705","0.6895 / 0.6897 / 0.705","0.6895 0.6897 0.705",TRUE
 "26 of 48 models significant","26","26",TRUE
-"2026 scale: anchor (Gemini 2.5 Pro) and slope","1457.8 0.443","1457.8 0.443",TRUE
-"2026 scenario: number of estimated models","21","21",TRUE
-"2026 proxy exists in the 48 models","all","21 of 21",TRUE
+"2026 scale: anchor (Gemini 2.5 Pro) and slope","1445 0.377","1445 0.377",TRUE
+"2026 scenario: one model per row of data/2026/models_2026.csv","34","34",TRUE
+"2026 scores = official board scores in data/2026/models_2026.csv","all equal","34 of 34",TRUE
+"2026 API prices (input and output) = data/2026/models_2026.csv","all equal","34 of 34",TRUE
+"2026 plan names and monthly prices = data/2026/plans_2026.csv (3 free plans kept from the earlier estimate)","20 + 3","20 + 3",TRUE
+"2026 proxy exists in the 48 models","all","34 of 34",TRUE
 "2026 proxyScore = 2025 Arena score in 08_arena_scale.csv","all within 0.1","max diff 0",TRUE
-"Slope check: the two models still on today's board","deepseek-r1-0528, gemini-2.5-flash","1427.7, 1416.9",TRUE
+"Slope check: 2 models in the fit, 2 only as a test (same official board)","deepseek-r1-0528, gemini-2.5-flash, grok-4-0709, o3-2025-04-16","1421, 1409, 1411, 1432",TRUE
 "Plan tab, 2025: saving when accepting 10 points worse (PROYECTO.md: ~73%)","0.73","0.731",TRUE
-"Plan tab, 2026 estimate: saving when accepting 10 points worse (PROYECTO.md: ~61%)","0.61","0.61",TRUE
-"Plan tab, 2026: win chance 68% -> 64% (PROYECTO.md)","0.68 / 0.64","0.68 0.64",TRUE
+"Plan tab, 2026 estimate: saving when accepting 10 points worse (PROYECTO.md: ~79%)","0.79","0.787",TRUE
+"Plan tab, 2026: win chance 68% -> 62% (PROYECTO.md)","0.68 / 0.62","0.68 0.62",TRUE
