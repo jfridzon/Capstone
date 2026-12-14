@@ -29,8 +29,8 @@
     - I tested the Insights tab and the 2026 switch on computer and phone and wrote down 8 issues for Mark to fix, since that data is my role.
 - [ ] Eli 1.1 — Guion de la presentación v1 (`presentacion/guion.md`)
   - Borrador v1 listo (preparado por la IA de Mark para que Eli arranque): versiones A, B y C, quién habla en cada slide y de dónde sale cada número. Falta: Eli lo lee, lo cambia con sus palabras y elige la versión con el equipo.
-- [ ] Eli 1.2 — Esqueleto del pitch (pptx, 12 slides)
-  - Borrador v1 listo: `presentacion/ModelMatch_pitch.pptx` (12 slides, versión A, notas del orador en cada slide). Falta: Eli lo revisa y lo hace suyo.
+- [x] Eli 1.2 — Esqueleto del pitch revisado (14/12, 12 slides con notas)
+  - Pitch revisado con la estructura A del borrador. La elección del equipo se confirma en el ensayo.
 
 - [x] Nessim — hecho el 07/12 con Codex: pruebas de Accuracy y Model en escritorio y emulación de teléfono, guía y hallazgos registrados.
 
@@ -45,13 +45,15 @@
 - [ ] Mark 2.2 — Slides de la demo (parte 2) con capturas  <!-- ojo: el plan de clase 2 llama 2.2 también al verificador, ya hecho en 1.2 -->
 - [ ] Marco 2.1 — Apéndice final + PDF
 - [ ] Marco 2.2 — Slide de precio/ahorro y slide de dark data
-- [ ] Eli 2.1 — Pitch v2 completo con diseño consistente
+- [x] Eli 2.1 — Pitch revisado (14/12), con captura de Match 2025 y guiones por persona en `presentacion/`. Falta feedback del equipo.
 - [ ] Todos 2.2 — Notas del orador de su parte (`presentacion/guion.md`)
 
 ## Clase 3 — lun 14 dic
 - [ ] Todos 3.1 — Ensayo cronometrado (15–20 min) y lista de arreglos
 - [ ] Todos 3.2 — Práctica de preguntas del profe con su IA
-- [ ] Eli 3.3 — Pitch final (pptx + PDF)
+- [x] Eli 3.3 — PowerPoint y PDF de 12 slides preparados el 14/12 en `presentacion/` para revisión.
+  - La slide 10 explica el escenario 2026. Para la demo, leer las cifras de la app publicada después de revisar el PR #91.
+  - Pendiente: dos ensayos cronometrados con el equipo y el cruce final de Marco.
 - [ ] Marco 3.4 — Paquete `entrega-final/` + borrador del email para Jaime
 - [ ] Nessim 3.5 — White paper final (HTML + PDF)
 - [ ] Mark 3.6 — App final publicada y verificada
