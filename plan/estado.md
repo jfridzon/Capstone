@@ -44,7 +44,8 @@
 - [ ] Mark 2.1 — Comentarios y `code/README.md` revisados (código = 25%)  <!-- 14/12: `code/README.md` ya tiene el paso 10 y el ancla 1445, y `00_run_all.R` incluye el paso 10. Falta releer los comentarios de `code/01`–`07` -->
 - [ ] Mark 2.2 — Slides de la demo (parte 2) con capturas  <!-- ojo: el plan de clase 2 llama 2.2 también al verificador, ya hecho en 1.2 -->
 - [ ] Marco 2.1 — Apéndice final + PDF
-- [ ] Marco 2.2 — Slide de precio/ahorro y slide de dark data
+- [x] Marco 2.2 — hecho el 14/12 por Marco con Claude: los slides 9 (ahorro 2025), 10 (2026) y 11 (dark data) del pitch v1 ya cubren la tarea; números revisados contra `code/output/` y `data/2026/` (ver Marco 3.1). No se hizo slide aparte para no repetir cuentas.
+- [x] Marco 2.3 — hecho el 14/12 por Marco con Claude: sección "Where the 2026 data comes from" en `docs/guia-app.md` (fuentes, fechas, qué es real y qué es supuesto) y `data/2026/README.md` dice que ya está conectado (14/12, ancla 1445).
 - [x] Eli 2.1 — Pitch revisado (14/12), con captura de Match 2025 y guiones por persona en `presentacion/`. Falta feedback del equipo.
 - [ ] Todos 2.2 — Notas del orador de su parte (`presentacion/guion.md`)
 
@@ -54,7 +55,13 @@
 - [x] Eli 3.3 — PowerPoint y PDF de 12 slides preparados el 14/12 en `presentacion/` para revisión.
   - La slide 10 explica el escenario 2026. Para la demo, leer las cifras de la app publicada después de revisar el PR #91.
   - Pendiente: dos ensayos cronometrados con el equipo y el cruce final de Marco.
+- [x] Marco 3.1 — hecho el 14/12 por Marco con Claude: crucé los 12 slides del pitch (versión del PR #91) con `code/output/` y `data/2026/`. Todo coincide (embudo de votos, AUC 0.689/0.684, 0.966/0.956, 90.7%, 65.2%/64.5%, 75 de 100 en 30% de votos, 147×, −73% y −79%, 68% → 62%, 0.705, los 6 puntajes 2026). Para **Eli** (3 detalles, no son errores de números):
+  - Slide 10: lista el mejor modelo de cada empresa, pero falta **Meta: Muse Wonder (1512)**, que es la 2.ª empresa más alta. O se agrega, o el slide dice "selected companies".
+  - Slide 11: "the longer answer wins 62%" sale de `app/data.js` (0.624); `docs/05-resultados.md` y `reporte/slide_dark_data.md` dicen 61.8%. Las dos redondean a 62%: dejarlo así, pero en preguntas decir "about 62%".
+  - Slide 9 y 10: los dólares ($657 → $177, $1,317 → $280) no están en un CSV; salen de la app y `code/09_check_app.R` recalcula el % (73.1% y 78.7%). Bien así, pero si el profe pregunta, la fuente es la pestaña Plan.
+  - (Mark, 14/12) Este cruce fue sobre la versión del PR #91. Eli metió después su pitch final (PR #93), que reemplaza ese archivo: Marco, repite el cruce sobre el pitch final.
 - [ ] Marco 3.4 — Paquete `entrega-final/` + borrador del email para Jaime
+  - Sin marcar: falta que entren el pitch final (Eli 3.3) y el white paper/apéndice finales (Nessim 3.5). El borrador del email no va al repo (es público).
 - [ ] Nessim 3.5 — White paper final (HTML + PDF)
 - [ ] Mark 3.6 — App final publicada y verificada
 
