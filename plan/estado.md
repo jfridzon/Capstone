@@ -101,7 +101,7 @@
 - [ ] Eli EF.3 — Organizar 2 ensayos cronometrados con los 5, con la demo de Nessim en vivo. Espera a Eli EF.1.
 
 ### Mark
-- [ ] Mark EF.1 — Revisar y aprobar (o rechazar) el PR "la app abre en 2025 · measured": la app está congelada y decide Mark.
+- [ ] Mark EF.1 — Revisar y aprobar (o rechazar) el PR #100 ("la app abre en 2025 · measured"): la app está congelada y decide Mark.
 - [ ] Mark EF.2 — Aprender la app con su IA. Responde Model (calculadora 0/1) y la pregunta 3 del apéndice.
 - [ ] Mark EF.3 — Aprobar el white paper de Nessim y revisar Resultados. Espera a Nessim EF.1.
 - [ ] Mark EF.4 — Clon limpio: `Rscript code/00_run_all.R` debe terminar en ALL CHECKS PASSED, y revisar `entrega-final/`. Espera a Marco EF.4.

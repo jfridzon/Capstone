@@ -93,7 +93,7 @@ Las otras tres del apéndice actual (qué predecimos, dark data, de dónde salen
 3. Aprueba los PR de Nessim (white paper) y revisa la sección de Resultados compartida.
 4. Si Eli necesita una captura de la app para el apéndice, la hace Mark en `docs/screenshots/`. La app sigue congelada: nadie cambia `app/` sin avisarle.
 5. Al final, cuando todo esté en `main`: clon limpio, `Rscript code/00_run_all.R`, debe terminar en ALL CHECKS PASSED. Lo mismo con la carpeta `entrega-final/`.
-6. **La app:** respondes la pestaña Model (calculadora 0/1) y la pregunta 3 del apéndice. Revisa y aprueba el PR "la app abre en 2025 · measured" (1 línea en `app/app.js`; la app está congelada y tú decides).
+6. **La app:** respondes la pestaña Model (calculadora 0/1) y la pregunta 3 del apéndice. Revisa y aprueba el PR #100 ("la app abre en 2025 · measured") (1 línea en `app/app.js`; la app está congelada y tú decides).
 
 ### Jaime
 1. ✅ (15/12) Decisiones A, B y C confirmadas y dueño de cada pregunta del apéndice (§3).
