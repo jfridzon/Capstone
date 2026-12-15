@@ -3,6 +3,10 @@
 > Formato al terminar: `- [x] tarea — hecho el DD/12 por Nombre: 1 línea de qué quedó`.
 > Si algo bloquea, déjalo sin marcar y escribe la razón debajo.
 
+## Aviso del 15/12 (Jaime): mira solo la sección "Entrega final" (abajo)
+
+> Ahí está lo que le falta a cada uno, en orden. Las secciones de las clases 1 a 3 son historial.
+
 ## Aviso del 14/12 (noche): entrega final según Canvas
 
 > El profe pidió: presentación tipo pitch con un apéndice de 3 a 7 preguntas **dentro** de la presentación, white paper y código bien comentado, todo por email antes del lun 28/12 a las 9:30 AM. Lo que falta de cada uno está en la sección "Entrega final" más abajo y en **`plan/entrega-final.md`**. Se trabaja la próxima clase.
@@ -43,31 +47,31 @@
 - Pendiente de la demostración de Nessim.
 
 ## Clase 2 — mié 9 dic
-- [ ] Nessim 2.1 — White paper completo y renderizado a HTML
+- [ ] Nessim 2.1 — White paper completo y renderizado a HTML → **pasó a Nessim EF.1** (sección "Entrega final")
   - 14/12: qué falta exactamente, en `plan/entrega-final.md` (sección Nessim). Lo principal: ponerte al día con `main`, ancla 1445 / pendiente 0.377 / −79% y quitar "Anchor pending".
-- [ ] Nessim 2.2 — Sección "How to replicate" apuntando a `code/`
+- [ ] Nessim 2.2 — Sección "How to replicate" apuntando a `code/` → **pasó a Nessim EF.1** (sección "Entrega final")
   - 14/12: ya existe y apunta a `code/00_run_all.R`; falta decir que son unos 2 minutos, que incluye el paso 10 y que termina en ALL CHECKS PASSED. Agrega también "How to adapt it" (ver `plan/entrega-final.md`).
 - [x] Mark 2.1 — hecho el 14/12 por Mark con Claude: comentarios de `code/01`–`10` y `code/README.md` leídos (el README ya tenía el paso 10 y el ancla 1445). Se corrigieron dos comentarios: en `01_prepare_data.R` son 20 votos marcados, no 28, y en `08_arena_scale_2026.R` ahora se explica la fórmula del escenario 2026. Solo comentarios: ningún resultado cambió y `09_check_app.R` sigue en 54 de 54. Desde un clon limpio de `main`, `00_run_all.R` tarda 1.6 min y termina en ALL CHECKS PASSED.
-- [ ] Mark 2.2 — Slides de la demo (parte 2) con capturas  <!-- ojo: el plan de clase 2 llama 2.2 también al verificador, ya hecho en 1.2 -->
+- [x] Mark 2.2 — cubierta con los slides 4–5 del pitch final de Eli (confirmado por Jaime el 15/12).
   - Propuesta (14/12): darla por cubierta con los slides 4–5 del pitch final de Eli. Mark confirma el 16/12 y la marca.
 - [x] Marco 2.1 — hecho el 14/12 por Marco con Claude: `reporte/apendice.md` final (8 preguntas del plan 2.3: qué predecimos, validación 5-fold + julio, 0.69 vs 0.97 y techo 0.70, 48 regresiones vs modelo grande, empates, dark data, escenario 2026 con ancla 1445, precios), cada número con su CSV de `code/output/`, y `reporte/apendice.pdf` (2 páginas). **Nessim:** ya no tienes que hacer el apéndice (tu 2.3); solo revísalo en tu 3.2.
 - [x] Marco 2.2 — hecho el 14/12 por Marco con Claude: los slides 9 (ahorro 2025), 10 (2026) y 11 (dark data) del pitch v1 ya cubren la tarea; números revisados contra `code/output/` y `data/2026/` (ver Marco 3.1). No se hizo slide aparte para no repetir cuentas.
 - [x] Marco 2.3 — hecho el 14/12 por Marco con Claude: sección "Where the 2026 data comes from" en `docs/guia-app.md` (fuentes, fechas, qué es real y qué es supuesto) y `data/2026/README.md` dice que ya está conectado (14/12, ancla 1445).
 - [x] Eli 2.1 — Pitch revisado (14/12), con captura de Match 2025 y guiones por persona en `presentacion/`. Falta feedback del equipo.
-- [ ] Todos 2.2 — Notas del orador de su parte (`presentacion/guion.md`)
+- [ ] Todos 2.2 — Notas del orador de su parte (`presentacion/guion.md`) → **pasó a Todos EF.2** (sección "Entrega final")
 
 ## Clase 3 — lun 14 dic
-- [ ] Todos 3.1 — Ensayo cronometrado (15–20 min) y lista de arreglos
-- [ ] Todos 3.2 — Práctica de preguntas del profe con su IA
+- [ ] Todos 3.1 — Ensayo cronometrado (15–20 min) y lista de arreglos → **pasó a Eli EF.3** (sección "Entrega final")
+- [ ] Todos 3.2 — Práctica de preguntas del profe con su IA → **pasó a Todos EF.2** (sección "Entrega final")
 - [x] Eli 3.3 — PowerPoint y PDF de 12 slides preparados el 14/12 en `presentacion/` para revisión.
   - La slide 10 explica el escenario 2026. Para la demo, leer las cifras de la app publicada después de revisar el PR #91.
   - Pendiente: dos ensayos cronometrados con el equipo y el cruce final de Marco.
 - [x] Marco 3.1 — hecho el 14/12 por Marco con Claude, **segunda vuelta sobre el pitch final de Eli (PR #93, pptx y PDF)**: todos los números coinciden con `code/output/` (embudo 135,634 → 77,843; AUC 0.689/0.684 y 0.966/0.956; 90.7%; julio 65.2%/64.5%; 75 de 100 en 30% de votos; 147×, $0.21 y $30.7; −73%, $657 → $177, 75% → 68%; 0.705 y 62%). El slide 10 ya no muestra puntajes ni el −79%, así que la nota anterior sobre Meta ya no aplica. Dos detalles menores para **Eli**:
   - `presentacion/guion.md` (líneas de orden de slides) todavía llama al slide 10 "Today's models with real scores (2026)"; el slide final se titula "Today's models (2026 estimate)" y no muestra puntajes.
   - Slide 11: el 62% sale de `app/data.js` (0.624, `code/07_export_app.R`), no de un CSV de `code/output/`. Está bien; si preguntan, decir "about 62%".
-- [ ] Marco 3.4 — Paquete `entrega-final/` + borrador del email para Jaime
+- [ ] Marco 3.4 — Paquete `entrega-final/` + borrador del email para Jaime → **pasó a Marco EF.4** (sección "Entrega final")
   - Sin marcar: falta que entren el pitch final con apéndice (Eli EF.1) y el white paper/apéndice finales (Nessim 3.5). El borrador del email no va al repo (es público). Qué lleva el paquete: `plan/entrega-final.md`.
-- [ ] Nessim 3.5 — White paper final (HTML + PDF)
+- [ ] Nessim 3.5 — White paper final (HTML + PDF) → **pasó a Nessim EF.1** (sección "Entrega final")
   - Lista de pendientes del white paper: `plan/entrega-final.md` (sección Nessim).
 - [x] Mark 3.6 — hecho el 14/12 por Mark con Claude: app publicada con el PR #91; se verificó que el código publicado (`scenario2026.js`, `app.js`, `styles.css`) trae los cambios. `code/00_run_all.R` termina en ALL CHECKS PASSED (54 chequeos). App congelada.
   - **Mark, con sus palabras:**
@@ -75,19 +79,46 @@
     - We used the official scores and prices because they come from real sources and anyone can check them. The 2026 estimate is much more recent, but to compare the real scores and prices of the models we use, we prefer the official ones, so we do not guess or create false information.
     - We built a check that compares the numbers in the app against our files and code. If something does not match, it stops and we look at why it happened. That way we do not trust the app blindly, and everything is based on what we did.
 
-## Entrega final (lo que pidió el profe en Canvas) — para la próxima clase, no hoy
+## Entrega final: lo que falta, por persona y en orden (actualizado el 15/12 por Jaime)
 
-> Plan completo, con lo que pide el profe, las decisiones propuestas y la parte de cada uno: **`plan/entrega-final.md`**. Los pendientes de Nessim y Marco están arriba en sus tareas 2.1, 2.2, 3.4 y 3.5; aquí va lo nuevo.
+> **Esto es lo único que hay que mirar.** Detalle de cada tarea: `plan/entrega-final.md` §4. Quién espera a quién: §0 de ese mismo archivo. Cómo explicar la app: `plan/como-presentar-la-app.md`.
+> Las tareas viejas sin marcar de las clases 2 y 3 (Nessim 2.1, 2.2 y 3.5; Marco 3.4; Todos 2.2, 3.1 y 3.2) ya están dentro de estas.
 
-- [ ] Eli EF.1 — Apéndice dentro del pitch: 5 slides al final de `presentacion/ModelMatch_pitch.pptx` (una pregunta por slide), PDF actualizado y `presentacion/guion.md` con quién contesta cada pregunta y "si preguntan X, ir al slide N". Incluye los dos detalles que dejó Marco en su 3.1.
-- [ ] Marco EF.1 — Con las 5 preguntas confirmadas, dejar `reporte/apendice.md` y su PDF con esas 5 (mismo texto que los slides) y hacer el cruce final de números en pitch con apéndice, apéndice y white paper.
-- [ ] Jaime EF.1 — Confirmar las decisiones A, B y C de `plan/entrega-final.md`, quién contesta cada pregunta del apéndice, el marco de negocio y resumen ejecutivo del white paper, hacer las 3 preguntas al profe y mandar el email antes de presentar.
-- [ ] Mark EF.1 — Aprobar los PR del white paper de Nessim y, cuando todo esté en `main`, correr `00_run_all.R` desde un clon limpio (debe terminar en ALL CHECKS PASSED) y revisar `entrega-final/`.
-- [ ] Todos EF.1 — Dos ensayos cronometrados, practicar las preguntas del apéndice con su IA y confirmar su línea de uso de IA.
+### Nessim
+- [ ] Nessim EF.1 — White paper final: ponerse al día con `main` (PR #90), sección 2026 (ancla 1445, pendiente 0.377, −79%), ahorro de −73% en el resumen (punto 3b), "How to replicate" y "How to adapt it", sin "(draft)", HTML + PDF. Mark lo aprueba.
+- [ ] Nessim EF.2 — Aprender la app con su IA y ensayar la demo clic por clic (`plan/como-presentar-la-app.md` §5). Responde Match, Compare y la pregunta 4 del apéndice.
+- [ ] Nessim EF.3 — Revisar el apéndice de 5 preguntas de Marco. Espera a Marco EF.1.
+
+### Marco
+- [ ] Marco EF.1 — `reporte/apendice.md` y su PDF con las 5 preguntas de `plan/entrega-final.md` §3 (mismo texto que irá en los slides). Pasarle a Eli el texto corto de cada una.
+- [ ] Marco EF.2 — Aprender la app con su IA. Responde Plan, Route by task, Insights, el switch 2026 y la pregunta 5 del apéndice.
+- [ ] Marco EF.3 — Cruce final de números en pitch con apéndice, apéndice y white paper. Espera a Eli EF.1 y Nessim EF.1.
+- [ ] Marco EF.4 — Carpeta `entrega-final/` y borrador del email para Jaime (el borrador no va al repo). Espera a Marco EF.3.
+
+### Eli
+- [ ] Eli EF.1 — 5 slides de apéndice al final del pitch (13–17), PDF actualizado y `presentacion/guion.md` con quién contesta cada pregunta y "si preguntan X, ir al slide N". Incluye los dos detalles que dejó Marco en su 3.1. Espera a Marco EF.1.
+- [ ] Eli EF.2 — Aprender la app con su IA. Responde Accuracy y las preguntas 1 y 2 del apéndice.
+- [ ] Eli EF.3 — Organizar 2 ensayos cronometrados con los 5, con la demo de Nessim en vivo. Espera a Eli EF.1.
+
+### Mark
+- [ ] Mark EF.1 — Revisar y aprobar (o rechazar) el PR "la app abre en 2025 · measured": la app está congelada y decide Mark.
+- [ ] Mark EF.2 — Aprender la app con su IA. Responde Model (calculadora 0/1) y la pregunta 3 del apéndice.
+- [ ] Mark EF.3 — Aprobar el white paper de Nessim y revisar Resultados. Espera a Nessim EF.1.
+- [ ] Mark EF.4 — Clon limpio: `Rscript code/00_run_all.R` debe terminar en ALL CHECKS PASSED, y revisar `entrega-final/`. Espera a Marco EF.4.
+
+### Jaime
+- [x] Jaime EF.1 — hecho el 15/12 por Jaime con Claude: decisiones A, B y C confirmadas, dueño de cada pregunta del apéndice, ahorro por tarea en el resumen del white paper, Mark 2.2 cubierta, guía para explicar la app y este orden de tareas.
+- [ ] Jaime EF.2 — Hacer las 3 preguntas al profe (`plan/entrega-final.md` §5) y anotar sus respuestas en "Feedback del profesor".
+- [ ] Jaime EF.3 — Revisión final y mandar el email antes del lun 28/12, 9:30 AM. Espera a Mark EF.4.
+
+### Todos (cada uno marca su nombre)
+- [ ] Todos EF.1 — 15 min con su IA: *"explícame la app"* y *"ponme a practicar"*. Cada uno se sabe su pestaña y puede hacer la demo si a Nessim se le cae la conexión. Hecho: Jaime ☐ · Nessim ☐ · Mark ☐ · Marco ☐ · Eli ☐
+- [ ] Todos EF.2 — Practicar con su IA la pregunta del apéndice que le toca y decir su parte del pitch sin leer. Hecho: Jaime ☐ · Nessim ☐ · Mark ☐ · Marco ☐ · Eli ☐
+- [ ] Todos EF.3 — Confirmar su línea de uso de IA en el white paper y el pitch. Hecho: Jaime ☐ · Nessim ☐ · Mark ☐ · Marco ☐ · Eli ☐
 
 ## Dudas para Jaime (no bloquean; seguir trabajando)
-- (Mark y Claude, 14/12) ¿Aprueban las decisiones A, B y C de `plan/entrega-final.md`? A: apéndice de 5 preguntas, una por slide, dentro del pitch. B: `apendice.md` con esas mismas 5. C: código en zip más link del repo, porque los datos pesan 33 MB.
-- (Mark y Claude, 14/12) Preguntas para el profe: duración y tiempo de preguntas, correo y hora límite de entrega, y si se puede mostrar la vista 2026 siempre marcada como estimación.
+- ✅ (Mark y Claude, 14/12) Resuelto el 15/12 por Jaime: sí a A, B y C (ver `plan/entrega-final.md` §3). ¿Aprueban las decisiones A, B y C de `plan/entrega-final.md`? A: apéndice de 5 preguntas, una por slide, dentro del pitch. B: `apendice.md` con esas mismas 5. C: código en zip más link del repo, porque los datos pesan 33 MB.
+- ✅ (Mark y Claude, 14/12) Pasó a la tarea Jaime EF.2. Preguntas para el profe: duración y tiempo de preguntas, correo y hora límite de entrega, y si se puede mostrar la vista 2026 siempre marcada como estimación.
 - ✅ (Marco, 07/12) ¿El apéndice lo hace Nessim (2.3) o Marco? Resuelto el 14/12: lo terminó Marco (ver Marco 2.1); Nessim lo revisa.
 - ✅ (Marco, 07/12) El ancla del escenario 2026 (1457.8 de pydantic.dev vs 1445 del board oficial de arena.ai): decidido el 14/12 por Mark, se usa **1445** (board oficial, 22/11).
 - `plan/clase-1` pide `code/08_check_app.R`, pero `08` ya existe; se usó `09_check_app.R` (y el plan de clase 2 ya lo llamaba así).
