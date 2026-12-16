@@ -473,7 +473,7 @@ reported figures against the published R outputs.
 
 - **Jaime Fridzon** used Claude Code for the final project plan and task documentation.
 - **Mark Benzaquen** used Claude for the dashboard v2, its verification script, and the team guide.
-- **Marco Fnounou** used Claude for his white paper sections, the technical appendix, and the dashboard price check.
+- **Marco Fnounou** used Claude for his white paper sections, the 2026 scores, prices and plans in `data/2026/`, the technical appendix, the dashboard price check, and the final check of numbers.
 - **Eli Wulfsohn** used ChatGPT/Codex for the opponent-strength analysis.
 - **Nessim Betesh** used OpenAI Codex to draft and verify the model, results,
   and reproduction sections and to prepare the executive summary, business
