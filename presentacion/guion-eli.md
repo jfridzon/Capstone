@@ -8,9 +8,13 @@ Slides 8 · 3 minutes
 - For a type of work, we compare models across many questions. We put about 91 out of 100 model pairs in the right order. The general ranking was also strong, at about 90 out of 100.
 - For the future test, we trained on April through June and tested on July. We got 65.2% right versus 64.5% for the general leaderboard. That tells us how the result carried over to the next month.
 
+## Accuracy walkthrough
+
+Open Accuracy and start with **one vote** (0.689 versus 0.684). Then explain **one task** (0.966 versus 0.956) and close with the **July test** (65.2% versus 64.5%). Keep AUC and percent correct distinct. The accuracy checks use the 2025 votes.
+
 ## Two likely questions
 
-- **Does 0.966 AUC mean 96.6% of individual votes were right?** It measures ranking within tasks. The separate task comparison ordered 90.7% of model pairs correctly.
+- **Does 0.966 AUC mean 96.6% of individual votes were right?** It measures how well we identify models that tend to win within a task. A single vote is noisier because people can disagree. Across many questions the pattern is clearer. In the separate pair-ordering check, we got 90.7% of model pairs in the right order.
 - **How did you keep the tests fair?** The five-fold tests hold out whole voting sessions. July is a separate forward test using April through June for training.
 
 Prepared with assistance from ChatGPT (OpenAI).
