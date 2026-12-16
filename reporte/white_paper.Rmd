@@ -2,18 +2,16 @@
 title: "Which AI model fits each task, and each budget?"
 subtitle: "White paper · IDS 3000 Business Intelligence Capstone · Yeshiva University"
 author: "Jaime Fridzon, Mark Benzaquen, Nessim Betesh, Marco Fnounou, Eli Wulfsohn"
-date: "December 2026 (draft)"
+date: "December 2026"
 output:
   html_document:
     self_contained: true
     theme: readable
+    mathjax: null
     toc: true
     toc_depth: 2
     number_sections: true
 ---
-
-<!-- Review before submission: Jaime confirms the business framing and executive summary.
-Mark reviews the shared Results section. Each teammate confirms their AI-use statement. -->
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
@@ -31,6 +29,12 @@ vote_auc <- output("03_A_per_vote.csv")
 big_auc <- output("04_big_model.csv")
 task_auc <- output("03_C_per_task.csv")
 robustness <- output("05_robustness.csv")
+app_checks <- output("09_check_app.csv")
+routing_checks <- app_checks[startsWith(app_checks$check, "Plan tab,") &
+                              grepl("saving", app_checks$check, fixed = TRUE), ]
+stopifnot(nrow(routing_checks) == 2L, all(routing_checks$ok))
+saving_2025 <- as.numeric(routing_checks$found)[startsWith(routing_checks$check, "Plan tab, 2025")]
+saving_2026 <- as.numeric(routing_checks$found)[startsWith(routing_checks$check, "Plan tab, 2026")]
 folds <- as.character(1:5)
 pooled <- subset(vote_auc, fold == "pooled")
 by_fold <- merge(subset(vote_auc, fold %in% folds),
@@ -49,7 +53,11 @@ Across five held-out groups of voting sessions, the task-aware regressions
 achieved an average AUC of `r f(mean_auc["auc_48"], 4)` per vote, compared
 with `r f(mean_auc["auc_general"], 4)` for a general ranking. At the task level,
 AUC was `r f(task_auc$task_aware_48[1], 3)`. ModelMatch combines preference
-scores with estimated API cost to show up to three eligible models.
+scores with estimated API cost to show up to three eligible models. In Plan's
+default workload for 100 people, using a cheaper model for each task cuts the
+estimated monthly API bill by **`r f(100 * saving_2025)`%** ($657 to $177).
+Using preferences measured in 2025, the average predicted win chance falls
+from 75% to 68%.
 
 The shortlist is a starting point for a pilot. The votes reflect public
 preferences for the models available during the study period. A company can
@@ -70,6 +78,16 @@ answers. We assess whether those features improve the ranking of unseen
 votes over a general win-rate baseline. We then apply a cost ceiling per
 1,000 API answers to show the highest-scoring eligible models for the
 selected task.
+
+The Plan tab compares subscriptions and pay-per-use options for a team's workload.
+For teams using the API, Route by task picks the lowest-cost model within
+10 percentage points of the best predicted win chance for each task. With
+the default workload (44,000 answers per month for 100 people), routing
+cuts estimated monthly API
+costs by **`r f(100 * saving_2025)`%** ($657 to $177 compared with using
+Gemini 2.5 Pro for every task). Average predicted win chance moves from
+75% to 68% using the 2025 vote data.
+[Plan tab check and savings](https://github.com/jfridzon/Capstone/blob/main/code/output/09_check_app.csv).
 
 # The data
 
@@ -321,8 +339,6 @@ The head-to-head example is a model prediction on the specified question
 profile. Match instead ranks the individual model scores for the selected profile
 after applying its eligibility and budget filters.
 
-<!-- Mark: review the shared results section and add any dashboard findings. -->
-
 # Prices and the best model for each budget
 
 ```{r prices}
@@ -407,13 +423,22 @@ must always come from one board, so a team that switches boards updates both
 pipeline.
 [Team's source notes](https://github.com/jfridzon/Capstone/blob/main/data/2026/README.md).
 
+**Estimated cost trade-off.** Under the same workload, team size and
+10-point limit as the 2025 example, routing by task cuts the estimated
+monthly API bill from **$1,317 to $280** (a **`r f(100 * saving_2026)`%**
+reduction) compared with using Gemini 4 Carbon for every task. Average
+estimated win chance moves from **68% to 62%**. The estimate uses the
+published rates, a typical 2025 prompt length, and response lengths from
+the 2025 proxy models.
+[Plan tab check and savings](https://github.com/jfridzon/Capstone/blob/main/code/output/09_check_app.csv).
+
 **Limits.** We assume that the older model's pattern of strengths across
 tasks carries over to the newer model. The calibration is fitted on two
 overlapping models. On the two other models that appear on both boards, it
 missed by `r f(min(abs(scale_test$prediction_error)), 0)` and
-`r f(max(abs(scale_test$prediction_error)), 0)` points. The current estimates
-of API costs and plan limits use assumptions. Treat the recommendations as
-candidates for a pilot on your own prompts.
+`r f(max(abs(scale_test$prediction_error)), 0)` points. API and subscription rates come from published prices. Daily message
+limits are assumptions. Try the recommendations on your own prompts and compare
+the actual usage and cost.
 
 # Limitations
 
@@ -457,14 +482,34 @@ the repository root:
 source("code/00_run_all.R")
 ```
 
-The pipeline reads the historical votes, the saved session split and the
-price input. It rebuilds the analysis tables in `code/output/` and the
-data used by the app. See `code/README.md` for the script order and outputs.
+The pipeline takes about two minutes on a laptop. It reads the historical
+votes, the saved session split and the pricing inputs, then rebuilds the
+analysis tables in `code/output/` and the app data. Step 10 exports the
+2026 scenario from `data/2026/`. The final script, step 09, reports
+`ALL CHECKS PASSED` after all `r nrow(app_checks)` checks pass.
+See `code/README.md` for the script order and outputs.
 
 Open `reporte/white_paper.Rmd` and choose **Knit to HTML**. Rendering
 requires `rmarkdown`, `knitr` and Pandoc, which ships with RStudio.
 The report reads the saved outputs, so you can also render it directly
 from the files checked into GitHub.
+
+# How to adapt it
+
+For a new batch of votes, use the columns in `data/lmarena_votes.csv`: the
+two model IDs, the winner, the session ID and turn order, the date, and the
+question labels. Update the input in `code/01_prepare_data.R` and regenerate
+the validation folds by session with `make_folds()` in `code/03_validate.R`.
+That script builds new folds when a saved split is absent. Add published API
+rates for the matching model IDs to the price input used by
+`code/06_prices_value.R` and rerun the fits and validation.
+For the 2026 estimated view, update the model and plan CSVs in `data/2026/`.
+The models file gives Arena scores and API rates, while the plans file
+lists monthly prices. Review the proxy-model mappings and assumed plan
+limits in step 10, and use the same leaderboard for those scores and the
+scale anchor in step 08.
+The checks for this study include known results, so update the expected
+values after independently verifying the new outputs.
 
 # Use of AI tools
 
@@ -479,7 +524,8 @@ reported figures against the published R outputs.
   and reproduction sections and to prepare the executive summary, business
   framing, and limitations for team review. Codex also helped migrate
   the report to the final pipeline, document the 2026 scenario, and verify
-  the HTML.
+  the HTML. Codex helped finalize the cost examples, adaptation instructions,
+  and HTML and PDF exports.
 
 # References
 

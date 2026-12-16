@@ -84,9 +84,10 @@
 > Las tareas viejas sin marcar de las clases 2 y 3 (Nessim 2.1, 2.2 y 3.5; Marco 3.4; Todos 2.2, 3.1 y 3.2) ya están dentro de estas.
 
 ### Nessim
-- [ ] Nessim EF.1 — White paper final. **Ya hecho el 16/12 por Mark con Claude en el PR #90:** conflicto resuelto con `main` y la sección 2026 con el ancla 1445 y la pendiente 0.377 (haz `git pull` de tu rama antes de seguir). **Te falta:** el ahorro del escenario 2026 (−79%, $1,317 → $280 al mes; win chance 68% → 62%), el ahorro de −73% en el resumen (punto 3b), "How to replicate" y "How to adapt it", quitar "(draft)", HTML + PDF. Mark lo aprueba.
+- [x] Nessim EF.1 — hecho el 16/12 por Nessim con Codex: white paper final en Rmd, HTML autocontenido y PDF. Incluye el ahorro de 2025 y el escenario estimado de 2026, reproducción y adaptación del análisis. Pasaron los 54 chequeos de la app. Revisión de Mark en el PR #105.
 - [ ] Nessim EF.2 — Aprender la app con su IA y ensayar la demo clic por clic (`plan/como-presentar-la-app.md` §5). Responde Match, Compare y la pregunta 4 del apéndice.
-- [ ] Nessim EF.3 — Revisar el apéndice de 5 preguntas de Marco. Espera a Marco EF.1.
+- [x] Nessim EF.3 — hecho el 16/12 por Nessim con Codex: revisadas las cinco preguntas del PR #103, el PDF y sus cifras contra los CSV de `code/output/` y Plan 2026.
+  - Para Marco y Eli, pregunta 2: presentar 0.704 como el AUC obtenido al simular votos a partir de nuestras probabilidades. Es una referencia bajo ese supuesto. Sugerencia: "When we simulated votes using our fitted probabilities, the AUC was 0.704." Aplicar el mismo texto en el apéndice y el slide 14.
 
 ### Marco
 - [x] Marco EF.1 — hecho el 16/12 por Marco con Claude: `reporte/apendice.md` y `reporte/apendice.pdf` con las 5 preguntas de `plan/entrega-final.md` §3, en formato de slide (título = pregunta, 1 número grande, 2–3 bullets, fuente). Es el mismo texto para los slides 13–17 de **Eli**: copiarlo tal cual. Números iguales a la versión de 8 preguntas (verificados contra `code/output/`).
