@@ -3,6 +3,8 @@
 > Para la IA de cada integrante. Primero lee `AGENTS.md` y `PROYECTO.md`.
 >
 > **14/12:** lo que pidió el profe en Canvas para la entrega del 28/12 (apéndice dentro de la presentación, white paper, código) y lo que falta de cada uno está en [`entrega-final.md`](entrega-final.md).
+>
+> **15/12 (Jaime):** las 3 clases ya pasaron y este archivo es historial. Lo que falta, por persona y en orden: [`estado.md`](estado.md), sección "Entrega final". Cómo explicar y presentar la app: [`como-presentar-la-app.md`](como-presentar-la-app.md).
 
 ## Qué tiene que existir el lunes 14 al final de la clase
 

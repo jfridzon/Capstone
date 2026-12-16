@@ -2,6 +2,44 @@
 
 [Open ModelMatch](https://jfridzon.github.io/Capstone/).
 
+Check the switch at the top of **Match**, **Compare** and **Plan**: **2025 · measured** is the data we tested; **2026 · estimated** is explained at the end of this guide. The examples below use 2025 · measured and the default settings.
+
+## Match
+
+**Match** shows the best model for one kind of work and budget.
+
+1. Pick a task in **What is it for?** The 8 tasks are real, frequent combinations of question traits in the votes. Pick a **Price limit** if you pay per use.
+2. Read the top card: the best model, its **win chance**, its price per answer and how many votes back it. Next to it are #2, #3 and the **Value pick** (a cheaper model within 3 points of #1, when there is one).
+3. Open **Fine-tune** to switch any of the 11 traits on or off and watch the ranking change. **Best from each company** shows the top model of each company, for teams that already pay one. The full ranking downloads as CSV.
+
+**Example.** For coding, Gemini 2.5 Pro has a **75%** win chance at **1.5¢** an answer, followed by o3 (68%, 0.77¢) and Grok 4 (67%, 2.2¢). In 2025, #1 is already the best deal for the main tasks, so the Value pick card says so. Set the price limit to **Under 0.3¢** and DeepSeek R1 takes first place: **66%** at **0.24¢**, about 6 times cheaper.
+
+**Where the number comes from.** Win chance = 1 / (1 + e^−(b0 + Σ b·x)) from that model's own logistic regression, with x = the task's 11 traits. It means: out of 100 matchups against a typical rival on this kind of question, how many people picked this model. 50% is average. See [`02_fit_48_regressions.R`](../code/02_fit_48_regressions.R) and [the prices](../code/output/06_prices_cost.csv).
+
+## Compare
+
+**Compare** puts two models head to head on one kind of question.
+
+1. Pick **Model A**, **Model B** and the **Kind of question** (it is the same task as in Match).
+2. Read the bar: out of 100 matchups, how many each model wins. Below it: the price of each one and how many times cheaper the other is.
+3. **Where each one is stronger** shows the difference in coefficients, trait by trait. **See the math** shows the subtraction and the formula.
+
+**Example.** In 2025 the tab starts with Gemini 2.5 Pro against DeepSeek R1. On coding, Gemini 2.5 Pro wins **60 of 100** matchups but costs **6.2×** more per answer. Match said 75% for Gemini 2.5 Pro because Match is against a typical rival; Compare is against one strong rival.
+
+**Where the number comes from.** P(A beats B) = 1 / (1 + e^−(η_A − η_B)), where η is each model's regression score on the same question. Out of sample this head-to-head probability has a per-vote AUC of 0.689. See [`03_validate.R`](../code/03_validate.R).
+
+## Plan
+
+**Plan** answers "is it worth paying?" for the work a team actually does.
+
+1. Drag the sliders to set the **mix of work**, then pick **how often** and **for whom** (1 to 100 people). Optionally pick the company you already use.
+2. Read the answer in one line: which plan to pay for, its win chance on your mix, the best free option and what pay per use would cost.
+3. Open **Building an app? Route by task**: each kind of question goes to its own model through the API. The slider sets how many points of win chance you accept to lose for a cheaper model; the chart shows the full quality-versus-cost curve.
+
+**Example.** With the default mix (40% coding, 30% expert analysis, 10% math, 10% creative writing, 10% simple chat), 1 person, every day: **"Pay $20 a month for Google AI Pro"**, 75% win chance. Best free option: Gemini Free, 67%. With **100 people** and Route by task at **10 points**: **$657 a month** with Gemini 2.5 Pro for everything becomes **$177** (−73%), and win chance goes from 75% to 68%.
+
+**Where the number comes from.** Each plan fills the day's messages with its best model first, up to its message limit, and is scored on your mix. Plan prices are public; message limits are estimates (marked ≈). Monthly API cost = answers a month (messages a day × 22 workdays × people) × price per answer. The 73% saving is recomputed in R by [`09_check_app.R`](../code/09_check_app.R) ([result](../code/output/09_check_app.csv)).
+
 ## Accuracy
 
 **Accuracy** shows how well ModelMatch ranked models and predicted human preferences on held-out 2025 LMArena votes.
@@ -58,4 +96,4 @@ The switch at the top of **Match**, **Compare** and **Plan** changes the measure
 - **Assumed:** messages per day of each plan (companies no longer publish a number), and each new model's strengths by task, which copy its closest 2025 model. For GLM and MiMo, which had no 2025 version, an open model is used as a stand-in.
 - **Not used for accuracy:** these 2026 numbers only feed the 2026 view. All accuracy results come from the 2025 votes.
 
-*Prepared with assistance from OpenAI Codex. Insights and 2026 sections prepared with assistance from Claude (Anthropic).*
+*Prepared with assistance from OpenAI Codex. Match, Compare, Plan, Insights and 2026 sections prepared with assistance from Claude (Anthropic).*
