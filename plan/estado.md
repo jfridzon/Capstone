@@ -92,7 +92,9 @@
 - [x] Marco EF.1 — hecho el 16/12 por Marco con Claude: `reporte/apendice.md` y `reporte/apendice.pdf` con las 5 preguntas de `plan/entrega-final.md` §3, en formato de slide (título = pregunta, 1 número grande, 2–3 bullets, fuente). Es el mismo texto para los slides 13–17 de **Eli**: copiarlo tal cual. Números iguales a la versión de 8 preguntas (verificados contra `code/output/`).
 - [ ] Marco EF.2 — Aprender la app con su IA. Responde Plan, Route by task, Insights, el switch 2026 y la pregunta 5 del apéndice.
 - [ ] Marco EF.3 — Cruce final de números en pitch con apéndice, apéndice y white paper. Espera a Eli EF.1 y Nessim EF.1.
+  - Avance 16/12 (Marco con Claude): revisé el white paper de `main` (después del PR #90). Casi todos sus números se calculan solos desde `code/output/` dentro del Rmd, así que cuadran por construcción (incluye 0.705 de largo de respuesta y la pendiente/ancla 1445). Falta repetir el cruce cuando entren el white paper final (Nessim EF.1) y los slides 13–17 (Eli EF.1).
 - [ ] Marco EF.4 — Carpeta `entrega-final/` y borrador del email para Jaime (el borrador no va al repo). Espera a Marco EF.3.
+  - Avance 16/12 (Marco con Claude): `entrega-final/README.md` listo (qué es cada archivo, link a la app y al repo, nota de los datos). Faltan los archivos finales: pitch con apéndice, white paper HTML+PDF y `ModelMatch_code.zip` (se arma al final para que tenga los últimos comentarios de Mark).
 
 ### Eli
 - [ ] Eli EF.1 — 5 slides de apéndice al final del pitch (13–17), PDF actualizado y `presentacion/guion.md` con quién contesta cada pregunta y "si preguntan X, ir al slide N". Incluye los dos detalles que dejó Marco en su 3.1. Espera a Marco EF.1.
@@ -113,9 +115,11 @@
 ### Todos (cada uno marca su nombre)
 - [ ] Todos EF.1 — 15 min con su IA: *"explícame la app"* y *"ponme a practicar"*. Cada uno se sabe su pestaña y puede hacer la demo si a Nessim se le cae la conexión. Hecho: Jaime ☐ · Nessim ☐ · Mark ☐ · Marco ☐ · Eli ☐
 - [ ] Todos EF.2 — Practicar con su IA la pregunta del apéndice que le toca y decir su parte del pitch sin leer. Hecho: Jaime ☐ · Nessim ☐ · Mark ☐ · Marco ☐ · Eli ☐
-- [ ] Todos EF.3 — Confirmar su línea de uso de IA en el white paper y el pitch. Hecho: Jaime ☐ · Nessim ☐ · Mark ☐ · Marco ☐ · Eli ☐
+- [ ] Todos EF.3 — Confirmar su línea de uso de IA en el white paper y el pitch. Hecho: Jaime ☐ · Nessim ☐ · Mark ☐ · Marco ☑ · Eli ☐ (Marco, 16/12: su línea en `reporte/white_paper.Rmd` actualizada; el pitch dice Claude y ChatGPT, bien.)
 
 ## Dudas para Jaime (no bloquean; seguir trabajando)
+
+- (Marco, 16/12) Decisión C, los datos de 33 MB: propongo **no adjuntarlos** y mandar solo el link al repo (ya está en `entrega-final/README.md`, con la fuente en `data/README.md`). Así el email pesa poco y el código corre igual desde un clon. Si el profe pide adjunto (tu pregunta 2), se agrega un zip.
 - ✅ (Mark y Claude, 14/12) Resuelto el 15/12 por Jaime: sí a A, B y C (ver `plan/entrega-final.md` §3). ¿Aprueban las decisiones A, B y C de `plan/entrega-final.md`? A: apéndice de 5 preguntas, una por slide, dentro del pitch. B: `apendice.md` con esas mismas 5. C: código en zip más link del repo, porque los datos pesan 33 MB.
 - ✅ (Mark y Claude, 14/12) Pasó a la tarea Jaime EF.2. Preguntas para el profe: duración y tiempo de preguntas, correo y hora límite de entrega, y si se puede mostrar la vista 2026 siempre marcada como estimación.
 - ✅ (Marco, 07/12) ¿El apéndice lo hace Nessim (2.3) o Marco? Resuelto el 14/12: lo terminó Marco (ver Marco 2.1); Nessim lo revisa.
