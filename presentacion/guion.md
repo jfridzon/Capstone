@@ -59,7 +59,7 @@ Same facts, built around the client's three questions. Each part ends with a one
 | 7 | The model: 48 regressions, 11 traits | Mark |
 | 8 | Accuracy in 3 levels | Eli |
 | 9 | What it saves: −73% (2025), 2026 estimate shown live | Marco |
-| 10 | Today's models with real scores (2026) | Marco |
+| 10 | Today's models (2026 estimate) | Marco |
 | 11 | What we cannot see | Marco |
 | 12 | Recommendation | Jaime |
 
@@ -78,7 +78,7 @@ Open with the live app for 90 seconds, then explain how it works.
 | 5 | Accuracy in 3 levels | Eli |
 | 6 | The problem it solves: one AI for everything, the 147× price gap | Jaime |
 | 7 | What it saves: −73% (2025) | Marco |
-| 8 | Today's models with real scores (2026) | Marco |
+| 8 | Today's models (2026 estimate) | Marco |
 | 9 | What we cannot see | Marco |
 | 10 | Recommendation | Jaime |
 
@@ -90,6 +90,10 @@ Open with the live app for 90 seconds, then explain how it works.
 - **Team confirmation:** pending rehearsal. The files follow Version A so each presenter has a clear handoff.
 
 ---
+
+## Timed rehearsals
+
+Run slides 1–12 twice with all five presenters. Eli starts the timer and records the total and handoff delays. Nessim runs Match and Plan live on both passes. Aim for 15–20 minutes, then practice questions separately. Use the first run to flag places to shorten and the second to check the fixes.
 
 ## Where each number comes from
 
