@@ -803,6 +803,10 @@ uses each model’s win rate estimated from the training folds.</p>
 <p>The 48 regressions improve on the general ranking in each fold. The
 joint model adds a small gain on these held-out votes. Its two versions
 have similar AUCs.</p>
+<p>In a separate time-based test, we trained on April–June 2025 votes
+and tested on 20,416 July 2025 votes held out from training. The 48
+regressions achieved 65.2% accuracy, compared with 64.5% for the general
+ranking (<code>code/output/05_robustness.csv</code>).</p>
 </div>
 <div id="held-out-performance-per-ai-model" class="section level2" number="6.2">
 <h2><span class="header-section-number">6.2</span> Held-out performance
