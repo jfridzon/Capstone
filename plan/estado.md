@@ -84,7 +84,7 @@
 > Las tareas viejas sin marcar de las clases 2 y 3 (Nessim 2.1, 2.2 y 3.5; Marco 3.4; Todos 2.2, 3.1 y 3.2) ya están dentro de estas.
 
 ### Nessim
-- [ ] Nessim EF.1 — White paper final. **Ya hecho el 16/12 por Mark con Claude en el PR #90:** conflicto resuelto con `main` y la sección 2026 con el ancla 1445 y la pendiente 0.377 (haz `git pull` de tu rama antes de seguir). **Te falta:** el ahorro del escenario 2026 (−79%, $1,317 → $280 al mes; win chance 68% → 62%), el ahorro de −73% en el resumen (punto 3b), "How to replicate" y "How to adapt it", quitar "(draft)", HTML + PDF. Mark lo aprueba.
+- [x] Nessim EF.1 — hecho el 16/12 por Nessim con Codex: white paper final en Rmd, HTML autocontenido y PDF. Incluye el ahorro de 2025 y el escenario estimado de 2026, reproducción y adaptación del análisis. Pasaron los 54 chequeos de la app. Pendiente la revisión de Mark.
 - [ ] Nessim EF.2 — Aprender la app con su IA y ensayar la demo clic por clic (`plan/como-presentar-la-app.md` §5). Responde Match, Compare y la pregunta 4 del apéndice.
 - [ ] Nessim EF.3 — Revisar el apéndice de 5 preguntas de Marco. Espera a Marco EF.1.
 
