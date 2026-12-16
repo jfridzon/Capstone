@@ -35,7 +35,7 @@ eligible <- names(appearances)[appearances >= min_appearances]
 votes <- first[first$model_a %in% eligible & first$model_b %in% eligible, ]
 steps <- rbind(steps, data.frame(step = "3. Both AI models have 1,000+ appearances", votes = nrow(votes)))
 
-# --- Step 4: flag 28 votes that say nothing about strength --------------------
+# --- Step 4: flag 20 votes that say nothing about strength --------------------
 # (a) the same AI model on both sides, (b) sessions with more than one "first" vote.
 repeated_sessions <- names(which(table(first$evaluation_session_id) > 1))
 votes$flagged <- votes$model_a == votes$model_b |
@@ -48,7 +48,7 @@ steps <- rbind(steps,
   data.frame(step = "4. Votes with a winner (no tie / both bad)", votes = sum(votes$decisive)),
   data.frame(step = "5. ... minus 20 flagged votes = modeling sample", votes = sum(votes$decisive & !votes$flagged)))
 
-# --- Step 5: long format, 2 rows per vote (one per AI model) ------------------
+# --- Next: long format, 2 rows per vote (one per AI model) --------------------
 # This is the shape the 48 regressions need: for each AI model, every vote it played.
 side <- function(v, me, rival, my_side) {
   data.frame(id = v$id, session = v$evaluation_session_id, month = v$month,
