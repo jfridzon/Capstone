@@ -39,7 +39,7 @@
 |---|---|---|
 | Presentación | `presentacion/ModelMatch_pitch.pptx` + PDF, 12 slides, tono de pitch, guion por persona (`guion-*.md`) | Ensayo cronometrado. El deck **no trae apéndice**. |
 | Apéndice 3–7 preguntas dentro de la presentación | `reporte/apendice.md` + PDF con **8** preguntas, números verificados por Marco | Hoy está aparte y tiene 8. Hay que dejarlo en 3–7 y ponerlo como slides al final del pitch. |
-| White paper | `reporte/white_paper.Rmd` con todas las secciones que pide el profe (problema, datos, transformaciones, modelos, resultados, precios, límites, cómo replicar, uso de IA) | El PR #90 de Nessim (sección 2026) quedó atrás: GitHub lo marca con conflictos y todavía dice "Anchor pending". La fecha dice "(draft)". Falta HTML + PDF final. |
+| White paper | `reporte/white_paper.Rmd` con todas las secciones que pide el profe (problema, datos, transformaciones, modelos, resultados, precios, límites, cómo replicar, uso de IA) | El PR #90 de Nessim (sección 2026) quedó sin conflictos y con el ancla 1445 el 16/12 (Mark con Claude). Falta el ahorro 2026, el resumen con el ahorro por tarea, "How to adapt it", quitar "(draft)" y el HTML + PDF final. |
 | Código | `code/` 00–10 + `code/README.md`. Comentarios revisados el 14/12 (Mark 2.1). Desde un clon limpio de `main`, `Rscript code/00_run_all.R` tarda 1.6 min y termina en 54 de 54 chequeos, ALL CHECKS PASSED. | Decidir cómo se manda (sección 3, punto C). |
 | Envío por email | Nada armado todavía | Carpeta `entrega-final/` y el email (Marco 3.4; lo manda Jaime). |
 
@@ -62,8 +62,8 @@ Las otras tres del apéndice actual (qué predecimos, dark data, de dónde salen
 ## 4. Qué le toca a cada uno
 
 ### Nessim: white paper final (reúne tus 2.1, 2.2 y 3.5)
-1. **Ponte al día con `main` antes de seguir** (merge de `main` en tu rama del PR #90). Si no, el PR borraría archivos de otros, por ejemplo `reporte/apendice.pdf`.
-2. Sección "2026 scenario": cambia el párrafo "Anchor pending confirmation" por la decisión tomada: ancla **1445** (board oficial de arena.ai, 22/11), pendiente **0.377**, ahorro **−79%** ($1,317 → $280 al mes, 100 personas) y win chance 68% → 62%. Siempre como estimación.
+1. ✅ **Ponerse al día con `main`:** hecho el 16/12 por Mark con Claude (merge de `main` en tu rama del PR #90). Antes de seguir, haz `git pull` de `nessim/white-paper-escenario-2026`.
+2. Sección "2026 scenario": ✅ el ancla **1445** (board oficial de arena.ai, 22/11) y la pendiente **0.377** ya están (16/12). Falta el ahorro **−79%** ($1,317 → $280 al mes, 100 personas) y win chance 68% → 62%. Siempre como estimación.
 3. Quita "(draft)" de la fecha y el comentario "Review before submission".
 3b. **Resumen ejecutivo y "The business problem" (decisión de Jaime, 15/12):** hoy solo dicen que la app arma una lista corta de modelos. Agrega en 2 o 3 líneas el valor de negocio del pitch: la pestaña Plan ("is it worth paying?") y el ahorro de rutear por tarea, **−73%** para 100 personas ($657 → $177 al mes, win chance 75% → 68%, datos 2025 medidos). La cifra está verificada en `code/output/09_check_app.csv` (fila "Plan tab, 2025"). Es la decisión 5 de `PROYECTO.md`.
 4. "How to replicate": dice que corre en unos 2 minutos, que incluye el paso 10 y que termina en ALL CHECKS PASSED (54 chequeos).
@@ -88,7 +88,7 @@ Las otras tres del apéndice actual (qué predecimos, dark data, de dónde salen
 5. **La app:** respondes la pestaña Accuracy y las preguntas 1 y 2 del apéndice (`plan/como-presentar-la-app.md` §4 y §6).
 
 ### Mark
-1. 2.1 (comentarios y `code/README.md`): **hecha** en este PR.
+1. 2.1 (comentarios y `code/README.md`): **hecha** (PR #98, incluido en este PR).
 2. 2.2 (slides de la demo con capturas): ✅ cubierta con los slides 4–5 del pitch final de Eli (confirmado por Jaime el 15/12).
 3. Aprueba los PR de Nessim (white paper) y revisa la sección de Resultados compartida.
 4. Si Eli necesita una captura de la app para el apéndice, la hace Mark en `docs/screenshots/`. La app sigue congelada: nadie cambia `app/` sin avisarle.

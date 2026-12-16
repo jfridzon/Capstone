@@ -53,7 +53,6 @@
   - 14/12: ya existe y apunta a `code/00_run_all.R`; falta decir que son unos 2 minutos, que incluye el paso 10 y que termina en ALL CHECKS PASSED. Agrega también "How to adapt it" (ver `plan/entrega-final.md`).
 - [x] Mark 2.1 — hecho el 14/12 por Mark con Claude: comentarios de `code/01`–`10` y `code/README.md` leídos (el README ya tenía el paso 10 y el ancla 1445). Se corrigieron dos comentarios: en `01_prepare_data.R` son 20 votos marcados, no 28, y en `08_arena_scale_2026.R` ahora se explica la fórmula del escenario 2026. Solo comentarios: ningún resultado cambió y `09_check_app.R` sigue en 54 de 54. Desde un clon limpio de `main`, `00_run_all.R` tarda 1.6 min y termina en ALL CHECKS PASSED.
 - [x] Mark 2.2 — cubierta con los slides 4–5 del pitch final de Eli (confirmado por Jaime el 15/12).
-  - Propuesta (14/12): darla por cubierta con los slides 4–5 del pitch final de Eli. Mark confirma el 16/12 y la marca.
 - [x] Marco 2.1 — hecho el 14/12 por Marco con Claude: `reporte/apendice.md` final (8 preguntas del plan 2.3: qué predecimos, validación 5-fold + julio, 0.69 vs 0.97 y techo 0.70, 48 regresiones vs modelo grande, empates, dark data, escenario 2026 con ancla 1445, precios), cada número con su CSV de `code/output/`, y `reporte/apendice.pdf` (2 páginas). **Nessim:** ya no tienes que hacer el apéndice (tu 2.3); solo revísalo en tu 3.2.
 - [x] Marco 2.2 — hecho el 14/12 por Marco con Claude: los slides 9 (ahorro 2025), 10 (2026) y 11 (dark data) del pitch v1 ya cubren la tarea; números revisados contra `code/output/` y `data/2026/` (ver Marco 3.1). No se hizo slide aparte para no repetir cuentas.
 - [x] Marco 2.3 — hecho el 14/12 por Marco con Claude: sección "Where the 2026 data comes from" en `docs/guia-app.md` (fuentes, fechas, qué es real y qué es supuesto) y `data/2026/README.md` dice que ya está conectado (14/12, ancla 1445).
@@ -85,7 +84,7 @@
 > Las tareas viejas sin marcar de las clases 2 y 3 (Nessim 2.1, 2.2 y 3.5; Marco 3.4; Todos 2.2, 3.1 y 3.2) ya están dentro de estas.
 
 ### Nessim
-- [ ] Nessim EF.1 — White paper final: ponerse al día con `main` (PR #90), sección 2026 (ancla 1445, pendiente 0.377, −79%), ahorro de −73% en el resumen (punto 3b), "How to replicate" y "How to adapt it", sin "(draft)", HTML + PDF. Mark lo aprueba.
+- [ ] Nessim EF.1 — White paper final. **Ya hecho el 16/12 por Mark con Claude en el PR #90:** conflicto resuelto con `main` y la sección 2026 con el ancla 1445 y la pendiente 0.377 (haz `git pull` de tu rama antes de seguir). **Te falta:** el ahorro del escenario 2026 (−79%, $1,317 → $280 al mes; win chance 68% → 62%), el ahorro de −73% en el resumen (punto 3b), "How to replicate" y "How to adapt it", quitar "(draft)", HTML + PDF. Mark lo aprueba.
 - [ ] Nessim EF.2 — Aprender la app con su IA y ensayar la demo clic por clic (`plan/como-presentar-la-app.md` §5). Responde Match, Compare y la pregunta 4 del apéndice.
 - [ ] Nessim EF.3 — Revisar el apéndice de 5 preguntas de Marco. Espera a Marco EF.1.
 
