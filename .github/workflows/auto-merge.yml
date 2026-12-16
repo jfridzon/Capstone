@@ -1,10 +1,12 @@
 # Recordatorio en cada PR: quién tiene que aprobarlo.
 # Ya no fusiona nada solo: main exige la aprobación de Jaime, Mark o Nessim (CODEOWNERS).
-# Seguridad: pull_request_target corre la versión de main y nunca ejecuta el código del PR.
+# Usa pull_request (no pull_request_target): GitHub bloquea pull_request_target por defecto
+# en repos públicos y por eso el bot salía con startup_failure. Todos abrimos los PR desde
+# ramas de este mismo repo, así que el token tiene permiso para comentar. No ejecuta código del PR.
 name: Recordatorio de aprobación
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, ready_for_review]
 
