@@ -1,6 +1,6 @@
 # 2026 data (real scores and prices)
 
-Collected on **December 7, 2026** by Marco (with Claude). This replaces the guesses in `app/scenario2026.js`. Mark connects it to the app (class 2, task 2.3).
+Collected on **December 7, 2026** by Marco (with Claude). This replaces the guesses in `app/scenario2026.js`. Mark connected it to the app on **December 14, 2026** (`code/10_export_scenario2026.R` builds `app/scenario2026.js` from these files; anchor Gemini 2.5 Pro = 1445).
 
 ## Files
 
@@ -33,7 +33,7 @@ Collected on **December 7, 2026** by Marco (with Claude). This replaces the gues
 - **Claude Haiku 5.5, Muse Ember, Grok:** a higher price for very long prompts (see `price_note`).
 - **GPT-5.6 Sol:** the promo price ended Nov 21, 2026. Now $5/$30.
 
-## Important for Mark (connecting it to the app)
+## Notes for Mark (done on Dec 14, 2026: all points below are now in the app)
 
 1. **The anchor changed.** On the official board of Nov 22, **Gemini 2.5 Pro = 1445** (rank 95). The app uses 1457.8 (from pydantic.dev, Dec 4). Other 2025 models on the same board: o3 = 1432, DeepSeek R1 (0528) = 1421, Grok 4 (0709) = 1411, Gemini 2.5 Flash = 1409. If you switch to these scores, update the anchor in `code/08_arena_scale_2026.R` and re-run it.
 2. **OpenAI's GPT-6 models exist and are on the board:** GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Luna, GPT-6.2 Astra and GPT-6.2 Sol (not "GPT-6.x Terra/Luna" for 6.2). The app today only has GPT-5.x.

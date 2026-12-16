@@ -17,7 +17,8 @@ source("code/00_run_all.R")                         # about 2 minutes
 | `05_robustness.R` | Ties as 0.5, July as the future, extra pre-answer predictors, and answer length as "dark data" (known only after answering). | `output/05_robustness.csv` |
 | `06_prices_value.R` | Cost per 1,000 answers = median prompt tokens × input price + model's median answer tokens × output price. | `output/06_prices_cost.csv` |
 | `07_export_app.R` | Everything the app shows, plus descriptive insights, into `app/data.js`. | `app/data.js` |
-| `08_arena_scale_2026.R` | Puts the 2025 models on today's LMArena points scale (Bradley–Terry on our votes, anchored at Gemini 2.5 Pro = 1457.8). Used only by the 2026 scenario in `app/scenario2026.js`, never by the accuracy tests. | `output/08_arena_scale.csv`, `output/08_scale_check.csv`, `output/08_scale_slope.csv` |
+| `08_arena_scale_2026.R` | Puts the 2025 models on today's LMArena points scale (Bradley–Terry on our votes, anchored at Gemini 2.5 Pro = 1445, the official LMArena board of Nov 22, 2026). Used only by the 2026 scenario in `app/scenario2026.js`, never by the accuracy tests. | `output/08_arena_scale.csv`, `output/08_scale_check.csv`, `output/08_scale_slope.csv` |
+| `10_export_scenario2026.R` | Turns Marco's real 2026 data (`data/2026/`: model scores, API prices, plans) and the scale from step 8 into `app/scenario2026.js`. Real: scores, prices, plan names. Estimated and marked "est.": each 2026 model's regression (its closest 2025 model, moved to its real score) and the messages-per-day limits. | `app/scenario2026.js` |
 | `09_check_app.R` | Checks that every number in the app comes from `output/`: coefficients, the 48 × 7 table, prices, the headline numbers, the 2026 scale, and the Plan-tab savings (recomputed). Prints PASS or FAIL for each check, stops if one fails and ends with `ALL CHECKS PASSED`. `00_run_all.R` runs it last. | `output/09_check_app.csv` |
 | `display_names.R` | Readable model names. | — |
 

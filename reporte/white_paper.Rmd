@@ -379,6 +379,12 @@ stopifnot(nrow(arena_scale) == 1L,
           is.finite(arena_scale$slope), arena_scale$slope > 0)
 ```
 
+```{r arena-test, include=FALSE}
+scale_check <- output("08_scale_check.csv")
+scale_test <- scale_check[!scale_check$used_in_fit, ]
+stopifnot(nrow(scale_test) == 2L)
+```
+
 **How we estimate a score.** We fit a Bradley–Terry model to the decisive
 2025 votes to estimate each model's overall strength and express it in
 Arena points relative to Gemini 2.5 Pro. The current calibration estimates
@@ -392,19 +398,22 @@ the calibration to adjust its baseline strength to its newer Arena score.
 See [the calibration script](https://github.com/jfridzon/Capstone/blob/main/code/08_arena_scale_2026.R)
 and [the scenario implementation](https://github.com/jfridzon/Capstone/blob/main/app/scenario2026.js).
 
-**Anchor pending confirmation.** The current implementation uses
-**`r f(arena_scale$anchor_score, 1)`** for Gemini 2.5 Pro from the December 4
-snapshot cited in the code. The team's notes record **1445** from the
-official Arena board dated November 22. The team still needs to confirm
-which leaderboard snapshot to use. The calibration and scenario estimates
-depend on that choice.
+**The anchor.** We set Gemini 2.5 Pro to **`r round(arena_scale$anchor_score)`**
+Arena points, its score on the official Arena text board dated November 22,
+2026. We used the official board because anyone can check it, and the 2026
+scores in the app come from the same board. The anchor and the 2026 scores
+must always come from one board, so a team that switches boards updates both
+(`code/08_arena_scale_2026.R` and `data/2026/models_2026.csv`) and re-runs the
+pipeline.
 [Team's source notes](https://github.com/jfridzon/Capstone/blob/main/data/2026/README.md).
 
 **Limits.** We assume that the older model's pattern of strengths across
-tasks carries over to the newer model. The adjustment relies on two
-overlapping models, and the current estimates of API costs and plan limits
-use assumptions. Treat the recommendations as candidates for a pilot on
-your own prompts.
+tasks carries over to the newer model. The calibration is fitted on two
+overlapping models. On the two other models that appear on both boards, it
+missed by `r f(min(abs(scale_test$prediction_error)), 0)` and
+`r f(max(abs(scale_test$prediction_error)), 0)` points. The current estimates
+of API costs and plan limits use assumptions. Treat the recommendations as
+candidates for a pilot on your own prompts.
 
 # Limitations
 
