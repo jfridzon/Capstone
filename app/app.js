@@ -78,9 +78,10 @@
   const rank = (bits) => inCo().map((m) => score(m, bits)).sort((a, b) => b.p - a.p);
 
   // ---------- state ----------
+  // The app opens on 2025 · measured (the data we tested); 2026 · estimated is one click away.
   const S = {
     bits: [...TASKS[0].bits], budget: Infinity, drawer: false, activeOnly: true, pricedOnly: true,
-    era: SC ? "2026" : "2025", co: "Any", a: SC ? "claude-opus-5-5" : "gemini-2.5-pro", b: SC ? "gemini-4-carbon" : "deepseek-r1-0528", focus: null, auc: "match", modelSeg: "calc", heatAll: false,
+    era: "2025", co: "Any", a: "gemini-2.5-pro", b: "deepseek-r1-0528", focus: null, auc: "match", modelSeg: "calc", heatAll: false,
     mix: { coding: 40, codespec: 0, math: 10, writing: 10, expert: 30, advice: 0, factual: 0, simple: 10 }, usage: "daily", seats: 1, tol: 10,
   };
   if (!byId[S.a]) S.a = D.models[0].id;
