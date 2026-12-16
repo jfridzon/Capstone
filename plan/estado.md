@@ -100,7 +100,7 @@
 - [ ] Eli EF.3 — Organizar 2 ensayos cronometrados con los 5, con la demo de Nessim en vivo. Espera a Eli EF.1.
 
 ### Mark
-- [ ] Mark EF.1 — Revisar y aprobar (o rechazar) el PR #100 ("la app abre en 2025 · measured"): la app está congelada y decide Mark.
+- [x] Mark EF.1 — hecho el 16/12 por Mark con Claude: el PR #100 ("la app abre en 2025 · measured") ya está en `main` (lo aprobó Nessim). Se verificó en la app publicada que abre en 2025 · measured y que `09_check_app.R` sigue en 54 de 54. App congelada.
 - [ ] Mark EF.2 — Aprender la app con su IA. Responde Model (calculadora 0/1) y la pregunta 3 del apéndice.
 - [ ] Mark EF.3 — Aprobar el white paper de Nessim y revisar Resultados. Espera a Nessim EF.1.
 - [ ] Mark EF.4 — Clon limpio: `Rscript code/00_run_all.R` debe terminar en ALL CHECKS PASSED, y revisar `entrega-final/`. Espera a Marco EF.4.
@@ -120,5 +120,6 @@
 - ✅ (Mark y Claude, 14/12) Pasó a la tarea Jaime EF.2. Preguntas para el profe: duración y tiempo de preguntas, correo y hora límite de entrega, y si se puede mostrar la vista 2026 siempre marcada como estimación.
 - ✅ (Marco, 07/12) ¿El apéndice lo hace Nessim (2.3) o Marco? Resuelto el 14/12: lo terminó Marco (ver Marco 2.1); Nessim lo revisa.
 - ✅ (Marco, 07/12) El ancla del escenario 2026 (1457.8 de pydantic.dev vs 1445 del board oficial de arena.ai): decidido el 14/12 por Mark, se usa **1445** (board oficial, 22/11).
+- (Mark y Claude, 16/12) **Jaime:** el bot "Recordatorio de aprobación" (`.github/workflows/auto-merge.yml`) sale con ❌ en cada PR: GitHub lo marca `startup_failure` ("workflow file issue") en las 18 veces que corrió desde el 7/12, y nunca llega a publicar su comentario. El archivo es YAML válido y los otros workflows (`pages.yml`, `check-shiny-app.yml`) funcionan; desde esta sesión no se puede ver la configuración de Actions. Revisa en GitHub → Settings → Actions → General (acciones permitidas y permisos del workflow). No bloquea nada: los PR se aprueban igual por CODEOWNERS.
 - `plan/clase-1` pide `code/08_check_app.R`, pero `08` ya existe; se usó `09_check_app.R` (y el plan de clase 2 ya lo llamaba así).
 - Al probar Plan: los precios de los planes 2026 ya son reales (`data/2026/plans_2026.csv`). Los mensajes por día de cada plan son **supuestos** nuestros, porque las empresas ya no publican el número; la app lo dice. Tres planes gratis (Gemini Free, DeepSeek app, Meta AI) se arrastran de la estimación anterior y no están en el archivo de Marco.
