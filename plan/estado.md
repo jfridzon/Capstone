@@ -89,7 +89,7 @@
 - [ ] Nessim EF.3 — Revisar el apéndice de 5 preguntas de Marco. Espera a Marco EF.1.
 
 ### Marco
-- [ ] Marco EF.1 — `reporte/apendice.md` y su PDF con las 5 preguntas de `plan/entrega-final.md` §3 (mismo texto que irá en los slides). Pasarle a Eli el texto corto de cada una.
+- [x] Marco EF.1 — hecho el 16/12 por Marco con Claude: `reporte/apendice.md` y `reporte/apendice.pdf` con las 5 preguntas de `plan/entrega-final.md` §3, en formato de slide (título = pregunta, 1 número grande, 2–3 bullets, fuente). Es el mismo texto para los slides 13–17 de **Eli**: copiarlo tal cual. Números iguales a la versión de 8 preguntas (verificados contra `code/output/`).
 - [ ] Marco EF.2 — Aprender la app con su IA. Responde Plan, Route by task, Insights, el switch 2026 y la pregunta 5 del apéndice.
 - [ ] Marco EF.3 — Cruce final de números en pitch con apéndice, apéndice y white paper. Espera a Eli EF.1 y Nessim EF.1.
 - [ ] Marco EF.4 — Carpeta `entrega-final/` y borrador del email para Jaime (el borrador no va al repo). Espera a Marco EF.3.
