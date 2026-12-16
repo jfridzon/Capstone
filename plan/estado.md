@@ -98,7 +98,7 @@
   - Avance 16/12 (Marco con Claude): `entrega-final/README.md` listo (qué es cada archivo, link a la app y al repo, nota de los datos). Faltan los archivos finales: pitch con apéndice, white paper HTML+PDF y `ModelMatch_code.zip` (se arma al final para que tenga los últimos comentarios de Mark).
 
 ### Eli
-- [ ] Eli EF.1 — 5 slides de apéndice al final del pitch (13–17), PDF actualizado y `presentacion/guion.md` con quién contesta cada pregunta y "si preguntan X, ir al slide N". Incluye los dos detalles que dejó Marco en su 3.1. Espera a Marco EF.1.
+- [x] Eli EF.1 — hecho el 16/12 por Eli con ChatGPT: slides 13–17 en el pitch y PDF, con preguntas, fuentes y responsables en el guion.
 - [ ] Eli EF.2 — Aprender la app con su IA. Responde Accuracy y las preguntas 1 y 2 del apéndice.
 - [ ] Eli EF.3 — Organizar 2 ensayos cronometrados con los 5, con la demo de Nessim en vivo. Espera a Eli EF.1.
 
