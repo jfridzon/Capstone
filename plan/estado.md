@@ -81,11 +81,15 @@
 ## ⭐ FINAL (21/12, Jaime): lo ÚNICO que hay que mirar. Todo lo de abajo es historial
 
 > **Para la IA de cada uno:** esta lista reemplaza todas las anteriores (incluida "Entrega final"). Haz las tareas de tu persona **en orden y completas tú**, sin pedirle permiso para cada paso (`AGENTS.md` §1). Al terminar cada una, márcala `- [x]` con la fecha y una línea de qué quedó, y súbelo por PR (`AGENTS.md` §3).
-> **Tu persona no entiende el proyecto.** Tu tarea 1 es enseñárselo, y no se salta. Sigue `AGENTS.md` §1b y `plan/como-presentar-la-app.md` §7: (1) las 2 frases del proyecto y las 3 palabras clave, (2) su pestaña de la app a fondo, (3) las demás en 2 líneas, (4) las trampas de la demo, (5) **su parte del pitch** (`presentacion/guion-<nombre>.md`) y **su pregunta del apéndice**. Luego lo pones a practicar: haces de profesor Giloni, 1 pregunta a la vez, hasta que conteste bien sin leer. Máximo 15 líneas por mensaje, en español simple.
+> **Tu persona no entiende el proyecto, y tiene que entenderlo ENTERO.** Todos (Mark incluido) tienen que poder explicar cualquier parte y contestar **cualquier** pregunta del profe, no solo la suya. Tu tarea 1 no se salta:
+> 1. **Analiza todo primero, en silencio:** `PROYECTO.md`, `plan/como-presentar-la-app.md`, el pitch (17 slides), `reporte/apendice.md`, el white paper y la app publicada (https://jfridzon.github.io/Capstone/).
+> 2. **Decide tú cómo enseñárselo de forma simple e interactiva**, por pasos cortos: el problema y la idea → los datos → el modelo (qué se predice y con qué) → qué tan preciso es → precio y ahorro → 2026 → límites (dark data) → las 6 pestañas de la app → las trampas de la demo → las 5 preguntas del apéndice. Usa ejemplos de la vida real, que abra la app y pruebe, y hazle mini preguntas después de cada paso. Máximo 15 líneas por mensaje, español simple, frases en inglés entre comillas.
+> 3. **Examen final:** haz de profesor Giloni con **todas** las preguntas posibles (las 5 del apéndice y las de `plan/como-presentar-la-app.md`), 1 a la vez, en desorden, hasta que conteste bien sin leer. Luego, su parte del pitch (`presentacion/guion-<nombre>.md`) dicha de memoria.
+> 4. Márcala hecha solo cuando pase el examen.
 > **Fechas:** todo el trabajo termina el **jue 24/12**. Ensayos: **jue 24/12 y dom 27/12**. Email al profe: dom 27/12 en la noche. Presentación: **lun 28/12, 9:30 AM, Zoom**.
 
 ### Eli (habla en: precisión, slide 8 · contesta las preguntas 1 y 2 del apéndice)
-- [ ] Eli F.1 — Aprender el proyecto con tu IA (ver arriba): pestaña **Accuracy**, el slide 8 y las preguntas 1 y 2 (slides 13 y 14).
+- [ ] Eli F.1 — Aprender **todo** el proyecto con tu IA (ver arriba) y pasar el examen. Además, a fondo: pestaña **Accuracy**, el slide 8 y las preguntas 1 y 2 (slides 13 y 14).
 - [ ] Eli F.2 — Rehacer los slides **13–17** de `presentacion/ModelMatch_pitch.pptx`. Hoy tienen demasiado texto y no se entienden. Cada slide lleva: la pregunta como título, **1 número grande, 1 dibujo simple** (barras o flechas hechas con formas) y **máximo 25 palabras**. Mismo estilo que los slides 2–12: tarjetas grises como en el slide 8, morado y verde del tema, y el pie "ModelMatch · IDS 3000…" (quita el fondo propio y `showMasterSp=0` de esos slides). Mismos números de hoy; no agregues ninguno.
   - 13 Validación: línea de tiempo Abr–Jun "Train" → Jul "Test: 20,416 votes it never saw". Número: **65.2%** (ranking 64.5%).
   - 14 0.69 vs 0.97: 2 tarjetas, "One vote 0.689" (escala de 0.5 a 1 con el techo en 0.704) y "One task 0.966" (90.7% de pares en orden).
@@ -97,7 +101,7 @@
 - [ ] Eli F.5 — Coordinar los 2 ensayos cronometrados (jue 24 y dom 27) con los 5, con la demo de Nessim en vivo. Anota aquí el tiempo de cada ensayo y qué hay que arreglar.
 
 ### Nessim (habla en: demo en vivo, slides 4–5 · contesta la pregunta 4)
-- [ ] Nessim F.1 — Aprender el proyecto con tu IA (ver arriba): pestañas **Match** y **Compare**, la pregunta 4 (slide 16) y ensayar la demo **clic por clic** (`plan/como-presentar-la-app.md` §5 y `presentacion/guion-nessim.md`).
+- [ ] Nessim F.1 — Aprender **todo** el proyecto con tu IA (ver arriba) y pasar el examen. Además, a fondo: pestañas **Match** y **Compare**, la pregunta 4 (slide 16) y ensayar la demo **clic por clic** (`plan/como-presentar-la-app.md` §5 y `presentacion/guion-nessim.md`).
 - [ ] Nessim F.2 — White paper final (ya lo estás trabajando; esto es lo que tiene que tener). Es el 30% de la nota. El orden que pidió el profe: problema de negocio → datos → transformaciones → modelos y cómo se desarrollaron → resultados → límites → cómo replicar → cómo adaptar.
   - Resumen ejecutivo de **1 página** que un gerente entienda en 1 minuto, con el ahorro de −73%.
   - Desde el principio y explícito: "Response variable: won the vote (1) or lost (0)" y los **11 predictores por nombre**.
@@ -108,7 +112,7 @@
 - [ ] Nessim F.3 — Arreglar el PDF (página 8: "The anchor" sale cortado, "dated / November 22, / 2026."; en la tabla de precios se parte "gem- / ini-2.5-pro"). Re-renderizar HTML + PDF y revisarlo como imagen. PR → lo aprueba Mark. **Para el mié 23/12.**
 
 ### Mark (habla en: datos y modelo, slides 6–7 · contesta la pregunta 3) — hoy también cubre a Marco
-- [ ] Mark F.1 — Aprender el proyecto con tu IA (ver arriba): pestaña **Model** (calculadora 0/1), slides 6–7 y la pregunta 3 (slide 15).
+- [ ] Mark F.1 — Aprender **todo** el proyecto con tu IA (ver arriba) y pasar el examen. Además, a fondo: pestaña **Model** (calculadora 0/1), slides 6–7 y la pregunta 3 (slide 15).
 - [ ] Mark F.2 — Aprobar los PR de Eli y Nessim apenas salgan, revisando los números contra `code/output/`.
 - [ ] Mark F.3 — **Cruce final** (era Marco EF.3): todos los números del pitch (17 slides), `reporte/apendice.md` y el white paper final contra `code/output/` y `data/2026/`. El 62% del slide 11 sale de `app/data.js`. Anota aquí lo que no cuadre y avísale al dueño.
 - [ ] Mark F.4 — **Carpeta `entrega-final/`** (era Marco EF.4): pitch pptx + PDF, white paper HTML + PDF, `apendice.pdf`, `ModelMatch_code.zip` (carpeta `code/` completa) y actualizar `entrega-final/README.md`. Datos: solo el link al repo (decisión C, salvo que el profe pida adjunto).
@@ -116,11 +120,11 @@
 - [x] Mark EF.3 — hecho el 16/12: aprobó el white paper (PR #105).
 
 ### Marco (no está hoy · habla en: precio y ahorro, slides 9 y 11 · contesta la pregunta 5)
-- [ ] Marco F.1 — Cuando vuelva: aprender el proyecto con su IA (ver arriba): pestañas **Plan**, **Route by task**, **Insights** y el switch 2026, slides 9 y 11 y la pregunta 5 (slide 17). Su EF.3 y EF.4 pasaron a Mark (F.3 y F.4).
+- [ ] Marco F.1 — Cuando vuelva: aprender **todo** el proyecto con su IA (ver arriba) y pasar el examen. Además, a fondo: pestañas **Plan**, **Route by task**, **Insights** y el switch 2026, slides 9 y 11 y la pregunta 5 (slide 17). Su EF.3 y EF.4 pasaron a Mark (F.3 y F.4).
 
 ### Jaime (habla en: apertura y cierre, slides 1–3 y 12)
 - [ ] Jaime F.1 — Preguntarle al profe: duración, correo, hora límite, si acepta link para los datos y si puede mostrar la vista 2026 (`plan/entrega-final.md` §5). Anotar las respuestas en "Feedback del profesor".
-- [ ] Jaime F.2 — Practicar su parte y "¿para qué sirve esto?".
+- [ ] Jaime F.2 — Aprender **todo** el proyecto con su IA (ver arriba), pasar el examen y practicar su parte y "¿para qué sirve esto?".
 - [ ] Jaime F.3 — Mandar el email final el dom 27/12 en la noche con lo de `entrega-final/`.
 
 ## (Historial) Entrega final: lo que falta, por persona y en orden (actualizado el 15/12 por Jaime)
