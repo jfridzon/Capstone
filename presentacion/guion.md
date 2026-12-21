@@ -59,7 +59,7 @@ Same facts, built around the client's three questions. Each part ends with a one
 | 7 | The model: 48 regressions, 11 traits | Mark |
 | 8 | Accuracy in 3 levels | Eli |
 | 9 | What it saves: −73% (2025), 2026 estimate shown live | Marco |
-| 10 | Today's models (2026 estimate) | Marco |
+| 10 | Today's AI models (2026 estimate): official scores, similar 2025 task patterns, not accuracy-tested | Marco |
 | 11 | What we cannot see | Marco |
 | 12 | Recommendation | Jaime |
 
@@ -101,11 +101,13 @@ Use slides 13–17 during Q&A. If asked a question below, jump to its slide.
 
 | Slide | If asked | Speaker |
 |---|---|---|
-| 13 | How did you validate it? | Eli |
-| 14 | Why is AUC 0.69 per vote but 0.97 per task? | Eli |
-| 15 | Why 48 regressions and not one big model? | Mark |
-| 16 | How do you treat ties and "both bad"? | Nessim |
-| 17 | How is the 2026 scenario built? | Marco |
+| 13 | How did we validate the model? (65.2% July test vs 64.5% ranking) | Eli |
+| 14 | Why AUC 0.69 vs 0.97? (one vote 0.689, one task 0.966; ceiling about 0.704) | Eli |
+| 15 | Why 48 regressions instead of one? (0.689 vs 0.691) | Mark |
+| 16 | What happens when we include ties? (0.6894 vs 0.6895) | Nessim |
+| 17 | How do 2026 estimates work? (1445 anchor, 34 models; savings estimate only) | Marco |
+
+**Editorial note (21 Dec):** Slides 10 and 13-17 now use shorter labels and visual cards. The main presentation remains 2025-measured; 2026 values are estimates and never enter the accuracy tests. The full-deck PDF still needs regeneration and visual QA after PPTX review.
 
 ## Where each number comes from
 
