@@ -15,7 +15,7 @@
 Haz esto, en orden, **sin pedir permiso para cada paso**:
 
 1. **Quién es.** Si no sabes con quién hablas, pregúntale solo esto: *"¿Quién eres: Jaime, Nessim, Mark, Marco o Eli?"*
-2. **Qué le toca.** Abre **`plan/estado.md`**, sección **"Entrega final"**, y toma la **primera tarea sin marcar** de esa persona. Si esa tarea dice que espera a otra que no está hecha, toma la siguiente suya que sí se pueda hacer. (Los planes de clase `plan/clase-*.md` ya terminaron: son historial.)
+2. **Qué le toca.** Abre **`plan/estado.md`**, sección **"⭐ FINAL"** (arriba de todo; la primera tarea siempre es enseñarle el proyecto), y toma la **primera tarea sin marcar** de esa persona. Si esa tarea dice que espera a otra que no está hecha, toma la siguiente suya que sí se pueda hacer. (Los planes de clase `plan/clase-*.md` ya terminaron: son historial.)
 3. **Lee lo necesario** (en silencio, sin contárselo): `PROYECTO.md`, `plan/entrega-final.md` (su sección), y los archivos que la tarea menciona.
 4. **Haz la tarea completa.** Todo el trabajo pesado (leer código, correr R, calcular, escribir) lo haces tú, por detrás. **No le muestres** código, logs, tablas largas ni tu razonamiento.
 5. **Súbelo a GitHub** (ver sección 3) y **marca la tarea como hecha** en `plan/estado.md` (`- [x]`, con la fecha y una línea de qué quedó).
