@@ -416,55 +416,70 @@ only a little</a></li>
 </ul></li>
 <li><a href="#how-to-replicate" id="toc-how-to-replicate"><span class="toc-section-number">10</span> How to replicate</a></li>
 <li><a href="#how-to-adapt-it" id="toc-how-to-adapt-it"><span class="toc-section-number">11</span> How to adapt it</a></li>
-<li><a href="#use-of-ai-tools" id="toc-use-of-ai-tools"><span class="toc-section-number">12</span> Use of AI tools</a></li>
-<li><a href="#references" id="toc-references"><span class="toc-section-number">13</span> References</a></li>
+<li><a href="#appendix-model-level-aucs" id="toc-appendix-model-level-aucs"><span class="toc-section-number">12</span> Appendix: model-level AUCs</a></li>
+<li><a href="#use-of-ai-tools" id="toc-use-of-ai-tools"><span class="toc-section-number">13</span> Use of AI tools</a></li>
+<li><a href="#references" id="toc-references"><span class="toc-section-number">14</span> References</a></li>
 </ul>
 </div>
 
 <div id="executive-summary" class="section level1" number="1">
 <h1><span class="header-section-number">1</span> Executive summary</h1>
-<p>ModelMatch helps a business shortlist AI models for a task and
-budget. We analyzed 77,843 decisive head-to-head votes from LMArena,
-collected between April and July 2025.</p>
-<p>Across five held-out groups of voting sessions, the task-aware
-regressions achieved an average AUC of 0.6894 per vote, compared with
-0.6843 for a general ranking. At the task level, AUC was 0.966.
-ModelMatch combines preference scores with estimated API cost to show up
-to three eligible models. In Plan’s default workload for 100 people,
-using a cheaper model for each task cuts the estimated monthly API bill
-by <strong>73%</strong> ($657 to $177). Using preferences measured in
-2025, the average predicted win chance falls from 75% to 68%.</p>
-<p>The shortlist is a starting point for a pilot. The votes reflect
-public preferences for the models available during the study period. A
-company can test the candidates on its own prompts and use current rates
-and actual token usage to estimate cost.</p>
+<p><strong>The decision.</strong> A business should not have to pay for
+the same AI model for every task. ModelMatch helps it choose models for
+coding, math, writing and other work based on expected human preference
+and cost.</p>
+<p><strong>How it works.</strong> We analyzed 77,843 decisive votes from
+LMArena (April–July 2025). We fitted a separate logistic regression for
+each of 48 AI models using 11 features of the question. We tested the
+model on votes it had not seen and compared it with a general win-rate
+ranking.</p>
+<p><strong>What we found.</strong> On the five held-out groups, our
+average per-vote AUC (a measure of how well scores separate wins from
+losses) was 0.6894 versus 0.6843 for the general ranking. At the task
+level, AUC was 0.966. The improvement for one vote is small, but the
+task ranking can help a business shortlist models.</p>
+<p><strong>Why this matters.</strong> In a modeled workload for 100
+people, choosing a lower-cost model for each task reduces the estimated
+monthly API bill by <strong>73%</strong>, from $657 to $177. The average
+estimated win chance moves from 75% to 68%. Plan also compares
+subscriptions and pay-per-use options. These are estimated costs, not
+actual customer invoices.</p>
+<p><strong>Next step.</strong> A business can test the shortlist on its
+own questions and use its actual token usage to estimate costs. The 2025
+results use measured votes. The 2026 view is an estimate for newer
+models, not an additional validation test.</p>
 </div>
 <div id="the-business-problem" class="section level1" number="2">
 <h1><span class="header-section-number">2</span> The business
 problem</h1>
+<p>This section explains the decision the product helps a business
+make.</p>
 <p>A team choosing an AI model has two questions. How likely is the
 model to produce the preferred answer for this kind of work, and does
 its listed rate fit the budget? A general leaderboard gives one order of
 models across all tasks. A company may need different shortlists for
 coding, math, or writing.</p>
 <p>We predict whether an AI model wins a decisive anonymous comparison.
-The predictors are eleven question features available before the model
-answers. We assess whether those features improve the ranking of unseen
-votes over a general win-rate baseline. We then apply a cost ceiling per
-1,000 API answers to show the highest-scoring eligible models for the
-selected task.</p>
+<strong>Response variable: won the vote (1) or lost (0).</strong> The 11
+predictors are features of the question available before the model
+answers: coding, math, creative writing, instruction following,
+complexity, creativity, domain knowledge, problem solving, real-world
+tasks, specificity and technical accuracy. We assess whether those
+features improve the ranking of unseen votes over a general win-rate
+baseline. We then apply a cost ceiling per 1,000 API answers to show the
+highest-scoring eligible models for the selected task.</p>
 <p>The Plan tab compares subscriptions and pay-per-use options for a
 team’s workload. For teams using the API, Route by task picks the
 lowest-cost model within 10 percentage points of the best predicted win
-chance for each task. With the default workload (44,000 answers per
-month for 100 people), routing cuts estimated monthly API costs by
-<strong>73%</strong> ($657 to $177 compared with using Gemini 2.5 Pro
-for every task). Average predicted win chance moves from 75% to 68%
-using the 2025 vote data. <a href="https://github.com/jfridzon/Capstone/blob/main/code/output/09_check_app.csv">Plan
+chance for each task. The example in the executive summary assumes
+44,000 answers per month for 100 people and compares routing against
+Gemini 2.5 Pro for every task. <a href="https://github.com/jfridzon/Capstone/blob/main/code/output/09_check_app.csv">Plan
 tab check and savings</a>.</p>
 </div>
 <div id="the-data" class="section level1" number="3">
 <h1><span class="header-section-number">3</span> The data</h1>
+<p>This section describes the source, the votes and the variables we
+use.</p>
 <p><strong>Source.</strong> We use the public LMArena dataset
 <em>arena-human-preference-140k</em> (Hugging Face,
 <code>lmarena-ai/arena-human-preference-140k</code>). On LMArena, a
@@ -475,9 +490,10 @@ votes</strong> from <strong>April 17, 2025</strong> to <strong>July 24,
 <p><strong>Why this data works for our question.</strong> LMArena picks
 the two models <strong>at random</strong> and hides their names until
 after the vote. The person writes the question before knowing which
-models will answer. So the question does not depend on the model, and
-every model gets a similar mix of questions. This works like a
-randomized experiment, which lets us compare models fairly.</p>
+models will answer. This helps reduce the effect of knowing a model’s
+identity on the vote. Random assignment makes comparisons more similar
+to an experiment, although the mix of questions and voters can still
+differ across models.</p>
 <p><strong>What one row is.</strong> One vote: model A, model B, who
 won, and 11 yes/no labels that describe the question. The labels were
 not added by people: LMArena used another AI model to read each
@@ -609,15 +625,17 @@ the variables we use.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Rule for predictors.</strong> We only use information that is
-known <strong>before</strong> a model writes its answer. The length and
-format of the answer (tokens, headers, lists, bold text) are known only
-after, so they are never predictors.</p>
+<p><strong>Rule for predictors.</strong> We only use information known
+<strong>before</strong> the answer. Answer length and formatting cannot
+be used to choose a model because we do not know them until after it
+answers.</p>
 </div>
 </div>
 <div id="data-transformations" class="section level1" number="4">
 <h1><span class="header-section-number">4</span> Data
 transformations</h1>
+<p>This section shows how we turned raw votes into the final modeling
+sample.</p>
 <p>The pipeline in <code>code/01_prepare_data.R</code> filters the votes
 in four steps. Each count comes from
 <code>code/output/01_data_steps.csv</code>.</p>
@@ -673,19 +691,27 @@ rows. The sensitivity fits can also use tied or both-bad votes as half
 points.</p>
 <p><strong>Train and test.</strong> <code>code/03_validate.R</code> uses
 five fixed folds grouped by voting session. A session appears in one
-fold, so its votes cannot appear in both training and test data for a
-given split.</p>
+fold, so related votes cannot appear in both training and test data for
+a given split. This avoids leakage: the model must predict new sessions,
+not learn from related test observations. For each of the five rounds,
+we train on four folds and test on the fifth.</p>
 </div>
 <div id="models-and-how-they-were-developed" class="section level1" number="5">
 <h1><span class="header-section-number">5</span> Models and how they
 were developed</h1>
+<p>This section explains the scoring method, the comparison baseline and
+the alternative model.</p>
 <div id="one-logistic-regression-per-ai-model" class="section level2" number="5.1">
 <h2><span class="header-section-number">5.1</span> One logistic
 regression per AI model</h2>
-<p>We first fit one binomial logistic regression per AI model. The
-outcome <code>won</code> is 1 when that model wins a decisive vote and 0
-when it loses. Each regression uses the same eleven yes/no question
-labels listed above and only the rows for its own model. We use
+<p>Step 1: fit one binomial logistic regression per AI model. Logistic
+regression is appropriate because a decisive vote has two possible
+outcomes. We use one regression per model so that the same question
+feature can have a different effect for each model, and each model’s
+coefficients are easy to explain. The outcome <code>won</code> is 1 when
+that model wins a decisive vote and 0 when it loses. Each regression
+uses the same eleven yes/no question labels listed above and only the
+rows for its own model. We use
 <code>glm(..., family = binomial())</code> with the logit link in
 <code>code/02_fit_48_regressions.R</code>.</p>
 <p>The intercept is the fitted log-odds of winning when all eleven
@@ -698,32 +724,40 @@ win odds on coding questions. The coefficient describes an association
 in the historical votes. The separate regressions make these feature
 effects visible for each model and provide the scores used in the
 recommender.</p>
-<p>For a head-to-head comparison we evaluate both models on the same set
-of labels. If the two fitted logits are <code>eta_A</code> and
+<p>Step 2: for a head-to-head comparison we evaluate both models on the
+same set of labels. If the two fitted logits are <code>eta_A</code> and
 <code>eta_B</code>, <code>code/03_validate.R</code> calculates
 <code>P(A wins) = plogis(eta_A - eta_B)</code> on a decisive vote. For
 Match, ModelMatch scores each model on the selected question profile and
 filters the ranking by eligibility and estimated cost.</p>
+<p>Step 3: compare with a general ranking. We estimate a model’s overall
+win rate from the training folds, without using question labels. This is
+a fair starting point for asking whether task information improves
+predictions beyond knowing which model normally wins.</p>
 </div>
 <div id="a-joint-bradleyterry-model" class="section level2" number="5.2">
 <h2><span class="header-section-number">5.2</span> A joint Bradley–Terry
 model</h2>
-<p>The second approach models the two opponents in one regression with
-one row per vote. Each AI model has a baseline strength and an
-adjustment for each question label. A vote’s logit is the difference
-between the two models’ strengths for that question. Claude Opus 4 is
-the reference model. The joint model uses ridge shrinkage on the
-model-by-label effects. Baseline strengths are unpenalized. The penalty
-is selected using only the training folds
-(<code>code/04_big_model.R</code>).</p>
+<p>Step 4: check the result with a joint model. The second approach
+models the two opponents in one regression with one row per vote. Each
+AI model has a baseline strength and an adjustment for each question
+label. A vote’s logit is the difference between the two models’
+strengths for that question. Claude Opus 4 is the reference model. The
+joint model uses ridge shrinkage on the model-by-label effects. Baseline
+strengths are unpenalized. The penalty is selected using only the
+training folds (<code>code/04_big_model.R</code>).</p>
 <p>The 0/1 version fits decisive wins and losses. The half-point version
 adds ties and votes marked “both bad” as 0.5 during training. Both
 versions are evaluated on the same decisive test votes, so their AUCs
-can be compared directly.</p>
+can be compared directly. The joint model is a robustness check, not the
+main product model: it gives similar held-out results, while the
+separate models are easier to explain and use to score a task.</p>
 </div>
 </div>
 <div id="results" class="section level1" number="6">
 <h1><span class="header-section-number">6</span> Results</h1>
+<p>This section shows performance on unseen votes and task groups, not
+just the training data.</p>
 <div id="held-out-performance-per-vote" class="section level2" number="6.1">
 <h2><span class="header-section-number">6.1</span> Held-out performance
 per vote</h2>
@@ -801,8 +835,9 @@ uses each model’s win rate estimated from the training folds.</p>
 </tbody>
 </table>
 <p>The 48 regressions improve on the general ranking in each fold. The
-joint model adds a small gain on these held-out votes. Its two versions
-have similar AUCs.</p>
+joint model adds a small gain. Counting ties as half points in the
+sensitivity fit changes mean per-vote AUC from 0.6894 to 0.6895, with
+the same conclusion. We keep decisive votes for the main model.</p>
 <p>In a separate time-based test, we trained on April–June 2025 votes
 and tested on 20,416 July 2025 votes held out from training. The 48
 regressions achieved 65.2% accuracy, compared with 64.5% for the general
@@ -836,20 +871,382 @@ average.</p>
 </tr>
 </tbody>
 </table>
+<p>The appendix provides the fold AUCs for each of the 48 models.</p>
+</div>
+<div id="held-out-performance-by-task" class="section level2" number="6.3">
+<h2><span class="header-section-number">6.3</span> Held-out performance
+by task</h2>
+<p>The task analysis groups the held-out comparisons by model, task and
+fold. It keeps groups with at least 50 votes. The AUC checks whether the
+predicted win rate ranks groups where a model wins most votes above
+groups where it wins half or fewer.</p>
+<table>
+<colgroup>
+<col width="59%" />
+<col width="15%" />
+<col width="17%" />
+<col width="7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Metric</th>
+<th align="left">48 regressions</th>
+<th align="left">General ranking</th>
+<th align="left">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">AUC: will this AI model win most matchups on this
+task?</td>
+<td align="left">0.966</td>
+<td align="left">0.956</td>
+<td align="left">2,633</td>
+</tr>
+<tr class="even">
+<td align="left">Correlation predicted vs observed win rate</td>
+<td align="left">0.946</td>
+<td align="left">0.936</td>
+<td align="left">2,633</td>
+</tr>
+<tr class="odd">
+<td align="left">Pairs of AI models ordered correctly within a task</td>
+<td align="left">0.907</td>
+<td align="left">0.901</td>
+<td align="left">58,248</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="classification-at-a-0.5-threshold" class="section level2" number="6.4">
+<h2><span class="header-section-number">6.4</span> Classification at a
+0.5 threshold</h2>
+<p>We predict a win for A when its probability exceeds 0.5. The table
+pools the five held-out folds, with “A wins” as the positive class.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Observed</th>
+<th align="left">Predicted B</th>
+<th align="left">Predicted A</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">B won</td>
+<td align="left">25,216</td>
+<td align="left">14,125</td>
+</tr>
+<tr class="even">
+<td align="left">A won</td>
+<td align="left">13,917</td>
+<td align="left">24,585</td>
+</tr>
+</tbody>
+</table>
+<p>The pooled classification accuracy is 64.0%. Precision is 63.5% and
+recall is 63.9%. In a simulation of votes generated from the fitted
+probabilities, mean AUC was 0.704. This provides a benchmark under those
+assumed probabilities.</p>
+</div>
+<div id="a-head-to-head-example" class="section level2" number="6.5">
+<h2><span class="header-section-number">6.5</span> A head-to-head
+example</h2>
+<p>We compare Gemini 2.5 Pro (A) and o3 (B) on a coding question that
+also requires problem solving. In this example the other nine labels are
+off. Each model’s logit is its intercept plus the two active
+coefficients.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Side</th>
+<th align="left">Model</th>
+<th align="left">Logit</th>
+<th align="left">Estimated win probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">A</td>
+<td align="left">gemini-2.5-pro</td>
+<td align="left">0.5024</td>
+<td align="left">53.5%</td>
+</tr>
+<tr class="even">
+<td align="left">B</td>
+<td align="left">o3-2025-04-16</td>
+<td align="left">0.3631</td>
+<td align="left">46.5%</td>
+</tr>
+</tbody>
+</table>
+<p>The head-to-head example is a model prediction on the specified
+question profile. Match instead ranks the individual model scores for
+the selected profile after applying its eligibility and budget
+filters.</p>
+</div>
+</div>
+<div id="prices-and-the-best-model-for-each-budget" class="section level1" number="7">
+<h1><span class="header-section-number">7</span> Prices and the best
+model for each budget</h1>
+<p>This section explains how the app converts token rates into an
+estimated cost per answer.</p>
+<div id="where-the-prices-come-from" class="section level2" number="7.1">
+<h2><span class="header-section-number">7.1</span> Where the prices come
+from</h2>
+<p>The cost inputs are historical public API rates, quoted in US dollars
+per million input and output tokens. Most rates use the July 24, 2025
+LiteLLM snapshot; the price table records the source and date for each
+model. The price for Qwen Max (January 25, 2025 version) comes from
+October 2026. There are usable rates for 35 of 48 models.</p>
+</div>
+<div id="what-the-budget-covers" class="section level2" number="7.2">
+<h2><span class="header-section-number">7.2</span> What the budget
+covers</h2>
+<p>ModelMatch estimates cost per 1,000 answers using the median prompt
+and answer lengths observed for each model. It multiplies those lengths
+by the input and output rates, adds them, and converts the result to the
+cost for 1,000 answers. Match uses the resulting cost estimate as a
+budget filter. The app’s default eligibility filters use a public price
+and at least 100 votes in July 2025.</p>
+<table>
+<colgroup>
+<col width="21%" />
+<col width="16%" />
+<col width="16%" />
+<col width="12%" />
+<col width="14%" />
+<col width="18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="right">Prompt tokens</th>
+<th align="right">Answer tokens</th>
+<th align="left">Input $/1M</th>
+<th align="left">Output <span class="math inline">/1<em>M</em>|</span>/1,000 answers</th>
+<th align="left"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Gemini 2.5 Pro</td>
+<td align="right">38</td>
+<td align="right">1489</td>
+<td align="left">$1.25</td>
+<td align="left">$10.00</td>
+<td align="left">$14.94</td>
+</tr>
+<tr class="even">
+<td align="left">o3 (Apr 16, 2025)</td>
+<td align="right">35</td>
+<td align="right">956</td>
+<td align="left">$2.00</td>
+<td align="left">$8.00</td>
+<td align="left">$7.72</td>
+</tr>
+</tbody>
+</table>
+<p>The token counts are medians; rates are per million tokens. Actual
+bills vary with token usage. Providers may bill for hidden reasoning
+tokens or offer cache and batch discounts. The table uses list rates and
+observed token lengths.</p>
+</div>
+</div>
+<div id="scenario" class="section level1" number="8">
+<h1><span class="header-section-number">8</span> 2026 scenario</h1>
+<p>This section explains how we estimate task scores for newer models
+without mixing them into historical tests.</p>
+<p>ModelMatch’s <strong>2026 · estimated</strong> view uses newer
+LMArena text scores to estimate how newer models might perform on each
+task. The validation tests in this paper use held-out 2025 votes and
+exclude these estimates.</p>
+<p><strong>How we estimate a score.</strong> We fit a Bradley–Terry
+model to the decisive 2025 votes to estimate each model’s overall
+strength and express it in Arena points relative to Gemini 2.5 Pro. The
+current calibration estimates that a one-point gap in our 2025 votes
+corresponds to about 0.377 points on the newer board. It uses two models
+whose exact versions appear in both datasets. Our votes favored longer
+answers, which may help explain why they show wider gaps than the newer
+board, which adjusts for answer length and style. For each newer model,
+we keep the eleven question-trait effects from a similar 2025 model and
+use the calibration to adjust its baseline strength to its newer Arena
+score. See <a href="https://github.com/jfridzon/Capstone/blob/main/code/08_arena_scale_2026.R">the
+calibration script</a> and <a href="https://github.com/jfridzon/Capstone/blob/main/app/scenario2026.js">the
+scenario implementation</a>.</p>
+<p><strong>The anchor.</strong> On November 22, 2026, Gemini 2.5 Pro had
+a score of <strong>1445 Arena points</strong> on the official text
+board. We use that score as the reference because all newer scores in
+the app come from the same public board. The anchor and the 2026 scores
+must always come from one board, so a team that switches boards updates
+both (<code>code/08_arena_scale_2026.R</code> and
+<code>data/2026/models_2026.csv</code>) and re-runs the pipeline. <a href="https://github.com/jfridzon/Capstone/blob/main/data/2026/README.md">Team’s
+source notes</a>.</p>
+<p><strong>Estimated cost trade-off.</strong> Under the same workload,
+team size and 10-point limit as the 2025 example, routing by task cuts
+the estimated monthly API bill from <strong>$1,317 to $280</strong> (a
+<strong>79%</strong> reduction) compared with using Gemini 4 Carbon for
+every task. Average estimated win chance moves from <strong>68% to
+62%</strong>. The estimate uses the published rates, a typical 2025
+prompt length, and response lengths from the 2025 proxy models. <a href="https://github.com/jfridzon/Capstone/blob/main/code/output/09_check_app.csv">Plan
+tab check and savings</a>.</p>
+<p><strong>Limits.</strong> We assume that the older model’s pattern of
+strengths across tasks carries over to the newer model. The calibration
+is fitted on two overlapping models. On the two other models that appear
+on both boards, it missed by 13 and 15 points. API and subscription
+rates come from published prices. Daily message limits are assumptions.
+Try the recommendations on your own prompts and compare the actual usage
+and cost.</p>
+</div>
+<div id="limitations" class="section level1" number="9">
+<h1><span class="header-section-number">9</span> Limitations</h1>
+<p>This section explains what the vote data and cost estimates cannot
+tell us.</p>
+<ul>
+<li><strong>Who voted and when.</strong> LMArena voters came from the
+general public. A company should test the shortlist on its own tasks and
+compare current model versions, since the study covers April–July
+2025.</li>
+<li><strong>What the vote measures.</strong> A vote records a preference
+between two answers. It can reflect correctness or presentation. The
+main fits use votes with a clear winner, and the half-point fit tests
+sensitivity to including ties and votes where both answers were rated
+poorly.</li>
+<li><strong>What the model sees.</strong> The analysis file represents
+each prompt with eleven binary labels. Each comparison contributes a row
+to each of two separate regressions, which makes comparisons across
+their coefficient tests dependent. Treat the reported coefficient
+p-values as nominal. The cross-validation keeps entire voting sessions
+together.</li>
+<li><strong>What the budget covers.</strong> The analysis uses
+historical listed rates. Input, output and reasoning token usage can all
+affect an invoice.</li>
+</ul>
+<div id="dark-data-why-the-model-predicts-only-a-little" class="section level2" number="9.1">
+<h2><span class="header-section-number">9.1</span> Dark data: why the
+model predicts only a little</h2>
+<p>Our regressions that use only the 11 question labels are close to a
+coin flip at the level of each AI model (average AUC 0.539 in five-fold
+cross-validation). Scoring each matchup against the opponent lifts it to
+0.638. Some potentially informative details are absent from the analysis
+file. Others, such as response length, become available only after the
+model answers. This is what the <em>Dark Data</em> book calls data we do
+not have (Hand, 2020).</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Missing data</th>
+<th>Why it would help</th>
+<th>Why we do not have it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The <strong>text of the question</strong></td>
+<td>Eleven binary labels summarize only part of what was asked</td>
+<td>The analysis CSV keeps the vote metadata and AI-generated labels.
+The source dataset contains the text</td>
+</tr>
+<tr class="even">
+<td><strong>Who votes</strong> (job, expertise, country)</td>
+<td>An expert and a casual user judge answers differently</td>
+<td>LMArena voters are anonymous</td>
+</tr>
+<tr class="odd">
+<td><strong>Why</strong> they voted</td>
+<td>Correctness, tone and speed are mixed in one click</td>
+<td>The vote is a single choice with no reason</td>
+</tr>
+<tr class="even">
+<td><strong>The answer itself</strong> (length, format, quality)</td>
+<td>Adding the answer-length difference raises AUC to 0.705</td>
+<td>Known only <strong>after</strong> the model answers, so it can never
+be a predictor</td>
+</tr>
+<tr class="odd">
+<td><strong>Language and context</strong> of the user</td>
+<td>A model can be strong in English and weak in Polish</td>
+<td>Only partly recorded (<code>language</code> is “und” for many
+votes)</td>
+</tr>
+<tr class="even">
+<td><strong>Company use cases</strong></td>
+<td>Our client’s real questions are not a public arena</td>
+<td>No company data in this project</td>
+</tr>
+</tbody>
+</table>
+<p>Question labels alone separated wins and losses only weakly for the
+individual models. A price-aware shortlist gives a company specific
+candidates to test on its own prompts.</p>
+</div>
+</div>
+<div id="how-to-replicate" class="section level1" number="10">
+<h1><span class="header-section-number">10</span> How to replicate</h1>
+<p>This section gives the steps another technical team can follow to
+reproduce the results.</p>
+<p>Open <code>Capstone.Rproj</code> in RStudio from a complete clone.
+Install <code>pROC</code>, <code>glmnet</code>, and
+<code>jsonlite</code> if needed, then run the official pipeline from the
+repository root:</p>
+<pre class="r"><code>source(&quot;code/00_run_all.R&quot;)</code></pre>
+<p>The pipeline takes about two minutes on a laptop. It reads the
+historical votes, the saved session split and the pricing inputs, then
+rebuilds the analysis tables in <code>code/output/</code> and the app
+data. Step 10 exports the 2026 scenario from <code>data/2026/</code>.
+The final script, step 09, reports <code>ALL CHECKS PASSED</code> after
+all 54 checks pass. See <code>code/README.md</code> for the script order
+and outputs.</p>
+<p>Open <code>reporte/white_paper.Rmd</code> and choose <strong>Knit to
+HTML</strong>. Rendering requires <code>rmarkdown</code>,
+<code>knitr</code> and Pandoc, which ships with RStudio. The report
+reads the saved outputs, so you can also render it directly from the
+files checked into GitHub.</p>
+</div>
+<div id="how-to-adapt-it" class="section level1" number="11">
+<h1><span class="header-section-number">11</span> How to adapt it</h1>
+<p>This section explains what to change for a different set of votes, AI
+models or prices.</p>
+<p>For a new batch of votes, use the columns in
+<code>data/lmarena_votes.csv</code>: the two model IDs, the winner, the
+session ID and turn order, the date, and the question labels. Update the
+input in <code>code/01_prepare_data.R</code> and regenerate the
+validation folds by session with <code>make_folds()</code> in
+<code>code/03_validate.R</code>. That script builds new folds when a
+saved split is absent. Add published API rates for the matching model
+IDs to the price input used by <code>code/06_prices_value.R</code> and
+rerun the fits and validation. For the 2026 estimated view, update the
+model and plan CSVs in <code>data/2026/</code>. The models file gives
+Arena scores and API rates, while the plans file lists monthly prices.
+Review the proxy-model mappings and assumed plan limits in step 10, and
+use the same leaderboard for those scores and the scale anchor in step
+08. The checks for this study include known results, so update the
+expected values after independently verifying the new outputs.</p>
+</div>
+<div id="appendix-model-level-aucs" class="section level1" number="12">
+<h1><span class="header-section-number">12</span> Appendix: model-level
+AUCs</h1>
+<p>This appendix lists the five held-out AUC values, their mean, and the
+all-data value for each of the 48 models.</p>
 <details>
 <summary>
 Fold AUCs for all 48 models, scored per matchup
 </summary>
 <table style="width:100%;">
 <colgroup>
-<col width="41%" />
-<col width="6%" />
-<col width="6%" />
-<col width="6%" />
-<col width="6%" />
-<col width="6%" />
-<col width="17%" />
+<col width="46%" />
+<col width="7%" />
+<col width="7%" />
+<col width="7%" />
+<col width="7%" />
+<col width="7%" />
 <col width="8%" />
+<col width="9%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -859,7 +1256,7 @@ Fold AUCs for all 48 models, scored per matchup
 <th align="left">Fold 3</th>
 <th align="left">Fold 4</th>
 <th align="left">Fold 5</th>
-<th align="left">Mean of five folds</th>
+<th align="left">Mean CV</th>
 <th align="left">All data</th>
 </tr>
 </thead>
@@ -1348,353 +1745,8 @@ Fold AUCs for all 48 models, scored per matchup
 </table>
 </details>
 </div>
-<div id="held-out-performance-by-task" class="section level2" number="6.3">
-<h2><span class="header-section-number">6.3</span> Held-out performance
-by task</h2>
-<p>The task analysis groups the held-out comparisons by model, task and
-fold. It keeps groups with at least 50 votes. The AUC checks whether the
-predicted win rate ranks groups where a model wins most votes above
-groups where it wins half or fewer.</p>
-<table>
-<colgroup>
-<col width="59%" />
-<col width="15%" />
-<col width="17%" />
-<col width="7%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Metric</th>
-<th align="left">48 regressions</th>
-<th align="left">General ranking</th>
-<th align="left">Count</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">AUC: will this AI model win most matchups on this
-task?</td>
-<td align="left">0.966</td>
-<td align="left">0.956</td>
-<td align="left">2,633</td>
-</tr>
-<tr class="even">
-<td align="left">Correlation predicted vs observed win rate</td>
-<td align="left">0.946</td>
-<td align="left">0.936</td>
-<td align="left">2,633</td>
-</tr>
-<tr class="odd">
-<td align="left">Pairs of AI models ordered correctly within a task</td>
-<td align="left">0.907</td>
-<td align="left">0.901</td>
-<td align="left">58,248</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div id="classification-at-a-0.5-threshold" class="section level2" number="6.4">
-<h2><span class="header-section-number">6.4</span> Classification at a
-0.5 threshold</h2>
-<p>We predict a win for A when its probability exceeds 0.5. The table
-pools the five held-out folds, with “A wins” as the positive class.</p>
-<table>
-<thead>
-<tr class="header">
-<th align="left">Observed</th>
-<th align="left">Predicted B</th>
-<th align="left">Predicted A</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">B won</td>
-<td align="left">25,216</td>
-<td align="left">13,917</td>
-</tr>
-<tr class="even">
-<td align="left">A won</td>
-<td align="left">14,125</td>
-<td align="left">24,585</td>
-</tr>
-</tbody>
-</table>
-<p>The pooled classification accuracy is 64.0%. Precision is 63.5% and
-recall is 63.9%. In a simulation of votes generated from the fitted
-probabilities, mean AUC was 0.704. This provides a benchmark under those
-assumed probabilities.</p>
-</div>
-<div id="a-head-to-head-example" class="section level2" number="6.5">
-<h2><span class="header-section-number">6.5</span> A head-to-head
-example</h2>
-<p>We compare Gemini 2.5 Pro (A) and o3 (B) on a coding question that
-also requires problem solving. In this example the other nine labels are
-off. Each model’s logit is its intercept plus the two active
-coefficients.</p>
-<table>
-<thead>
-<tr class="header">
-<th align="left">Side</th>
-<th align="left">Model</th>
-<th align="left">Logit</th>
-<th align="left">Estimated win probability</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">A</td>
-<td align="left">gemini-2.5-pro</td>
-<td align="left">0.5024</td>
-<td align="left">53.5%</td>
-</tr>
-<tr class="even">
-<td align="left">B</td>
-<td align="left">o3-2025-04-16</td>
-<td align="left">0.3631</td>
-<td align="left">46.5%</td>
-</tr>
-</tbody>
-</table>
-<p>The head-to-head example is a model prediction on the specified
-question profile. Match instead ranks the individual model scores for
-the selected profile after applying its eligibility and budget
-filters.</p>
-</div>
-</div>
-<div id="prices-and-the-best-model-for-each-budget" class="section level1" number="7">
-<h1><span class="header-section-number">7</span> Prices and the best
-model for each budget</h1>
-<div id="where-the-prices-come-from" class="section level2" number="7.1">
-<h2><span class="header-section-number">7.1</span> Where the prices come
-from</h2>
-<p>The cost inputs are historical public API rates, quoted in US dollars
-per million input and output tokens. Most rates use the July 24, 2025
-LiteLLM snapshot; the price table records the source and date for each
-model. The price for Qwen Max (January 25, 2025 version) comes from
-October 2026. There are usable rates for 35 of 48 models.</p>
-</div>
-<div id="what-the-budget-covers" class="section level2" number="7.2">
-<h2><span class="header-section-number">7.2</span> What the budget
-covers</h2>
-<p>ModelMatch estimates cost per 1,000 answers using the median prompt
-and answer lengths observed for each model. It multiplies those lengths
-by the input and output rates, adds them, and converts the result to the
-cost for 1,000 answers. Match uses the resulting cost estimate as a
-budget filter. The app’s default eligibility filters use a public price
-and at least 100 votes in July 2025.</p>
-<table>
-<colgroup>
-<col width="11%" />
-<col width="16%" />
-<col width="16%" />
-<col width="18%" />
-<col width="18%" />
-<col width="18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Model</th>
-<th align="right">Median prompt tokens</th>
-<th align="right">Median answer tokens</th>
-<th align="left">Input rate per million</th>
-<th align="left">Output rate per million</th>
-<th align="left">Cost per 1,000 answers</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">gemini-2.5-pro</td>
-<td align="right">38</td>
-<td align="right">1489</td>
-<td align="left">$1.25</td>
-<td align="left">$10.00</td>
-<td align="left">$14.94</td>
-</tr>
-<tr class="even">
-<td align="left">o3-2025-04-16</td>
-<td align="right">35</td>
-<td align="right">956</td>
-<td align="left">$2.00</td>
-<td align="left">$8.00</td>
-<td align="left">$7.72</td>
-</tr>
-</tbody>
-</table>
-<p>Actual bills vary with token usage. Providers may bill for hidden
-reasoning tokens or offer cache and batch discounts. The table uses list
-rates and observed token lengths.</p>
-</div>
-</div>
-<div id="scenario" class="section level1" number="8">
-<h1><span class="header-section-number">8</span> 2026 scenario</h1>
-<p>ModelMatch’s <strong>2026 · estimated</strong> view uses newer
-LMArena text scores to estimate how newer models might perform on each
-task. The validation tests in this paper use held-out 2025 votes and
-exclude these estimates.</p>
-<p><strong>How we estimate a score.</strong> We fit a Bradley–Terry
-model to the decisive 2025 votes to estimate each model’s overall
-strength and express it in Arena points relative to Gemini 2.5 Pro. The
-current calibration estimates that a one-point gap in our 2025 votes
-corresponds to about 0.377 points on the newer board. It uses two models
-whose exact versions appear in both datasets. Our votes favored longer
-answers, which may help explain why they show wider gaps than the newer
-board, which adjusts for answer length and style. For each newer model,
-we keep the eleven question-trait effects from a similar 2025 model and
-use the calibration to adjust its baseline strength to its newer Arena
-score. See <a href="https://github.com/jfridzon/Capstone/blob/main/code/08_arena_scale_2026.R">the
-calibration script</a> and <a href="https://github.com/jfridzon/Capstone/blob/main/app/scenario2026.js">the
-scenario implementation</a>.</p>
-<p><strong>The anchor.</strong> We set Gemini 2.5 Pro to
-<strong>1445</strong> Arena points, its score on the official Arena text
-board dated November 22, 2026. We used the official board because anyone
-can check it, and the 2026 scores in the app come from the same board.
-The anchor and the 2026 scores must always come from one board, so a
-team that switches boards updates both
-(<code>code/08_arena_scale_2026.R</code> and
-<code>data/2026/models_2026.csv</code>) and re-runs the pipeline. <a href="https://github.com/jfridzon/Capstone/blob/main/data/2026/README.md">Team’s
-source notes</a>.</p>
-<p><strong>Estimated cost trade-off.</strong> Under the same workload,
-team size and 10-point limit as the 2025 example, routing by task cuts
-the estimated monthly API bill from <strong>$1,317 to $280</strong> (a
-<strong>79%</strong> reduction) compared with using Gemini 4 Carbon for
-every task. Average estimated win chance moves from <strong>68% to
-62%</strong>. The estimate uses the published rates, a typical 2025
-prompt length, and response lengths from the 2025 proxy models. <a href="https://github.com/jfridzon/Capstone/blob/main/code/output/09_check_app.csv">Plan
-tab check and savings</a>.</p>
-<p><strong>Limits.</strong> We assume that the older model’s pattern of
-strengths across tasks carries over to the newer model. The calibration
-is fitted on two overlapping models. On the two other models that appear
-on both boards, it missed by 13 and 15 points. API and subscription
-rates come from published prices. Daily message limits are assumptions.
-Try the recommendations on your own prompts and compare the actual usage
-and cost.</p>
-</div>
-<div id="limitations" class="section level1" number="9">
-<h1><span class="header-section-number">9</span> Limitations</h1>
-<ul>
-<li><strong>Who voted and when.</strong> LMArena voters came from the
-general public. A company should test the shortlist on its own tasks and
-compare current model versions, since the study covers April–July
-2025.</li>
-<li><strong>What the vote measures.</strong> A vote records a preference
-between two answers. It can reflect correctness or presentation. The
-main fits use votes with a clear winner, and the half-point fit tests
-sensitivity to including ties and votes where both answers were rated
-poorly.</li>
-<li><strong>What the model sees.</strong> The analysis file represents
-each prompt with eleven binary labels. Each comparison contributes a row
-to each of two separate regressions, which makes comparisons across
-their coefficient tests dependent. Treat the reported coefficient
-p-values as nominal. The cross-validation keeps entire voting sessions
-together.</li>
-<li><strong>What the budget covers.</strong> The analysis uses
-historical listed rates. Input, output and reasoning token usage can all
-affect an invoice.</li>
-</ul>
-<div id="dark-data-why-the-model-predicts-only-a-little" class="section level2" number="9.1">
-<h2><span class="header-section-number">9.1</span> Dark data: why the
-model predicts only a little</h2>
-<p>Our regressions that use only the 11 question labels are close to a
-coin flip at the level of each AI model (average AUC 0.539 in five-fold
-cross-validation). Scoring each matchup against the opponent lifts it to
-0.638. Some potentially informative details are absent from the analysis
-file. Others, such as response length, become available only after the
-model answers. This is what the <em>Dark Data</em> book calls data we do
-not have (Hand, 2020).</p>
-<table>
-<colgroup>
-<col width="33%" />
-<col width="33%" />
-<col width="33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Missing data</th>
-<th>Why it would help</th>
-<th>Why we do not have it</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>The <strong>text of the question</strong></td>
-<td>Eleven binary labels summarize only part of what was asked</td>
-<td>The analysis CSV keeps the vote metadata and AI-generated labels.
-The source dataset contains the text</td>
-</tr>
-<tr class="even">
-<td><strong>Who votes</strong> (job, expertise, country)</td>
-<td>An expert and a casual user judge answers differently</td>
-<td>LMArena voters are anonymous</td>
-</tr>
-<tr class="odd">
-<td><strong>Why</strong> they voted</td>
-<td>Correctness, tone and speed are mixed in one click</td>
-<td>The vote is a single choice with no reason</td>
-</tr>
-<tr class="even">
-<td><strong>The answer itself</strong> (length, format, quality)</td>
-<td>Adding the answer-length difference raises AUC to 0.705</td>
-<td>Known only <strong>after</strong> the model answers, so it can never
-be a predictor</td>
-</tr>
-<tr class="odd">
-<td><strong>Language and context</strong> of the user</td>
-<td>A model can be strong in English and weak in Polish</td>
-<td>Only partly recorded (<code>language</code> is “und” for many
-votes)</td>
-</tr>
-<tr class="even">
-<td><strong>Company use cases</strong></td>
-<td>Our client’s real questions are not a public arena</td>
-<td>No company data in this project</td>
-</tr>
-</tbody>
-</table>
-<p>Question labels alone separated wins and losses only weakly for the
-individual models. A price-aware shortlist gives a company specific
-candidates to test on its own prompts.</p>
-</div>
-</div>
-<div id="how-to-replicate" class="section level1" number="10">
-<h1><span class="header-section-number">10</span> How to replicate</h1>
-<p>Open <code>Capstone.Rproj</code> in RStudio from a complete clone.
-Install <code>pROC</code>, <code>glmnet</code>, and
-<code>jsonlite</code> if needed, then run the official pipeline from the
-repository root:</p>
-<pre class="r"><code>source(&quot;code/00_run_all.R&quot;)</code></pre>
-<p>The pipeline takes about two minutes on a laptop. It reads the
-historical votes, the saved session split and the pricing inputs, then
-rebuilds the analysis tables in <code>code/output/</code> and the app
-data. Step 10 exports the 2026 scenario from <code>data/2026/</code>.
-The final script, step 09, reports <code>ALL CHECKS PASSED</code> after
-all 54 checks pass. See <code>code/README.md</code> for the script order
-and outputs.</p>
-<p>Open <code>reporte/white_paper.Rmd</code> and choose <strong>Knit to
-HTML</strong>. Rendering requires <code>rmarkdown</code>,
-<code>knitr</code> and Pandoc, which ships with RStudio. The report
-reads the saved outputs, so you can also render it directly from the
-files checked into GitHub.</p>
-</div>
-<div id="how-to-adapt-it" class="section level1" number="11">
-<h1><span class="header-section-number">11</span> How to adapt it</h1>
-<p>For a new batch of votes, use the columns in
-<code>data/lmarena_votes.csv</code>: the two model IDs, the winner, the
-session ID and turn order, the date, and the question labels. Update the
-input in <code>code/01_prepare_data.R</code> and regenerate the
-validation folds by session with <code>make_folds()</code> in
-<code>code/03_validate.R</code>. That script builds new folds when a
-saved split is absent. Add published API rates for the matching model
-IDs to the price input used by <code>code/06_prices_value.R</code> and
-rerun the fits and validation. For the 2026 estimated view, update the
-model and plan CSVs in <code>data/2026/</code>. The models file gives
-Arena scores and API rates, while the plans file lists monthly prices.
-Review the proxy-model mappings and assumed plan limits in step 10, and
-use the same leaderboard for those scores and the scale anchor in step
-08. The checks for this study include known results, so update the
-expected values after independently verifying the new outputs.</p>
-</div>
-<div id="use-of-ai-tools" class="section level1" number="12">
-<h1><span class="header-section-number">12</span> Use of AI tools</h1>
+<div id="use-of-ai-tools" class="section level1" number="13">
+<h1><span class="header-section-number">13</span> Use of AI tools</h1>
 <p>The repository documents the following assistance. The team checked
 the reported figures against the published R outputs.</p>
 <ul>
@@ -1713,11 +1765,13 @@ the model, results, and reproduction sections and to prepare the
 executive summary, business framing, and limitations for team review.
 Codex also helped migrate the report to the final pipeline, document the
 2026 scenario, and verify the HTML. Codex helped finalize the cost
-examples, adaptation instructions, and HTML and PDF exports.</li>
+examples, adaptation instructions, and HTML and PDF exports. It also
+helped revise the executive summary, model explanations, table labels
+and final document layout.</li>
 </ul>
 </div>
-<div id="references" class="section level1" number="13">
-<h1><span class="header-section-number">13</span> References</h1>
+<div id="references" class="section level1" number="14">
+<h1><span class="header-section-number">14</span> References</h1>
 <ul>
 <li>Anthropic. (2026). <em>Claude</em> [AI assistant]. <a href="https://claude.ai/" class="uri">https://claude.ai/</a></li>
 <li>BerriAI. (2025). <em>LiteLLM model prices and context window</em>
@@ -1730,6 +1784,8 @@ Matters</em>. Princeton University Press.</li>
 Hugging Face. <a href="https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k" class="uri">https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k</a></li>
 <li>OpenAI. (2026). <em>Codex</em> [AI coding assistant]. <a href="https://openai.com/codex/" class="uri">https://openai.com/codex/</a></li>
 </ul>
+<p><em>Prepared with assistance from Claude (Anthropic) and
+ChatGPT/Codex (OpenAI).</em></p>
 </div>
 
 

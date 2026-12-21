@@ -102,14 +102,14 @@
 
 ### Nessim (habla en: demo en vivo, slides 4–5 · contesta la pregunta 4)
 - [ ] Nessim F.1 — Aprender **todo** el proyecto con tu IA (ver arriba) y pasar el examen. Además, a fondo: pestañas **Match** y **Compare**, la pregunta 4 (slide 16) y ensayar la demo **clic por clic** (`plan/como-presentar-la-app.md` §5 y `presentacion/guion-nessim.md`).
-- [ ] Nessim F.2 — White paper final (ya lo estás trabajando; esto es lo que tiene que tener). Es el 30% de la nota. El orden que pidió el profe: problema de negocio → datos → transformaciones → modelos y cómo se desarrollaron → resultados → límites → cómo replicar → cómo adaptar.
+- [x] Nessim F.2 — hecho el 21/12 por Nessim con Codex: white paper oficial revisado según la lista de Jaime; resumen ejecutivo de una página, variable respuesta y 11 predictores, transformaciones, justificación de los modelos y cálculos inline preservados. Es el 30% de la nota. El orden que pidió el profe: problema de negocio → datos → transformaciones → modelos y cómo se desarrollaron → resultados → límites → cómo replicar → cómo adaptar.
   - Resumen ejecutivo de **1 página** que un gerente entienda en 1 minuto, con el ahorro de −73%.
   - Desde el principio y explícito: "Response variable: won the vote (1) or lost (0)" y los **11 predictores por nombre**.
   - Tabla de transformaciones: 135,634 → 108,315 → 106,630 → 77,863 → 77,843, con el porqué de cada paso.
   - El modelo contado en pasos: por qué 1 logística por modelo, por qué folds por sesión, por qué comparar contra el ranking general, por qué el modelo grande es solo un chequeo y por qué el largo de la respuesta no es predictor.
   - Cada sección abre con 1 frase simple que dice qué muestra. Quita lo repetido.
   - Mismos números: no toques `code/` ni los CSV y deja los cálculos inline del Rmd. No toques "Use of AI tools" salvo tu línea.
-- [ ] Nessim F.3 — Arreglar el PDF (página 8: "The anchor" sale cortado, "dated / November 22, / 2026."; en la tabla de precios se parte "gem- / ini-2.5-pro"). Re-renderizar HTML + PDF y revisarlo como imagen. PR → lo aprueba Mark. **Para el mié 23/12.**
+- [x] Nessim F.3 — hecho el 21/12 por Nessim con Codex: HTML y PDF regenerados y revisados visualmente; página del ancla y tabla de precios corregidas. Pendiente aprobación de Mark.
 
 ### Mark (habla en: datos y modelo, slides 6–7 · contesta la pregunta 3) — hoy también cubre a Marco
 - [ ] Mark F.1 — Aprender **todo** el proyecto con tu IA (ver arriba) y pasar el examen. Además, a fondo: pestaña **Model** (calculadora 0/1), slides 6–7 y la pregunta 3 (slide 15).
