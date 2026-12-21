@@ -78,45 +78,54 @@
     - We used the official scores and prices because they come from real sources and anyone can check them. The 2026 estimate is much more recent, but to compare the real scores and prices of the models we use, we prefer the official ones, so we do not guess or create false information.
     - We built a check that compares the numbers in the app against our files and code. If something does not match, it stops and we look at why it happened. That way we do not trust the app blindly, and everything is based on what we did.
 
-## Ronda final (21/12, Jaime): terminar todo antes del jue 24/12. Después solo se ensaya
+## ⭐ FINAL (21/12, Jaime): lo ÚNICO que hay que mirar. Todo lo de abajo es historial
 
-> **Cada IA: empieza aquí.** Esto va antes que todo lo de abajo. Al terminar, marca `- [x]` con la fecha y una línea de qué quedó. Todo por PR (ver `AGENTS.md` §3).
+> **Para la IA de cada uno:** esta lista reemplaza todas las anteriores (incluida "Entrega final"). Haz las tareas de tu persona **en orden y completas tú**, sin pedirle permiso para cada paso (`AGENTS.md` §1). Al terminar cada una, márcala `- [x]` con la fecha y una línea de qué quedó, y súbelo por PR (`AGENTS.md` §3).
+> **Tu persona no entiende el proyecto.** Tu tarea 1 es enseñárselo, y no se salta. Sigue `AGENTS.md` §1b y `plan/como-presentar-la-app.md` §7: (1) las 2 frases del proyecto y las 3 palabras clave, (2) su pestaña de la app a fondo, (3) las demás en 2 líneas, (4) las trampas de la demo, (5) **su parte del pitch** (`presentacion/guion-<nombre>.md`) y **su pregunta del apéndice**. Luego lo pones a practicar: haces de profesor Giloni, 1 pregunta a la vez, hasta que conteste bien sin leer. Máximo 15 líneas por mensaje, en español simple.
+> **Fechas:** todo el trabajo termina el **jue 24/12**. Ensayos: **jue 24/12 y dom 27/12**. Email al profe: dom 27/12 en la noche. Presentación: **lun 28/12, 9:30 AM, Zoom**.
 
-### Eli: apéndice y slide 10 (para el mié 23/12)
-- [ ] Eli RF.1 — Rehacer los slides **13–17** de `presentacion/ModelMatch_pitch.pptx`. Hoy tienen demasiado texto y no se entienden. Cada slide lleva: la pregunta como título, **1 número grande, 1 dibujo simple** (barras o flechas hechas con formas) y **máximo 25 palabras**. Mismo estilo que los slides 2–12: tarjetas grises como en el slide 8, morado y verde del tema, y el pie "ModelMatch · IDS 3000…" (quita el fondo propio y `showMasterSp=0` de esos slides). Mismos números de hoy; no agregues ninguno.
+### Eli (habla en: precisión, slide 8 · contesta las preguntas 1 y 2 del apéndice)
+- [ ] Eli F.1 — Aprender el proyecto con tu IA (ver arriba): pestaña **Accuracy**, el slide 8 y las preguntas 1 y 2 (slides 13 y 14).
+- [ ] Eli F.2 — Rehacer los slides **13–17** de `presentacion/ModelMatch_pitch.pptx`. Hoy tienen demasiado texto y no se entienden. Cada slide lleva: la pregunta como título, **1 número grande, 1 dibujo simple** (barras o flechas hechas con formas) y **máximo 25 palabras**. Mismo estilo que los slides 2–12: tarjetas grises como en el slide 8, morado y verde del tema, y el pie "ModelMatch · IDS 3000…" (quita el fondo propio y `showMasterSp=0` de esos slides). Mismos números de hoy; no agregues ninguno.
   - 13 Validación: línea de tiempo Abr–Jun "Train" → Jul "Test: 20,416 votes it never saw". Número: **65.2%** (ranking 64.5%).
-  - 14 0.69 vs 0.97: 2 tarjetas, "One vote 0.689" (con una escala de 0.5 a 1 y el techo en 0.704) y "One task 0.966" (90.7% de pares en orden).
+  - 14 0.69 vs 0.97: 2 tarjetas, "One vote 0.689" (escala de 0.5 a 1 con el techo en 0.704) y "One task 0.966" (90.7% de pares en orden).
   - 15 48 vs 1 modelo: 2 barras casi iguales, **0.689 vs 0.691**. Texto: "Same accuracy, easier to explain."
   - 16 Empates: 106,630 → 77,843 votos con ganador; **0.6894 → 0.6895** si el empate vale medio punto. Texto: "No change."
-  - 17 2026: 3 tarjetas con flechas (modelos 2025 → escala de hoy, ancla 1445 → 34 modelos actuales). Número: **−79% est.** ($1,317 → $280). Línea: "Estimate only. Never in the accuracy tests."
-- [ ] Eli RF.2 — Slide 10: quita la tabla de 2 columnas (Leaderboard/Score, Question traits/2025 fit…), que no se entiende. Pon 3 bullets simples: "Uses today's official leaderboard scores" / "Borrows task strengths from similar 2025 models" / "Not used in our accuracy tests".
-- [ ] Eli RF.3 — Regenerar el PDF, revisar cada slide como imagen (sin texto cortado) y actualizar los títulos en `presentacion/guion.md`. PR → lo aprueba Mark o Nessim.
-- [ ] Eli RF.4 — Fijar con los 5 los **2 ensayos** (propuesta: jue 24/12 y dom 27/12) y escribir las fechas aquí.
+  - 17 2026: 3 tarjetas con flechas (modelos 2025 → escala de hoy, ancla 1445 → 34 modelos actuales). Número: **−79% est.** ($1,317 → $280). Línea: "Estimate only. Never in the accuracy tests." Deja la línea de uso de IA.
+- [ ] Eli F.3 — Slide 10: quita la tabla de 2 columnas (Leaderboard/Score, Question traits/2025 fit…). Pon 3 bullets: "Uses today's official leaderboard scores" / "Borrows task strengths from similar 2025 models" / "Not used in our accuracy tests".
+- [ ] Eli F.4 — Regenerar el PDF, revisar cada slide como imagen (nada cortado ni encima del pie) y actualizar los títulos en `presentacion/guion.md`. PR → lo aprueba Mark o Nessim. **Para el mié 23/12.**
+- [ ] Eli F.5 — Coordinar los 2 ensayos cronometrados (jue 24 y dom 27) con los 5, con la demo de Nessim en vivo. Anota aquí el tiempo de cada ensayo y qué hay que arreglar.
 
-### Nessim: white paper final (para el mié 23/12)
-- [ ] Nessim RF.1 — Hacer que el white paper se entienda rápido (30% de la nota). Lo que pidió el profe, en este orden: problema de negocio → datos → transformaciones → modelos y cómo se desarrollaron → resultados → límites → cómo replicar → cómo adaptar.
-  - Resumen ejecutivo de **1 página** que un gerente entienda en 1 minuto.
+### Nessim (habla en: demo en vivo, slides 4–5 · contesta la pregunta 4)
+- [ ] Nessim F.1 — Aprender el proyecto con tu IA (ver arriba): pestañas **Match** y **Compare**, la pregunta 4 (slide 16) y ensayar la demo **clic por clic** (`plan/como-presentar-la-app.md` §5 y `presentacion/guion-nessim.md`).
+- [ ] Nessim F.2 — White paper final (ya lo estás trabajando; esto es lo que tiene que tener). Es el 30% de la nota. El orden que pidió el profe: problema de negocio → datos → transformaciones → modelos y cómo se desarrollaron → resultados → límites → cómo replicar → cómo adaptar.
+  - Resumen ejecutivo de **1 página** que un gerente entienda en 1 minuto, con el ahorro de −73%.
   - Desde el principio y explícito: "Response variable: won the vote (1) or lost (0)" y los **11 predictores por nombre**.
   - Tabla de transformaciones: 135,634 → 108,315 → 106,630 → 77,863 → 77,843, con el porqué de cada paso.
-  - El modelo contado en pasos: por qué 1 logística por modelo, por qué folds por sesión, por qué comparar contra el ranking general, por qué el modelo grande es solo un chequeo, y por qué el largo de la respuesta no es predictor.
+  - El modelo contado en pasos: por qué 1 logística por modelo, por qué folds por sesión, por qué comparar contra el ranking general, por qué el modelo grande es solo un chequeo y por qué el largo de la respuesta no es predictor.
   - Cada sección abre con 1 frase simple que dice qué muestra. Quita lo repetido.
-  - Mismos números: no toques `code/` ni los CSV y deja los cálculos inline del Rmd.
-- [ ] Nessim RF.2 — Arreglar el PDF: página 8, "The anchor" sale cortado ("dated / November 22, / 2026."), y en la tabla de precios se parte "gem- / ini-2.5-pro". Re-renderizar HTML + PDF y revisarlo como imagen. PR → lo aprueba Mark.
+  - Mismos números: no toques `code/` ni los CSV y deja los cálculos inline del Rmd. No toques "Use of AI tools" salvo tu línea.
+- [ ] Nessim F.3 — Arreglar el PDF (página 8: "The anchor" sale cortado, "dated / November 22, / 2026."; en la tabla de precios se parte "gem- / ini-2.5-pro"). Re-renderizar HTML + PDF y revisarlo como imagen. PR → lo aprueba Mark. **Para el mié 23/12.**
 
-### Mark: aprobar y correr todo limpio (jue 24/12)
+### Mark (habla en: datos y modelo, slides 6–7 · contesta la pregunta 3) — hoy también cubre a Marco
+- [ ] Mark F.1 — Aprender el proyecto con tu IA (ver arriba): pestaña **Model** (calculadora 0/1), slides 6–7 y la pregunta 3 (slide 15).
+- [ ] Mark F.2 — Aprobar los PR de Eli y Nessim apenas salgan, revisando los números contra `code/output/`.
+- [ ] Mark F.3 — **Cruce final** (era Marco EF.3): todos los números del pitch (17 slides), `reporte/apendice.md` y el white paper final contra `code/output/` y `data/2026/`. El 62% del slide 11 sale de `app/data.js`. Anota aquí lo que no cuadre y avísale al dueño.
+- [ ] Mark F.4 — **Carpeta `entrega-final/`** (era Marco EF.4): pitch pptx + PDF, white paper HTML + PDF, `apendice.pdf`, `ModelMatch_code.zip` (carpeta `code/` completa) y actualizar `entrega-final/README.md`. Datos: solo el link al repo (decisión C, salvo que el profe pida adjunto).
+- [ ] Mark F.5 — Clon limpio: `Rscript code/00_run_all.R` → **ALL CHECKS PASSED**, y abrir cada archivo de `entrega-final/`. Marca también tus EF.4 y la lista §7 de `plan/entrega-final.md`. **Para el jue 24/12.**
 - [x] Mark EF.3 — hecho el 16/12: aprobó el white paper (PR #105).
-- [ ] Mark RF.1 — Aprobar los PR de Eli y Nessim apenas salgan, revisando los números contra `code/output/`.
-- [ ] Mark RF.2 — Cuando Marco tenga `entrega-final/` (su EF.4): clon limpio, `Rscript code/00_run_all.R` → **ALL CHECKS PASSED**, y revisar que cada archivo de `entrega-final/` abra bien. Esto es tu EF.4.
 
-### Marco (ya en su lista, con fecha)
-- Marco EF.3 (cruce final) apenas entren los PR de Eli y Nessim, y EF.4 (`entrega-final/` + `ModelMatch_code.zip`) para el **jue 24/12**.
+### Marco (no está hoy · habla en: precio y ahorro, slides 9 y 11 · contesta la pregunta 5)
+- [ ] Marco F.1 — Cuando vuelva: aprender el proyecto con su IA (ver arriba): pestañas **Plan**, **Route by task**, **Insights** y el switch 2026, slides 9 y 11 y la pregunta 5 (slide 17). Su EF.3 y EF.4 pasaron a Mark (F.3 y F.4).
 
-### Jaime
-- Manda el email final el dom 27/12 en la noche (EF.3). Le pregunta al profe lo de EF.2.
+### Jaime (habla en: apertura y cierre, slides 1–3 y 12)
+- [ ] Jaime F.1 — Preguntarle al profe: duración, correo, hora límite, si acepta link para los datos y si puede mostrar la vista 2026 (`plan/entrega-final.md` §5). Anotar las respuestas en "Feedback del profesor".
+- [ ] Jaime F.2 — Practicar su parte y "¿para qué sirve esto?".
+- [ ] Jaime F.3 — Mandar el email final el dom 27/12 en la noche con lo de `entrega-final/`.
 
-## Entrega final: lo que falta, por persona y en orden (actualizado el 15/12 por Jaime)
+## (Historial) Entrega final: lo que falta, por persona y en orden (actualizado el 15/12 por Jaime)
 
-> **Esto es lo único que hay que mirar.** Detalle de cada tarea: `plan/entrega-final.md` §4. Quién espera a quién: §0 de ese mismo archivo. Cómo explicar la app: `plan/como-presentar-la-app.md`.
+> **Historial: ahora manda la sección ⭐ FINAL de arriba.** Detalle de cada tarea: `plan/entrega-final.md` §4. Quién espera a quién: §0 de ese mismo archivo. Cómo explicar la app: `plan/como-presentar-la-app.md`.
 > Las tareas viejas sin marcar de las clases 2 y 3 (Nessim 2.1, 2.2 y 3.5; Marco 3.4; Todos 2.2, 3.1 y 3.2) ya están dentro de estas.
 
 ### Nessim
