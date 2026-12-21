@@ -78,6 +78,42 @@
     - We used the official scores and prices because they come from real sources and anyone can check them. The 2026 estimate is much more recent, but to compare the real scores and prices of the models we use, we prefer the official ones, so we do not guess or create false information.
     - We built a check that compares the numbers in the app against our files and code. If something does not match, it stops and we look at why it happened. That way we do not trust the app blindly, and everything is based on what we did.
 
+## Ronda final (21/12, Jaime): terminar todo antes del jue 24/12. Después solo se ensaya
+
+> **Cada IA: empieza aquí.** Esto va antes que todo lo de abajo. Al terminar, marca `- [x]` con la fecha y una línea de qué quedó. Todo por PR (ver `AGENTS.md` §3).
+
+### Eli: apéndice y slide 10 (para el mié 23/12)
+- [ ] Eli RF.1 — Rehacer los slides **13–17** de `presentacion/ModelMatch_pitch.pptx`. Hoy tienen demasiado texto y no se entienden. Cada slide lleva: la pregunta como título, **1 número grande, 1 dibujo simple** (barras o flechas hechas con formas) y **máximo 25 palabras**. Mismo estilo que los slides 2–12: tarjetas grises como en el slide 8, morado y verde del tema, y el pie "ModelMatch · IDS 3000…" (quita el fondo propio y `showMasterSp=0` de esos slides). Mismos números de hoy; no agregues ninguno.
+  - 13 Validación: línea de tiempo Abr–Jun "Train" → Jul "Test: 20,416 votes it never saw". Número: **65.2%** (ranking 64.5%).
+  - 14 0.69 vs 0.97: 2 tarjetas, "One vote 0.689" (con una escala de 0.5 a 1 y el techo en 0.704) y "One task 0.966" (90.7% de pares en orden).
+  - 15 48 vs 1 modelo: 2 barras casi iguales, **0.689 vs 0.691**. Texto: "Same accuracy, easier to explain."
+  - 16 Empates: 106,630 → 77,843 votos con ganador; **0.6894 → 0.6895** si el empate vale medio punto. Texto: "No change."
+  - 17 2026: 3 tarjetas con flechas (modelos 2025 → escala de hoy, ancla 1445 → 34 modelos actuales). Número: **−79% est.** ($1,317 → $280). Línea: "Estimate only. Never in the accuracy tests."
+- [ ] Eli RF.2 — Slide 10: quita la tabla de 2 columnas (Leaderboard/Score, Question traits/2025 fit…), que no se entiende. Pon 3 bullets simples: "Uses today's official leaderboard scores" / "Borrows task strengths from similar 2025 models" / "Not used in our accuracy tests".
+- [ ] Eli RF.3 — Regenerar el PDF, revisar cada slide como imagen (sin texto cortado) y actualizar los títulos en `presentacion/guion.md`. PR → lo aprueba Mark o Nessim.
+- [ ] Eli RF.4 — Fijar con los 5 los **2 ensayos** (propuesta: jue 24/12 y dom 27/12) y escribir las fechas aquí.
+
+### Nessim: white paper final (para el mié 23/12)
+- [ ] Nessim RF.1 — Hacer que el white paper se entienda rápido (30% de la nota). Lo que pidió el profe, en este orden: problema de negocio → datos → transformaciones → modelos y cómo se desarrollaron → resultados → límites → cómo replicar → cómo adaptar.
+  - Resumen ejecutivo de **1 página** que un gerente entienda en 1 minuto.
+  - Desde el principio y explícito: "Response variable: won the vote (1) or lost (0)" y los **11 predictores por nombre**.
+  - Tabla de transformaciones: 135,634 → 108,315 → 106,630 → 77,863 → 77,843, con el porqué de cada paso.
+  - El modelo contado en pasos: por qué 1 logística por modelo, por qué folds por sesión, por qué comparar contra el ranking general, por qué el modelo grande es solo un chequeo, y por qué el largo de la respuesta no es predictor.
+  - Cada sección abre con 1 frase simple que dice qué muestra. Quita lo repetido.
+  - Mismos números: no toques `code/` ni los CSV y deja los cálculos inline del Rmd.
+- [ ] Nessim RF.2 — Arreglar el PDF: página 8, "The anchor" sale cortado ("dated / November 22, / 2026."), y en la tabla de precios se parte "gem- / ini-2.5-pro". Re-renderizar HTML + PDF y revisarlo como imagen. PR → lo aprueba Mark.
+
+### Mark: aprobar y correr todo limpio (jue 24/12)
+- [x] Mark EF.3 — hecho el 16/12: aprobó el white paper (PR #105).
+- [ ] Mark RF.1 — Aprobar los PR de Eli y Nessim apenas salgan, revisando los números contra `code/output/`.
+- [ ] Mark RF.2 — Cuando Marco tenga `entrega-final/` (su EF.4): clon limpio, `Rscript code/00_run_all.R` → **ALL CHECKS PASSED**, y revisar que cada archivo de `entrega-final/` abra bien. Esto es tu EF.4.
+
+### Marco (ya en su lista, con fecha)
+- Marco EF.3 (cruce final) apenas entren los PR de Eli y Nessim, y EF.4 (`entrega-final/` + `ModelMatch_code.zip`) para el **jue 24/12**.
+
+### Jaime
+- Manda el email final el dom 27/12 en la noche (EF.3). Le pregunta al profe lo de EF.2.
+
 ## Entrega final: lo que falta, por persona y en orden (actualizado el 15/12 por Jaime)
 
 > **Esto es lo único que hay que mirar.** Detalle de cada tarea: `plan/entrega-final.md` §4. Quién espera a quién: §0 de ese mismo archivo. Cómo explicar la app: `plan/como-presentar-la-app.md`.
