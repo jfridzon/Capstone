@@ -1,0 +1,956 @@
+---
+title: "ModelMatch"
+subtitle: "Choosing AI models by task, human preference and cost"
+author: "Jaime Fridzon, Mark Benzaquen, Nessim Betesh, Marco Fnounou, Eli Wulfsohn"
+date: "December 2026"
+output:
+  html_document:
+    self_contained: true
+    theme: null
+    toc: true
+    toc_depth: 2
+    number_sections: true
+    mathjax: null
+---
+
+<style>
+html { scroll-behavior: smooth; }
+body {font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color:#202b38; background:#fff; font-size:15px; line-height:1.58; max-width:920px; margin:0 auto; padding:42px 42px 60px;}
+h1,h2,h3 {font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color:#163651; font-weight:650; line-height:1.22; scroll-margin-top:20px;}
+h1 {font-size:27px; margin-top:46px; padding-bottom:7px; border-bottom:1px solid #ccd9e3;}
+h2 {font-size:20px; margin-top:25px; margin-bottom:10px;}
+h3 {font-size:16px;}
+h1.title {font-size:50px; letter-spacing:-1.8px; border-bottom:0; margin-top:16px; padding:0;}
+.subtitle {font-size:23px; color:#526981; font-weight:500; margin-top:0;}
+.author,.date {font-size:14px; line-height:1.4; color:#526981; font-weight:400;}
+a {color:#165d86; text-decoration:underline; text-underline-offset:2px;}
+p {margin:9px 0 13px;}
+strong {color:#173951;}
+table {border-collapse:collapse; width:100%; margin:15px 0 10px; font-variant-numeric:tabular-nums; font-size:13px; line-height:1.4;}
+thead {background:#e9eff4; color:#173951; font-weight:650;}
+th,td {padding:8px 10px; border-bottom:1px solid #d7dfe6; vertical-align:top; overflow-wrap:anywhere;}
+th {text-align:left;}
+tbody tr:nth-child(even) {background:#f6f8fa;}
+pre {padding:14px 15px; background:#f1f5f8; border-left:3px solid #497b9c; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; line-height:1.42;}
+code {font-family: Menlo, Consolas, monospace; font-size:0.92em;}
+#TOC {background:#f3f7fa; border:1px solid #d6e2e9; padding:19px 25px; border-radius:4px; margin-top:24px;}
+#TOC ul {padding-left:20px; margin:5px 0;}
+#TOC a {text-decoration:none;}
+ul,ol {padding-left:23px;}
+li {margin:4px 0;}
+@page {size:letter; margin:0.68in 0.7in;}
+@media print {
+ html {scroll-behavior:auto;}
+ body {font-size:10.5pt; max-width:none; padding:0; margin:0; line-height:1.42; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+ h1.title {font-size:35pt; margin:0 0 5pt; letter-spacing:-0.8pt}
+ .subtitle {font-size:19pt; margin:0 0 8pt;}
+ h1 {font-size:18pt; margin-top:23pt; padding-bottom:4pt;}
+ h2 {font-size:13.7pt; margin:16pt 0 6pt;}
+ h3 {font-size:12pt; }
+ h1,h2,h3 {break-after:avoid; page-break-after:avoid;}
+ p {margin:6pt 0 8pt; orphans:3; widows:3;}
+ table {font-size:9pt; margin:8pt 0; line-height:1.3; break-inside:auto;}
+ th,td {padding:4pt 5pt; }
+ tr {break-inside:avoid; page-break-inside:avoid;}
+ thead {display:table-header-group;}
+ pre {font-size:8.5pt; padding:7pt 9pt; break-inside:avoid;}
+ #TOC {border:0; background:white; padding:0; margin-top:15pt; break-after:page;}
+ #TOC ul {padding-left:15pt; font-size:9.3pt; line-height:1.22;}
+ #TOC li {margin:2pt 0;}
+ a {color:#163651; text-decoration:none;}
+}
+</style>
+
+**Technical white paper | IDS 3000 Business Intelligence Capstone**
+
+Sy Syms School of Business, Yeshiva University | Professor Avi Giloni
+
+[Application](https://jfridzon.github.io/Capstone/) | [Source code and data](https://github.com/jfridzon/Capstone) | [Published analysis results](https://github.com/jfridzon/Capstone/tree/main/code/output)
+
+# Executive summary
+
+Companies have more AI models to choose from than ever before. A general leaderboard can show which model performs well overall, but it does not tell a business which model is worth paying for on each type of work. A strong model can be expensive, and a lower-cost model may be suitable for many of the same tasks.
+
+We developed **ModelMatch**, a decision-support application that estimates how likely a model is to win a human preference comparison, compares that estimate with API costs, and suggests models for a selected task and budget. It also estimates whether a subscription or pay-per-use approach fits a team's usage.
+
+The statistical analysis uses the public LMArena human preference dataset. Starting with 135,634 votes collected between April 17 and July 24, 2025, we prepared a final sample of 77,843 decisive votes involving 48 AI models. We fitted one logistic regression per model using the same eleven binary question features. We evaluated our approach with five-fold cross-validation by voting session, compared it with a general win-rate ranking and a combined Bradley–Terry model, and tested whether alternative modeling choices changed the results.
+
+| Key result | ModelMatch | Comparison or context |
+|---|---:|---|
+| Per-vote AUC, mean of five held-out folds | **0.6894** | General ranking: 0.6843 |
+| Per-task AUC | **0.966** | General ranking: 0.956 |
+| Correctly ordered model pairs within a task | **90.7%** | General ranking: 90.1% |
+| July holdout accuracy | **65.2%** | General ranking: 64.5% |
+| Estimated monthly API spend, 100 users (2025) | **$177** | One model: $657; 73% lower |
+| Estimated monthly API spend, 100 users (2026 scenario) | **$280** | One model: $1,317; 79% lower |
+
+*Source: final outputs 03_A_per_vote.csv, 03_C_per_task.csv, 05_robustness.csv and 09_check_app.csv. The cost examples are modeled scenarios, not measured customer savings.*
+
+The task-aware model improves discrimination over a general ranking, but the improvement for individual votes is small. The strongest business opportunity is the cost difference between AI models. Under the example workload, routing each task to a suitable lower-cost model reduces estimated API spend while accepting a limited decline in predicted preference.
+
+Our product has two views. The **2025 measured** view uses regressions trained on historical votes. The **2026 estimated** view uses newer recorded leaderboard scores and prices, along with assumptions about how newer models inherit the task-specific behavior of older models. We never include these estimates in historical validation.
+
+ModelMatch is a starting point for a purchasing decision or a pilot, not a guarantee of correctness, productivity or future savings. A company should test the recommendations on its own questions and measure its actual token use.
+
+# The business problem and project goals
+
+## Why one leaderboard is not enough
+
+An organization may use AI for software development, quantitative analysis, writing, research and everyday questions. Many teams choose a single model for all of these tasks. The decision may be based on a familiar brand, a general ranking, or a subscription already purchased by the company.
+
+That approach overlooks two issues. First, the performance of a model can change depending on the question. Second, the difference in price between models can be large. A company that pays more for every answer may spend significantly more than a company that sends different tasks to different models.
+
+The project asks whether we can estimate task-specific human preference and use this information to make a better cost decision. Our intended customer is a business or team that wants to select AI models for work. The product also supports an individual choosing between available plans.
+
+## What success means
+
+We defined two goals before fitting statistical models:
+
+1. Build an approach that uses historical human judgments to rank AI models by question characteristics and assess whether it improves on a general ranking.
+2. Turn the results into a usable product that helps a customer select models, compare costs and explore a task-specific routing strategy.
+
+A useful solution does not have to predict every vote correctly. It should provide honest estimates, show uncertainty and be reproducible. We compare the approach with simpler alternatives rather than treating any improvement as proof that a complicated model is necessary.
+
+## What we predict and what we do not predict
+
+Our statistical target is whether a model wins a **decisive human preference comparison**. A vote is evidence that one answer was preferred to another under the conditions of that comparison. It is not a direct measurement of truth, productivity, safety, business revenue or objective answer quality. A user may prefer an answer due to tone, length, clarity, correctness or another reason that we cannot separate in the data.
+
+The product estimates preference first and applies price as a separate decision constraint. It does not ask the AI models to answer the customer's prompt or automatically send production traffic to a provider. The Route by task feature is a planning tool that shows which model could be selected for each type of work.
+
+# Project development: how we reached the final method
+
+The project was developed in stages. We started with defining the business decision and finding appropriate data. We prepared a data dictionary, explored the distribution of votes and question types, and considered several ways to compare models.
+
+Our first approaches included a general win-rate ranking and separate task categories. The problem with fixed categories is that a single prompt can involve code, math, expert knowledge and problem solving at the same time. We therefore moved from exclusive categories to eleven independent yes/no features. This makes it possible to describe a combination of several traits without forcing a question into one box.
+
+We then prepared the data in long format and fitted separate logistic regressions. The professor requested a clear explanation of the response variable, the predictors and the model fitting. We developed the model summaries, calculated AUC using the pROC package, and compared results on the full dataset and five randomly assigned held-out folds. The chronological July test became an additional check.
+
+During the analysis, we tested the role of the opponent, several treatments of draws, additional predictors, stepwise selection, and a combined Bradley–Terry model. We retained the simpler 48-regression method for the product because its discrimination was close to that of the larger model and the individual coefficients were easy to explain.
+
+Finally, we integrated historical API prices and calculated estimated cost per answer. The first interactive prototype used Shiny. A later portable browser prototype led to the final ModelMatch application. We added comparative dashboards, a subscription planner, a routing scenario and a clearly separated 2026 estimated view. The final implementation is organized in the repository's code/ and app/ directories. Older R/ files preserve the development history.
+
+# Data source and data structure
+
+## How the data was collected
+
+We used the public [LMArena arena-human-preference-140k dataset](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k). LMArena presents a user with two anonymous AI answers to the same prompt. The user selects the answer they prefer, a tie, or the option that both answers are bad. Model names are hidden until after voting.
+
+This setup is useful because brand identity is not initially visible and model pairing is broadly randomized, subject to model availability and sampling arrangements. It gives us direct human preference evidence across naturally submitted questions. It is not a perfectly balanced randomized experiment: model versions enter and leave the platform at different times, opponents are not equally distributed, and the voters are members of the public rather than a random sample of employees.
+
+The source includes conversation text in seven Parquet files. Our analysis CSV retains the vote metadata, model identities, question labels and summary statistics rather than the full text. This makes it smaller and easier to analyze in R. The source documents that user prompts are available under CC-BY-4.0.
+
+## Data dictionary
+
+| Field | Role | Meaning |
+|---|---|---|
+| id | Identifier | Unique identifier of the original comparison |
+| model_a, model_b | Model identities | Models shown on the two sides |
+| winner | Original outcome | A won, B won, tie, or both bad |
+| evaluation_session_id | Group identifier | Keeps voting session rows together during validation |
+| evaluation_order | Cleaning variable | Position of the comparison within the session |
+| timestamp | Date/control | Used in the chronological holdout and eligibility checks |
+| 11 binary question labels | Predictors | Characteristics of the question |
+| language, sum_user_tokens, turns | Additional information | Used in a sensitivity test; not main predictors |
+| answer token counts and formatting | Descriptive information | Actual answer characteristics; excluded from prediction |
+| won | Derived response | 1 if the focal model won, 0 if it lost |
+| rival | Derived identifier | The other model in the comparison |
+| won_half | Sensitivity response | 1 or 0 for decisive outcomes, 0.5 for ambiguous outcomes |
+
+The eleven question labels are AI-generated annotations supplied with the dataset, not labels that our team independently assigned. They summarize the prompt and may contain errors. We treat them as observable question features at the decision stage. The application lets a user choose these features manually; it is not a separate trained prompt-classification system.
+
+## The eleven predictors
+
+| Variable | Meaning |
+|---|---|
+| is_code | Involves programming or code |
+| math | Involves mathematics |
+| creative_writing | Requests creative writing |
+| instruction_following | Contains specific instructions to follow |
+| complexity | Requires handling a complex question |
+| creativity | Requires creative thinking |
+| domain_knowledge | Requires specialized knowledge |
+| problem_solving | Requires solving a problem or reasoning |
+| real_world | Has a practical, real-world purpose |
+| specificity | Requests a specific or well-defined result |
+| technical_accuracy | Requires technically accurate information |
+
+All of these are binary: TRUE (1) or FALSE (0). More than one feature can be present. For example, a request to write R code to calculate the standard deviation of a financial portfolio could have coding, math, domain knowledge, problem solving and technical accuracy turned on.
+
+With eleven binary features there are mathematically 2^11 = 2,048 possible profiles. The additive regression can score a combined profile even without fitting a separate model for every combination. Predictions on rare or unobserved combinations depend on the additive assumption and should be used cautiously.
+
+**Decision-time rule.** The model must use information available before the answer is generated. We do not use actual answer length, formatting or later human judgments as main predictors. Those data would make a historical prediction easier but would not be available to a user deciding which model to choose.
+
+*Sources: data/README.md, docs/03-datos.md and code/01_prepare_data.R.*
+
+# Data preparation and transformations
+
+## Cleaning the original votes
+
+The original dataset contained 135,634 comparisons and 53 model versions. We applied the following filters, in order. All counts below come from code/output/01_data_steps.csv.
+
+| Step | Why we applied it | Votes remaining |
+|---|---|---:|
+| Original CSV | Starting sample | 135,634 |
+| Keep evaluation_order = 1 | Later turns may contain prior answers and shared context | 108,315 |
+| Require both models to have 1,000+ appearances in the original CSV | Reduce instability caused by very sparse model records | 106,630 |
+| Keep votes with a clear winner | Define a binary outcome for the main model | 77,863 |
+| Remove flagged decisive comparisons | Exclude same-model pairs and sessions with multiple first votes | **77,843** |
+
+The model appearance threshold counts both the A and B positions in the original dataset. Both models in a retained comparison must meet the threshold. This leaves 48 model versions. The threshold is a practical choice, not a claim that 1,000 is optimal.
+
+The code makes an explicit flag for same-model comparisons and sessions with more than one observation marked as the first vote. Twenty decisive comparisons are excluded at the final step. Non-decisive votes are retained separately for sensitivity analysis. The code checks that the eleven main predictors have no missing values.
+
+```r
+first <- raw[raw$evaluation_order == 1, ]
+appearances <- table(c(raw$model_a, raw$model_b))
+eligible <- names(appearances)[appearances >= 1000]
+votes <- first[first$model_a %in% eligible &
+               first$model_b %in% eligible, ]
+```
+
+This simplified excerpt shows the first two filters; the full script applies flags and outcome definitions.
+
+## Why we transformed the data into long format
+
+An original observation contains two model IDs and one vote. It cannot be passed directly to a regression that describes one model's individual wins and losses. We transform each retained comparison into two rows, one for each participant.
+
+For illustration, assume model A is Gemini and model B is Claude. The user prefers Gemini and the question is about programming.
+
+| Original vote | Model | Opponent | Won | Coding |
+|---|---|---|---:|---:|
+| Example 001, side A | Gemini | Claude | 1 | 1 |
+| Example 001, side B | Claude | Gemini | 0 | 1 |
+
+The question labels and comparison ID are identical for both rows. The focal model and rival switch, and the response is defined from the focal model's perspective. A clear winner gives one row with 1 and one with 0. The two rows describe the same vote, so they are not two independent judgments.
+
+The final decisive sample contains 77,843 original comparisons and 155,686 model-level rows. Each of the 48 regressions receives only the rows for its model. We preserve the original ID and voting session so that validation never puts opposite sides of the same vote into training and testing.
+
+## Draws and both-bad votes
+
+A tie says the voter did not prefer one answer over the other. A both-bad vote also does not give a clear winner. It does not necessarily mean that the two answers are equally good.
+
+We keep the main response binary because the primary question is which model wins a decisive comparison. The half-point version is retained for a sensitivity analysis. The main model is therefore conditional on decisive votes; it does not estimate the probability that both answers will be poor.
+
+# Statistical model development
+
+## General win-rate baseline
+
+We first need a simple method to compare with the proposed model. A general leaderboard assigns each model a score based on its overall historical strength. Our evaluation uses an overall win-rate baseline rather than importing the official Arena ranking as the test baseline.
+
+For a model m, the training win rate is:
+
+**w(m) = wins of model m / decisive comparisons involving model m**
+
+To predict a head-to-head vote, we convert the two models' win rates into log-odds and take the difference. The baseline ignores question features. During held-out evaluation, we calculate its win rates using only training data, just as our task-aware regressions are trained using only those rows.
+
+This creates a fair comparison: both approaches predict the same test votes, but only one uses question traits.
+
+## One logistic regression per AI model
+
+Logistic regression is appropriate because the response is binary. A linear regression could produce scores outside the range from zero to one. The logistic link gives a bounded response and coefficients that can be interpreted.
+
+For model m and its question profile x, define:
+
+**eta(m, x) = b0(m) + b1(m) x1 + ... + b11(m) x11**
+
+**P(m wins | x) = 1 / (1 + exp(-eta(m, x)))**
+
+The intercept b0 describes the fitted log-odds when all question labels are false. Each additional coefficient is the change in log-odds when a specific label changes from zero to one, holding the others fixed. The exponential of a coefficient is an odds ratio. An odds ratio of 1.20 means that estimated odds are multiplied by 1.20, not that the predicted probability goes up by twenty percentage points.
+
+Every model has its own intercept and eleven coefficients, using the same predictor list. There are 48 separately fitted models, with 12 fitted coefficients each. This allows the characteristics to have different associations with preference for different AI models.
+
+```r
+fit <- glm(
+  won ~ is_code + math + creative_writing +
+    instruction_following + complexity + creativity +
+    domain_knowledge + problem_solving + real_world +
+    specificity + technical_accuracy,
+  family = binomial,
+  data = model_rows
+)
+summary(fit)
+predict(fit, newdata = question_profile, type = "response")
+```
+
+The final file code/02_fit_48_regressions.R loops over all 48 model IDs and fits this formula to each model's rows. R estimates the coefficients by maximizing binomial likelihood, rather than assigning them by hand. Its summary reports the estimate, standard error, z statistic and nominal p-value. It checks that all full-sample fits converge.
+
+## A worked example using the actual coefficients
+
+The following are selected coefficients from the fitted Gemini 2.5 Pro regression. The Coding preset in the final app has coding and seven additional traits switched on.
+
+| Term | Coefficient |
+|---|---:|
+| Intercept | 0.654660 |
+| is_code | -0.201885 |
+| complexity | 0.003184 |
+| creativity | 0.200533 |
+| domain_knowledge | 0.428495 |
+| problem_solving | 0.049577 |
+| real_world | 0.159950 |
+| specificity | -0.310740 |
+| technical_accuracy | 0.108989 |
+
+The app adds the intercept and all active coefficients:
+
+**eta = 0.654660 - 0.201885 + 0.003184 + 0.200533 + 0.428495 + 0.049577 + 0.159950 - 0.310740 + 0.108989 = 1.092764**
+
+The logistic transformation produces:
+
+**1 / (1 + exp(-1.092764)) = 0.7489, or 74.9%.**
+
+When only the coding characteristic is true, the score is approximately 61.1%. With all traits false, it is approximately 65.8%. These different results are correct: selecting the Coding preset turns on multiple characteristics.
+
+The coding coefficient itself is negative. Its odds ratio is exp(-0.201885), approximately 0.817. The model's estimated odds of winning are lower when coding is switched on, with the other traits fixed. This does not mean Gemini is poor at coding. Its overall fitted strength and other active coefficients still make it a strong candidate for the complete coding profile.
+
+*Source: code/output/02_coefficients.csv and the Coding preset in app/app.js.*
+
+## Model significance and variable selection
+
+We tested whether the eleven question traits collectively improve each model's fit compared with an intercept-only regression. The likelihood-ratio statistic is the difference between the null and fitted deviance. With eleven added coefficients, the reference test has eleven degrees of freedom.
+
+We applied the Holm correction across 48 tests to address multiple comparisons. After correction, 26 of the 48 models had significant collective question effects at the 5% level. These tests provide evidence that question information contributes to some models, not that every individual coefficient is significant or causal. Separate regressions share comparisons, and the question labels may be correlated, so individual coefficient tests should be treated as nominal.
+
+Earlier experiments also considered backward stepwise selection using AIC within training folds. The final product uses the full common set of eleven traits for consistency and interpretability, rather than choosing a different set for each model. Neither variable selection nor price is fitted using a held-out vote's answer.
+
+## Turning the individual fits into a paired comparison
+
+The separate regression for a model estimates the probability of winning against the historical mixture of opponents it faced, conditional on the question profile and a decisive outcome. This is the score displayed by Match.
+
+For Compare and per-vote validation, the application uses the difference between the two linear predictors, evaluated on exactly the same question profile:
+
+**P(A beats B | x) = 1 / (1 + exp(-(eta(A, x) - eta(B, x))))**
+
+This is a Bradley–Terry-style scoring rule applied to the independently fitted regression logits. It is a useful comparison approximation, not equivalent to jointly estimating the paired likelihood.
+
+For the Coding preset, Gemini 2.5 Pro has eta = 1.092764, and DeepSeek R1 has eta = 0.676402. The individual Match scores are about 74.9% and 66.3%. Subtracting the logits gives 0.416362. The logistic function yields a head-to-head estimate of approximately **60.3% for Gemini and 39.7% for DeepSeek**.
+
+The Match percentages are not probabilities that sum to one across models. The Compare probabilities for a single pairing do sum to one under the scoring rule. This distinction explains why the same model can have a 75% Match score but only a 60% chance against a strong specific competitor.
+
+# Validation design
+
+## Why use data the model has not seen?
+
+Fitting and scoring a regression on the same observations can produce optimistic results. We report the full-data AUC for individual models as a descriptive in-sample measure, but use out-of-sample results as our main estimate of predictive performance.
+
+We used five-fold cross-validation with voting sessions as the splitting unit. The session IDs were randomized with a fixed seed of 2026, and the fold assignments are saved in R/resultados/auc/folds_5.csv. All models and methods use the same held-out comparisons.
+
+| Iteration | Train on folds | Test on fold |
+|---|---|---:|
+| 1 | 2, 3, 4, 5 | 1 |
+| 2 | 1, 3, 4, 5 | 2 |
+| 3 | 1, 2, 4, 5 | 3 |
+| 4 | 1, 2, 3, 5 | 4 |
+| 5 | 1, 2, 3, 4 | 5 |
+
+Each iteration fits all 48 regressions using four folds and predicts the remaining fold. The five held-out sets are combined to obtain out-of-sample predictions for the modeling sample. The two rows belonging to a comparison stay in the same fold, preventing the same vote from appearing on both sides of the split.
+
+Each fold also estimates the general win-rate baseline from its own training observations. The combined regression and sensitivity variants are evaluated on those same decisive test comparisons.
+
+```r
+for (k in 1:5) {
+  train <- model_data[model_data$fold != k, ]
+  test  <- model_data[model_data$fold == k, ]
+  fits  <- fit_48(train)
+  # Predict focal-model and rival logits only on the held-out fold.
+  test$eta_own   <- eta_48(fits, test, "model")
+  test$eta_rival <- eta_48(fits, test, "rival")
+  test$p_match   <- plogis(test$eta_own - test$eta_rival)
+}
+```
+
+The full implementation also creates baseline probabilities, calculates per-vote and per-model metrics, and saves the out-of-sample summaries.
+
+## How ROC and AUC work
+
+The Receiver Operating Characteristic (ROC) curve shows the trade-off between the true positive rate and false positive rate at different classification thresholds. A low threshold predicts more wins for model A; a high threshold predicts fewer. The Area Under the Curve (AUC) summarizes discrimination across thresholds.
+
+An AUC of 0.5 corresponds to chance-level ranking, while 1.0 represents perfect separation. An AUC of 0.689 means that a randomly sampled positive outcome is generally assigned a higher score than a randomly sampled negative outcome about 68.9% of the time, with ties receiving half credit. It is not the percentage of votes classified correctly.
+
+We use the pROC package with a fixed positive direction so that higher scores represent wins:
+
+```r
+library(pROC)
+r <- roc(y, predicted_probability,
+         levels = c(0, 1), direction = "<", quiet = TRUE)
+as.numeric(auc(r))
+```
+
+The most important evaluation distinction is the unit of analysis. Per-vote AUC, per-model AUC and aggregated task AUC measure different questions. Higher task-level AUC is not evidence that the model predicts 96.6% of individual votes correctly.
+
+# Results and interpretation
+
+## Level A: predicting a single vote
+
+For each original vote in the held-out fold, the positive class is a win by model A. We keep one row per original comparison to avoid counting the same decision twice.
+
+| Held-out fold | Votes | 48 regressions | General ranking |
+|---|---:|---:|---:|
+| 1 | 15,569 | 0.6902 | 0.6844 |
+| 2 | 15,560 | 0.6921 | 0.6873 |
+| 3 | 15,475 | 0.6954 | 0.6908 |
+| 4 | 15,679 | 0.6779 | 0.6735 |
+| 5 | 15,560 | 0.6912 | 0.6857 |
+| Mean of five folds | 77,843 total | **0.6894** | **0.6843** |
+
+The improvement is consistent in the sense that AUC is higher in every held-out fold. However, the mean difference is only about 0.005. The task-aware method has additional information, but the general ranking already performs reasonably well because some models are strong across many question types.
+
+A paired DeLong test on the pooled out-of-sample scores reports a p-value of approximately 8.16 x 10^-10. This provides evidence of a difference under the test's assumptions. A small p-value is not the same as a large practical improvement. Cross-validation fits share training observations, so we do not treat the p-value as definitive independent experimental evidence.
+
+The pooled AUC is 0.6893 versus 0.6843 for the baseline. Pooled AUC is calculated from all held-out scores together; the mean fold AUC first calculates five separate AUCs and then averages them. They can differ slightly.
+
+*Source: code/output/03_A_per_vote.csv.*
+
+## Level B: how well can we predict wins for each AI model?
+
+The professor requested a table with one row for each AI model and seven numerical columns: the five held-out fold AUCs, their mean, and the AUC obtained when fitting and scoring on all data. The last column is in-sample and is not evidence of future performance.
+
+In the original question-only analysis, the score used each model's own fitted probability. A given model can have a similar preference score across several prompts but may face very different opponents. This explains why question-only discrimination is weak.
+
+The final pipeline also calculates the matchup-aware score, which subtracts the opponent's fitted logit from the focal model's logit. We evaluate the two scores on the same held-out model rows.
+
+| Per-model scoring method | Mean five-fold AUC across 48 models |
+|---|---:|
+| Question-only score | 0.539 |
+| Matchup-aware score | **0.638** |
+
+The latter result is above 0.60 for every model. The earlier opponent-strength analysis also found substantial improvement when the rival's training-set win rate was added; the final matchup calculation uses both models' fitted logits instead. The full matchup table appears in Appendix A.
+
+*Sources: code/output/03_B_auc_48x7_question_only.csv, 03_B_auc_48x7_match.csv; earlier opponent-strength work in R/19_fuerza_rival.R.*
+
+## Level C: deciding which model performs better for a task
+
+A business often selects a model for many questions rather than trying to predict an individual person's vote. We therefore evaluate the ranking at a more aggregated level.
+
+The pipeline forms groups by AI model, question trait (or all questions) and held-out fold. Groups with fewer than 50 observations are excluded. For each remaining group, we calculate its observed win rate and the mean predicted preference score. We define a positive group as one with an observed win rate greater than 50%.
+
+The task AUC measures whether the predicted scores separate these positive groups from other groups. We also measure the correlation between predicted and observed group win rates and check whether pairs of models are correctly ordered within a task and fold.
+
+| Metric | 48 regressions | General ranking |
+|---|---:|---:|
+| Task-level AUC | **0.966** | 0.956 |
+| Correlation of predicted and observed win rates | 0.946 | 0.936 |
+| Correctly ordered model pairs | **90.7%** | 90.1% |
+| Number of eligible task/model/fold groups | 2,633 | 2,633 |
+| Number of model-pair comparisons | 58,248 | 58,248 |
+
+The task aggregation reduces some individual-vote noise and provides a metric closer to the business decision. But it does not measure how accurately a single answer is selected. Traits overlap, and the groups are not all independent. The result is specific to the grouping rules and historical population, not an evaluation across independent companies.
+
+*Source: code/output/03_C_per_task.csv.*
+
+## Classification accuracy and the confusion matrix
+
+AUC considers many thresholds, but accuracy requires one specific classification rule. We predict that side A wins when the estimated probability exceeds 0.5. The pooled out-of-sample confusion matrix is:
+
+| Actual outcome | Predicted B | Predicted A |
+|---|---:|---:|
+| B won | 25,216 (true negative) | 14,125 (false positive) |
+| A won | 13,917 (false negative) | 24,585 (true positive) |
+
+Accuracy = (25,216 + 24,585) / 77,843 = **63.98%**.
+
+Precision = 24,585 / (24,585 + 14,125) = **63.51%**.
+
+Recall = 24,585 / (24,585 + 13,917) = **63.85%**.
+
+The general ranking has about 63.97% accuracy at the same threshold. Our approach improves discrimination and probability scoring, but produces almost the same number of correct binary decisions at 0.5. We should not claim that the AUC improvement represents a large increase in classification accuracy.
+
+The pooled log-loss is 0.6374 for the 48 regressions and 0.6405 for the general ranking. Brier scores are 0.2232 and 0.2246, respectively. Both metrics measure the quality of probabilities, with smaller values being better. Log-loss penalizes confident wrong predictions particularly strongly; the Brier score is the mean squared difference between each probability and its binary outcome.
+
+*Sources: code/03_validate.R, code/output/03_A_per_vote.csv and 03_A_confusion_and_ceiling.csv. The matrix is oriented using the code's predicted-row and actual-column convention, transposed here for readability.*
+
+## Calibration: do the probabilities match what happens?
+
+Discrimination is different from calibration. A model can rank observations in the right order while making probabilities that are systematically too extreme. We group held-out predictions into probability intervals of width 0.1. For each group, we compare the mean prediction with the actual share of wins.
+
+| Mean predicted chance | Observed win rate | Held-out votes |
+|---:|---:|---:|
+| 55.0% | 54.8% | 14,645 |
+| 64.7% | 63.9% | 12,624 |
+| 74.4% | 71.8% | 8,031 |
+| 83.7% | 79.2% | 3,163 |
+
+These examples show reasonable alignment near the middle and some overconfidence at higher predicted probabilities. The app should therefore communicate estimates rather than certainty.
+
+*Source: code/output/03_A_calibration.csv.*
+
+## Confidence and coverage
+
+The confidence score for a paired prediction is the larger of P(A wins) and P(B wins). When we restrict the predictions to cases with higher confidence, accuracy rises while the share of comparisons covered decreases.
+
+| Minimum confidence | Accuracy on retained votes | Coverage |
+|---:|---:|---:|
+| 50% | 64.0% | 100.0% |
+| 60% | 69.3% | 62.0% |
+| 65% | 72.3% | 44.7% |
+| 70% | 74.9% | 29.7% |
+| 75% | 77.6% | 17.6% |
+| 80% | 80.4% | 8.8% |
+
+For instance, the model is correct about 75% of the time when confidence is at least 70%, but this condition holds for only about 30% of the test votes. This does not mean all recommendations are 75% accurate. A customer may use confidence as a signal for when closer comparisons or a pilot are necessary.
+
+*Source: code/output/03_A_confidence.csv.*
+
+## Simulated reference point
+
+A human vote contains noise that we cannot fully explain. We generated 200 sets of artificial outcomes, drawing each outcome from the corresponding fitted out-of-sample probability. The mean AUC when evaluating those simulated outcomes using the same probabilities was about 0.704.
+
+This result is a reference point for a world in which our fitted probabilities are assumed to be the true probabilities. It is not a proven universal upper bound on predictability. Better information, richer predictors or a different modeling strategy may produce an AUC above 0.704.
+
+*Source: code/output/03_A_confusion_and_ceiling.csv.*
+
+# Alternative models and robustness
+
+## Why fit a combined Bradley–Terry regression?
+
+The 48 independent models are easy to read and explain, but each fitted individual model can be influenced by the mixture of opponents it encounters. The combined Bradley–Terry method models the pair directly, with each vote appearing once.
+
+Let s(m, x) be a model-specific strength for question profile x. Each model has a baseline strength and eleven characteristic adjustments.
+
+**s(m, x) = beta(m) + gamma(m, 1) x1 + ... + gamma(m, 11) x11**
+
+**P(A wins | x) = logistic(s(A, x) - s(B, x))**
+
+The predictor matrix contains +1 for a model shown as A, -1 for the model shown as B, and zero otherwise. We multiply these model indicators by each of the eleven traits to allow model-specific feature effects.
+
+One model must be the reference because adding the same value to all strengths leaves their differences unchanged. Claude Opus 4 is the reference for the combined task-aware model. With 47 non-reference models, the design has 47 baseline effects and 47 x 11 = 517 characteristic effects, or 564 coefficients in total. We do not fit a common intercept that would represent a side advantage.
+
+We use ridge regularization (glmnet, alpha = 0) on the model-by-trait effects. Ridge discourages extreme coefficients and helps stabilize a large regression. Baseline strengths are not penalized. The regularization strength is selected by inner cross-validation restricted to the outer training folds. The held-out fold does not determine the penalty or the model coefficients.
+
+## Comparison of the modeling approaches
+
+| Fold | General ranking | 48 regressions | Bradley–Terry 0/1 | Bradley–Terry half points |
+|---|---:|---:|---:|---:|
+| 1 | 0.6844 | 0.6902 | 0.6913 | 0.6916 |
+| 2 | 0.6873 | 0.6921 | 0.6936 | 0.6939 |
+| 3 | 0.6908 | 0.6954 | 0.6974 | 0.6974 |
+| 4 | 0.6735 | 0.6779 | 0.6790 | 0.6791 |
+| 5 | 0.6857 | 0.6912 | 0.6932 | 0.6936 |
+| Mean | 0.6843 | **0.6894** | 0.6909 | 0.6911 |
+
+All comparisons use the same decisive test votes. The combined approach directly accounts for both opponents and improves AUC slightly. However, the difference of approximately 0.0015 between the main 48 regressions and the combined 0/1 model is small. We keep the simpler 48 models for the product because their coefficients are easier to interpret and the predictive discrimination is close. The larger model serves as a meaningful check, not as the model silently used in the final app.
+
+*Source: code/output/04_big_model.csv.*
+
+## Sensitivity to ties and extra predictors
+
+We checked whether the main result is sensitive to different reasonable analytical decisions.
+
+| Test | Mean held-out per-vote AUC |
+|---|---:|
+| Main 48 regressions, decisive votes | 0.6894 |
+| Count ties and both-bad votes as half points | 0.6895 |
+| Add language, prompt length and multi-turn indicator | 0.6897 |
+| Add actual answer-length difference (diagnostic only) | 0.7047 |
+
+The separate-regression half-point version uses quasibinomial regression. It trains with ties and both-bad observations valued at 0.5, but evaluates predictions on the same decisive held-out votes. Its performance is almost unchanged. The jointly fitted ridge version uses a two-column binomial response representation for its fractional outcomes and also evaluates decisive votes.
+
+Adding the three pre-answer variables produces little improvement. The answer-length diagnostic improves discrimination more, but actual answer length is unavailable when choosing a model. It is therefore not included in the product. We report it only to understand what information is missing.
+
+*Source: code/output/05_robustness.csv.*
+
+## Chronological holdout: predicting July
+
+Random folds are useful for comparing models on unseen votes sampled from the same broad period. To test a different question, we train on April through June and evaluate July separately. We retain July comparisons for which both model versions were present during training.
+
+| Method | Accuracy on 20,416 July votes | AUC |
+|---|---:|---:|
+| General ranking | 64.5% | 0.6952 |
+| 48 regressions | **65.2%** | **0.7016** |
+
+This provides evidence of a small advantage when predicting the following month within the 2025 sample. It does not establish that the approach generalizes to model versions released years later or that it predicts new models without training data.
+
+*Source: code/output/05_robustness.csv.*
+
+# From preference to cost
+
+## API rates and prices
+
+An API commonly bills for both input and output tokens. Input tokens represent the content sent to the model; output tokens represent generated content. Prices are usually listed in USD per million tokens.
+
+For the historical analysis we use the project's archived pricing table, primarily based on the July 24, 2025 LiteLLM snapshot, with provider links and dates for each model. One documented Qwen Max historical-price exception uses an October 2026 rate. The final historical cost output contains usable rates for 35 of the 48 models. We do not assign zero cost to models with missing prices.
+
+The final application uses cost per typical answer, rather than only an output-token price ceiling. This allows a user to compare the expected spending on a model that generates longer responses with one that generates shorter responses.
+
+## Calculating expected cost per answer
+
+The script code/06_prices_value.R calculates the median prompt and answer token lengths for each model from the original vote metadata. It multiplies the medians by the recorded input and output rates.
+
+**Cost per answer = (median input tokens x input rate + median output tokens x output rate) / 1,000,000**
+
+Cost per 1,000 answers is the cost per answer multiplied by 1,000. This is the cost of a response with the median token counts, not the average of all historical invoices.
+
+| Historical model | Median input tokens | Median output tokens | Input $/1M | Output $/1M | $/1,000 answers |
+|---|---:|---:|---:|---:|---:|
+| Gemini 2.5 Pro | 38 | 1,489 | 1.25 | 10.00 | 14.94 |
+| DeepSeek R1 | 35.5 | 1,085.5 | 0.55 | 2.19 | 2.40 |
+| o3 | 35 | 956 | 2.00 | 8.00 | 7.72 |
+
+For Gemini 2.5 Pro, the calculation is:
+
+**(38 x $1.25 + 1,489 x $10.00) / 1,000,000 = $0.0149375 per answer.**
+
+This is about 1.5 cents per answer. DeepSeek R1 costs approximately 0.24 cents per answer under the same method. The ratio between their typical cost estimates is approximately 6.2 to 1. Combined with the coding matchup example, this illustrates why a user may select a cheaper model despite its lower preference score.
+
+The use of historical response length for a cost estimate is different from using the actual future response length as a predictor. A historical median is available before the purchasing decision. Actual model bills can still differ due to prompt length, output length, reasoning tokens, discounts, caching, batch billing and other conditions.
+
+*Source: code/output/06_prices_cost.csv and code/06_prices_value.R.*
+
+## Selecting models under a budget
+
+The Match tab takes a selected profile of eleven binary traits and calculates an individual preference score for each model. The final app's presets represent frequent or meaningful question profiles, not exclusive classes. Fine-tune lets a user switch the traits independently.
+
+By default, the tool recommends models with a public price and at least 100 July 2025 appearances. The July condition is a historical activity proxy, not proof that the model is still commercially available today. The company and budget filters restrict eligible models. The tool sorts eligible models by their estimated preference score and displays the first three when available. The app has optional controls to relax some eligibility filters, so unknown prices must never be interpreted as zero actual cost.
+
+The Value pick rule finds a lower-cost candidate whose score is within three percentage points of the top eligible model. This is a practical decision threshold, not a statistical confidence interval. Separate from that rule, the quality-versus-price chart identifies the efficient frontier: models that are not dominated by a cheaper model with higher estimated preference.
+
+# Planning subscriptions and API use
+
+## Estimating a team's demand
+
+The Plan tab estimates a team's workload using a user-defined task mix, number of users, and message frequency. Daily usage is converted to a monthly estimate using 22 working days.
+
+The default workload combines these task shares:
+
+| Task | Share |
+|---|---:|
+| Coding | 40% |
+| Expert analysis | 30% |
+| Math | 10% |
+| Creative writing | 10% |
+| Simple chat | 10% |
+
+For 100 people using AI 20 times per working day, the expected monthly workload is 100 x 20 x 22 = 44,000 answers.
+
+For a model m, the average preference score over the task mix is the sum of each task's score, weighted by its share of requests. The monthly API cost is the estimated cost per answer multiplied by number of answers. These assumptions can be changed by the customer.
+
+## Subscriptions versus pay per use
+
+A subscription generally has a fixed monthly price and provides access to certain models. The planner scores each included model by the user's task mix, then allocates daily requests to the highest-scoring included model first, subject to assumed message limits. When the assumed limit is reached, it allocates requests to the next available model. The plan must cover the requested daily volume to qualify.
+
+The planner compares suitable subscriptions and API choices, including a best free option when available. For a normal usage setting it favors subscription options and chooses a lower-cost one within five percentage points of the best qualifying plan; API options are displayed separately. For power usage or providers with no eligible subscriptions, its selection pool can include API options. API options use a separate three-point value rule.
+
+The recommendation is conditional on plan access, pricing, message limits and workload. Message limits are assumptions, especially in the 2026 scenario where providers often do not publish fixed daily message counts. Enterprise support, compliance, integration costs, availability, latency and contractual terms are not modeled.
+
+## Routing each task to a suitable model
+
+If a team has API integration capability, it can select a different model for each task. The Route by task feature estimates this option. It does not automatically execute a router or send requests to AI providers.
+
+For every task t, the app finds the highest preference score among eligible models. It then selects the cheapest model whose score is no more than the chosen tolerance below that best score. At the default tolerance of ten percentage points, a task with a top score of 75% may use any eligible model scoring at least 65%, selecting the cheapest one.
+
+The total modeled quality is the weighted average of the selected models' task scores. The total modeled cost is the weighted average cost per answer multiplied by the workload. The user can move the tolerance slider and see the trade-off between lower costs and lower predicted preference.
+
+## Historical business example (2025 measured inputs)
+
+| Strategy | Monthly API cost | Average preference score |
+|---|---:|---:|
+| Gemini 2.5 Pro for every task | $657 | 75% |
+| Lower-cost model selected by task | $177 | 68% |
+
+For the default workload, the estimated reduction in cost is approximately 73%. The average preference score falls by approximately seven percentage points. This is not a claim about observed business savings. It is a calculation from historical preference coefficients, median token lengths, recorded rates and assumed demand.
+
+A customer should use the result to choose candidates for a controlled pilot. The pilot should measure task correctness, acceptance by employees, actual usage, latency, and integration costs alongside the API bill.
+
+*Source: code/output/09_check_app.csv, app/app.js Plan implementation, and the project decision notes in PROYECTO.md.*
+
+# The 2026 estimated scenario
+
+## Why build a separate scenario?
+
+The historical human votes end in July 2025. We cannot directly fit task-specific regressions for model versions introduced after that date without new human comparison data. To demonstrate how the product could support more recent decisions, we add a clearly labeled 2026 estimated scenario.
+
+This is not a second validated training set. The application does not mix estimates for newer models into the five-fold, July, per-model or task-level accuracy tests.
+
+## 2026 inputs
+
+The team recorded overall Arena text scores for 34 newer models from the November 22, 2026 leaderboard snapshot and collected API and subscription prices on December 7, 2026. The source tables are data/2026/models_2026.csv and data/2026/plans_2026.csv. They record source URLs and dates. Some prices are supported by secondary sources rather than a directly accessible provider page; the source notes identify the exceptions, including certain Z.ai and Qwen rates.
+
+The plan file contains 20 collected plans; the scenario export also includes three fallback free-plan entries. Daily message limits and certain model entitlements are assumptions. We retain historical proxy token lengths because actual typical response lengths for newer models are not available in this dataset.
+
+## Calibrating historical strength to the newer Arena scale
+
+The first step uses a basic Bradley–Terry fit without question effects on the 77,843 historical comparisons. We hold Gemini 2.5 Pro at zero relative strength, then convert log-odds to Arena points using 400 / ln(10). The numerical anchor is Gemini 2.5 Pro = 1445, taken from the newer leaderboard snapshot documented by the team.
+
+The historical votes give more widely spread relative strengths than the newer board. We estimate a slope through the anchor using two versions that overlap across both sources: DeepSeek R1 and Gemini 2.5 Flash. The fitted slope is 0.3766, rounded to 0.377 in the app. The conversion was checked on two other overlapping models.
+
+| Model | Role in calibration | Recorded newer board score | Predicted board score | Error |
+|---|---|---:|---:|---:|
+| DeepSeek R1 | Fit | 1421 | 1418.0 | -3.0 |
+| Gemini 2.5 Flash | Fit | 1409 | 1411.4 | +2.4 |
+| o3 | Check only | 1432 | 1418.7 | -13.3 |
+| Grok 4 | Check only | 1411 | 1425.6 | +14.6 |
+
+The small number of calibration points is a limitation. Differences in sampling, participants, model availability and style controls can affect the two scales. The check is not a broad validation of newer model performance.
+
+*Source: code/08_arena_scale_2026.R, code/output/08_scale_slope.csv and 08_scale_check.csv.*
+
+## Estimating the regression for a new model
+
+For a new model, we select an older model from a similar family or capability class as a proxy. This mapping is defined in code/10_export_scenario2026.R. The new model inherits the proxy's eleven task coefficients. Its intercept is shifted according to the difference between the calibrated newer score and the historical proxy score.
+
+Define:
+
+- A = 1445, the common anchor.
+- S = recorded newer model score.
+- k = 0.377, the historical-to-newer score conversion slope.
+- P = historical Arena-scale score of the proxy.
+
+The new model's target on the historical scale is A + (S - A) / k.
+
+**Intercept shift = (A + (S - A) / k - P) x ln(10) / 400**
+
+**New intercept = proxy intercept + intercept shift**
+
+The application holds the eleven inherited feature coefficients fixed and adjusts the baseline. It centers the resulting logits relative to the average estimated logit of the 2026 model set for each profile. That common offset cancels when subtracting two logits in Compare.
+
+Consequently, the 2026 individual score is an estimated comparison against a contemporary reference strength, not an observed win rate. This is a scenario model. Its proxy task patterns, centered probabilities and prediction intervals must not be described as validated 2026 measurements.
+
+## 2026 routing example (estimated)
+
+Using the same 100-user, 44,000-answer workload and ten-point tolerance:
+
+| Strategy | Estimated monthly API cost | Estimated preference score |
+|---|---:|---:|
+| Gemini 4 Carbon for every task | $1,317 | 68% |
+| Route to a model by task | $280 | 62% |
+
+The modeled reduction is about 79%. Actual savings could be higher or lower depending on newer model behavior, token usage and provider terms. Neither the newer regression estimates nor their cost trade-offs were tested on observed 2026 head-to-head votes.
+
+*Sources: code/output/09_check_app.csv, data/2026/README.md and code/10_export_scenario2026.R.*
+
+# The final application
+
+## How the statistical project became a usable product
+
+The project originally used RStudio and a Shiny prototype. We moved to a browser application because the statistical fitting can be performed once and exported. This makes the interface easy to open without maintaining a running R server. The user can change a question profile and receive a result immediately.
+
+| Tab | User decision | Statistical or computational method |
+|---|---|---|
+| Match | Which model fits a task and budget? | Logistic scores, eligibility filters, cost and ranking |
+| Compare | Which of two models is preferred, and at what price? | Difference of two fitted logits and cost ratio |
+| Plan | Which plan or API strategy fits my workload? | Weighted task scores, plan capacity assumptions, routing cost |
+| Insights | What can we learn from the historical votes? | Descriptive counts, win rates, feature relationships and coefficients |
+| Accuracy | How well did our approach perform? | Held-out metrics, calibration, confusion matrix, sensitivity checks |
+| Model | How was a score calculated? | Intercept plus selected coefficients, followed by the logistic transformation |
+
+The browser obtains the coefficients, recorded prices and published historical results from app/data.js, generated by code/07_export_app.R. It also loads the 2026 inputs and proxy mappings from app/scenario2026.js, generated by the scenario exporter.
+
+When a user switches a feature on or off, JavaScript performs the same formula used in R: eta = intercept plus the weighted coefficients, followed by the logistic function. There is no new model fitting in the browser. There is also no live query to AI providers to evaluate a user's question.
+
+The app includes information buttons outlining how important numbers were calculated and linking to the R source. The Model tab demonstrates the calculation step by step. The Accuracy and Insights tabs remain based on the historical dataset, even when a user explores the newer scenario.
+
+## Uncertainty and responsible interpretation
+
+The individual regression score is an estimated probability, not a promise about a future answer. The app can display a nominal confidence range from the fitted covariance matrix. For profile vector x (including the intercept), the estimated logit variance is x-transpose V x. We transform the bounds of eta plus or minus 1.96 standard errors using the logistic function.
+
+Such intervals represent parameter uncertainty under the fitted regression assumptions. They do not cover all uncertainty about a future user, a new model, incorrect labels, proxy extrapolation or a changing market. The 2026 view inherits historical uncertainty information and is explicitly estimated. The ranges are not proof that a new model has been measured with the same precision.
+
+# Limitations and dark data
+
+## The information the decision-maker does not have
+
+Our main regression uses eleven binary question labels. They cannot describe the complete meaning of a question or the reason a human prefers an answer. The concept of dark data is useful here: information that is missing or cannot be used at the point of decision may influence results.
+
+| Missing or limited information | Why it matters | How the project handles it |
+|---|---|---|
+| Detailed prompt semantics | Two prompts with the same labels may differ greatly | Use eleven traits; acknowledge the loss of detail |
+| Voter expertise and personal preferences | Experts and casual users may judge the same answer differently | Public votes are treated as historical preferences |
+| Reason for a vote | A vote can reflect correctness, style, length or clarity | Do not equate preference to objective correctness |
+| Actual future answer quality and length | Strong predictive information is available only after generating the response | Exclude from main predictors; report length diagnostic |
+| Company-specific questions and quality requirements | Public users may differ from the target organization | Recommend an internal pilot |
+| Newer model-specific human votes | New model versions may have different strengths | Keep 2026 as a separate estimate |
+
+Adding actual answer length increases AUC to about 0.705 in the sensitivity test. Descriptive analysis also shows that longer responses are preferred in roughly 62% of comparable historical votes. This does not imply that writing a longer answer causes a vote to change. It illustrates why post-answer information can help explain the outcome and why pre-answer predictors must be kept separate.
+
+## Other methodological limitations
+
+Opponent mix and sampling are not perfectly balanced. A model's separate regression can partly reflect the set of rivals it faced. The combined Bradley–Terry model explicitly controls for paired opponents, but both approaches still depend on the observed population and assumptions.
+
+The eleven features can be correlated; the main model assumes additive effects on the logit and does not include every possible feature interaction. The estimated coefficient signs are conditional associations, not causal effects. Rare profiles may lead to uncertain predictions.
+
+Cross-validation protects against reusing held-out session rows, but it does not remove all forms of dependence across users or model versions. Random folds and the July holdout are not the same as a long-term prospective study. Aggregated task metrics use overlapping trait groups and are not interchangeable with individual-vote accuracy.
+
+The main historical sample excludes draws and both-bad cases. The half-point sensitivity check helps establish that this decision has little effect on decisive-vote discrimination, but the main fit cannot estimate dissatisfaction with both available answers.
+
+Lastly, cost scenarios use median token lengths and list prices, not realized invoices. They omit engineering expenses, security controls, downtime, model latency, maintenance and changes in subscription terms. The 2026 scenario adds further uncertainty from small-sample scale calibration, proxy patterns and message limits.
+
+# Reproducibility and implementation
+
+## Repository structure
+
+| Location | Contents |
+|---|---|
+| data/lmarena_votes.csv | Historical vote metadata |
+| data/derivados/ | Historical price inputs and derived historical data |
+| data/2026/ | Recorded newer leaderboard scores and price/plan tables |
+| R/resultados/auc/folds_5.csv | Fixed voting-session fold assignments |
+| code/ | Final R analysis pipeline and checks |
+| code/output/ | Final statistical and cost outputs |
+| app/ | HTML, CSS, JavaScript and generated data files |
+| R/ and docs/ | Development history and supporting documentation |
+| reporte/ | Team white paper and technical appendix |
+
+## Running the analysis
+
+A technical team can reproduce the final analysis from a complete clone of the repository. Open Capstone.Rproj in RStudio and work from the repository root. Install the required packages if they are not already installed.
+
+```r
+install.packages(c("pROC", "glmnet", "jsonlite"))
+source("code/00_run_all.R")
+```
+
+The runner executes the scripts in the required dependency order, including script 10 for the newer scenario before script 09 checks the app. The team's documented clean-run test took about two minutes and reported ALL CHECKS PASSED after 54 consistency checks.
+
+| Script | What it does | Important output |
+|---|---|---|
+| 01_prepare_data.R | Filters votes and constructs the long data | 01_data_steps.csv |
+| 02_fit_48_regressions.R | Fits the 48 regressions and likelihood-ratio tests | 02_coefficients.csv, 02_significance.csv |
+| 03_validate.R | Evaluates five held-out folds at three levels | 03_A, 03_B and 03_C CSV files |
+| 04_big_model.R | Compares combined Bradley–Terry variants | 04_big_model.csv |
+| 05_robustness.R | Checks ties, July and additional predictors | 05_robustness.csv |
+| 06_prices_value.R | Estimates costs from token usage and rates | 06_prices_cost.csv |
+| 07_export_app.R | Exports historical results and fit coefficients | app/data.js |
+| 08_arena_scale_2026.R | Fits and checks the score calibration | 08_arena_scale.csv, 08_scale_check.csv, 08_scale_slope.csv |
+| 10_export_scenario2026.R | Exports recorded newer model/plan inputs and proxies | app/scenario2026.js |
+| 09_check_app.R | Confirms app values against the statistical outputs | 09_check_app.csv |
+
+The final verification script includes checks of fitted coefficients, standard errors, five-fold AUC values, costs, the 48-model tables, sensitivity results, scale inputs and routing estimates. The published output reports all 54 passed. These are consistency tests for the software and outputs, not proof of all modeling assumptions or a new evaluation on independent company data.
+
+To open the product locally, open app/index.html after the export. To regenerate the original team report, open reporte/white_paper.Rmd and knit to HTML. The report uses the saved output tables, so the full analysis does not need to be rerun solely to render those figures if the checked-in results are available.
+
+## How to adapt the method to a new dataset
+
+A technical team should first define its business target and collect comparable head-to-head preferences for model versions that it actually wants to evaluate. It should keep the model identifiers, winner, voting session, question position, timestamp, and pre-answer features in a similar structure.
+
+1. Update the historical input CSV and adapt the cleaning rules in code/01_prepare_data.R. Check for missing predictors, duplicate IDs, same-model pairs and poorly represented model versions.
+2. Review the minimum sample threshold and eligible model set. Preserve both model rows from each comparison and revise fixed model-specific assertions if the number of eligible models changes.
+3. Regenerate voting-session folds for the new dataset. The existing saved folds are specific to the original sample. Use the make_folds() recipe in code/03_validate.R instead of reusing old IDs.
+4. Refit the separate regressions and combined model, compare methods using identical test rows, and evaluate a time-based holdout if the data supports it. Update fixed references and time filters where needed.
+5. Add verified, version-specific API rates. Calculate token summaries on relevant historical usage, and revisit price assumptions in the Plan tab.
+6. If newer estimates are still wanted, update scores, proxy mappings, anchor, calibration and plan assumptions together. Do not include simulated proxy predictions in measured validation.
+7. Export the data to the application and update hardcoded display presets, model lists and validation checks where the new dataset changes them. Independently verify the new output before updating expected test values.
+8. Run a company-specific pilot that measures acceptance, correctness where possible, actual billed tokens, latency and operational costs. Adjust the tolerance rule using that evidence.
+
+Some changes require editing code, since the published pipeline contains assumptions and fixed tests for this specific study. It is reproducible as delivered and adaptable with technical review, not an automatic production retraining service.
+
+# Conclusion
+
+ModelMatch addresses a practical problem: deciding which AI model to use for each type of work without unnecessarily increasing cost. Our project starts with public human preference votes, develops and validates a task-aware statistical approach, and connects the results to a cost-aware application.
+
+The analysis shows that question traits add a small amount of predictive discrimination over a general ranking. Opponent strength is important for explaining individual wins and losses, and the combined model performs only slightly better than the simpler approach. At a more aggregated task level, the scores discriminate well between high- and low-win-rate model groups in the historical sample.
+
+The most important business finding is not that our model can predict every answer. It is that a business can compare realistic candidates and explore a substantial cost reduction by accepting a limited modeled preference trade-off. Our 2025 example estimates a reduction of 73% under stated assumptions, and the separately labeled 2026 scenario estimates a reduction of 79%. Both are scenarios that require real-world validation.
+
+The reproducible R pipeline, explicit input data, documented assumptions, model calculator and consistency checks give a technical team a clear starting point to review the analysis, update the evidence and adapt the decision-support tool to its own environment.
+
+# Appendix A: all 48 model AUC results
+
+The following table reports the final matchup-aware per-model AUC for all five held-out folds, the mean of those folds, and the all-data in-sample result. Each row compares that model's wins and losses using its fitted logit minus its rival's fitted logit. It is not the model's raw win rate or an overall product score.
+
+### Models 1–12
+
+| Model version | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Fold 5 | Mean CV | All data |
+|:--------------------------------------|-------:|-------:|-------:|-------:|-------:|-------:|-------:|
+| amazon-nova-experimental-chat-05-14 | 0.6723 | 0.5898 | 0.6332 | 0.6551 | 0.6415 | 0.6384 | 0.6544 |
+| amazon.nova-pro-v1:0 | 0.6468 | 0.6407 | 0.6226 | 0.6313 | 0.6559 | 0.6395 | 0.6533 |
+| chatgpt-4o-latest-20250326 | 0.6165 | 0.6351 | 0.6026 | 0.6009 | 0.6362 | 0.6182 | 0.6349 |
+| claude-3-5-haiku-20241022 | 0.5940 | 0.6353 | 0.6436 | 0.6582 | 0.6291 | 0.6320 | 0.6488 |
+| claude-3-5-sonnet-20241022 | 0.6548 | 0.6318 | 0.6577 | 0.6212 | 0.6069 | 0.6345 | 0.6492 |
+| claude-3-7-sonnet-20250219 | 0.6236 | 0.6220 | 0.6258 | 0.6128 | 0.6269 | 0.6222 | 0.6337 |
+| claude-3-7-sonnet-20250219-thinking-32k | 0.6120 | 0.6421 | 0.6082 | 0.6122 | 0.6377 | 0.6224 | 0.6351 |
+| claude-opus-4-20250514 | 0.6629 | 0.6511 | 0.6692 | 0.6512 | 0.6572 | 0.6583 | 0.6682 |
+| claude-opus-4-20250514-thinking-16k | 0.6220 | 0.6746 | 0.6788 | 0.6359 | 0.6462 | 0.6515 | 0.6631 |
+| claude-sonnet-4-20250514 | 0.6605 | 0.6461 | 0.6546 | 0.6394 | 0.6245 | 0.6450 | 0.6565 |
+| claude-sonnet-4-20250514-thinking-32k | 0.6528 | 0.6314 | 0.6744 | 0.6452 | 0.6504 | 0.6508 | 0.6637 |
+| command-a-03-2025 | 0.6641 | 0.6486 | 0.6676 | 0.6523 | 0.6381 | 0.6541 | 0.6680 |
+
+### Models 13–24
+
+| Model version | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Fold 5 | Mean CV | All data |
+|:--------------------------------------|-------:|-------:|-------:|-------:|-------:|-------:|-------:|
+| deepseek-r1-0528 | 0.6207 | 0.6487 | 0.6004 | 0.6222 | 0.6057 | 0.6195 | 0.6347 |
+| deepseek-v3-0324 | 0.6611 | 0.6671 | 0.6227 | 0.6233 | 0.6520 | 0.6453 | 0.6594 |
+| gemini-2.0-flash-001 | 0.6599 | 0.6651 | 0.6695 | 0.6590 | 0.6435 | 0.6594 | 0.6720 |
+| gemini-2.5-flash | 0.6445 | 0.6361 | 0.6585 | 0.6525 | 0.6605 | 0.6504 | 0.6637 |
+| gemini-2.5-flash-lite-preview-06-17-thinking | 0.6258 | 0.6564 | 0.6054 | 0.6441 | 0.6392 | 0.6342 | 0.6492 |
+| gemini-2.5-flash-preview-04-17 | 0.6303 | 0.6460 | 0.6088 | 0.6168 | 0.6184 | 0.6240 | 0.6399 |
+| gemini-2.5-pro | 0.6262 | 0.5920 | 0.5936 | 0.6404 | 0.6006 | 0.6106 | 0.6250 |
+| gemini-2.5-pro-preview-03-25 | 0.6350 | 0.6512 | 0.6246 | 0.7145 | 0.6865 | 0.6623 | 0.6891 |
+| gemini-2.5-pro-preview-05-06 | 0.6322 | 0.6665 | 0.6854 | 0.6237 | 0.6148 | 0.6445 | 0.6622 |
+| gemma-3-27b-it | 0.6540 | 0.6524 | 0.6728 | 0.6361 | 0.6251 | 0.6481 | 0.6616 |
+| gemma-3n-e4b-it | 0.6508 | 0.6989 | 0.6188 | 0.6418 | 0.6808 | 0.6582 | 0.6770 |
+| gpt-4.1-2025-04-14 | 0.6289 | 0.6282 | 0.6416 | 0.6278 | 0.6281 | 0.6309 | 0.6447 |
+
+### Models 25–36
+
+| Model version | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Fold 5 | Mean CV | All data |
+|:--------------------------------------|-------:|-------:|-------:|-------:|-------:|-------:|-------:|
+| gpt-4.1-mini-2025-04-14 | 0.6574 | 0.6604 | 0.6479 | 0.6457 | 0.6673 | 0.6557 | 0.6685 |
+| grok-3-mini-beta | 0.6378 | 0.6715 | 0.6605 | 0.6077 | 0.6351 | 0.6425 | 0.6571 |
+| grok-3-mini-high | 0.5914 | 0.6623 | 0.6121 | 0.6284 | 0.6423 | 0.6273 | 0.6448 |
+| grok-3-preview-02-24 | 0.6255 | 0.6378 | 0.6250 | 0.6121 | 0.6341 | 0.6269 | 0.6436 |
+| grok-4-0709 | 0.5687 | 0.6150 | 0.7155 | 0.6449 | 0.5932 | 0.6275 | 0.6571 |
+| hunyuan-turbos-20250416 | 0.6658 | 0.6163 | 0.7387 | 0.6121 | 0.6267 | 0.6519 | 0.6807 |
+| kimi-k2-0711-preview | 0.6281 | 0.5726 | 0.6653 | 0.5723 | 0.6038 | 0.6084 | 0.6380 |
+| llama-3.3-70b-instruct | 0.6190 | 0.6659 | 0.6126 | 0.6225 | 0.6125 | 0.6265 | 0.6406 |
+| llama-4-maverick-03-26-experimental | 0.6317 | 0.5990 | 0.5933 | 0.6346 | 0.6293 | 0.6176 | 0.6305 |
+| llama-4-maverick-17b-128e-instruct | 0.6565 | 0.6068 | 0.6240 | 0.6312 | 0.6657 | 0.6368 | 0.6550 |
+| llama-4-scout-17b-16e-instruct | 0.5937 | 0.5801 | 0.6475 | 0.6151 | 0.6650 | 0.6203 | 0.6392 |
+| magistral-medium-2506 | 0.6599 | 0.6190 | 0.6731 | 0.5730 | 0.6204 | 0.6291 | 0.6590 |
+
+### Models 37–48
+
+| Model version | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Fold 5 | Mean CV | All data |
+|:--------------------------------------|-------:|-------:|-------:|-------:|-------:|-------:|-------:|
+| minimax-m1 | 0.6108 | 0.6806 | 0.6742 | 0.6404 | 0.6583 | 0.6529 | 0.6670 |
+| mistral-medium-2505 | 0.6393 | 0.6386 | 0.6683 | 0.6618 | 0.6604 | 0.6537 | 0.6660 |
+| mistral-small-2506 | 0.5683 | 0.6609 | 0.6559 | 0.5963 | 0.6604 | 0.6284 | 0.6518 |
+| mistral-small-3.1-24b-instruct-2503 | 0.6608 | 0.7073 | 0.6006 | 0.5892 | 0.6500 | 0.6416 | 0.6594 |
+| o3-2025-04-16 | 0.6274 | 0.6277 | 0.6105 | 0.5870 | 0.6287 | 0.6163 | 0.6297 |
+| o3-mini | 0.6519 | 0.6499 | 0.6480 | 0.6079 | 0.6567 | 0.6429 | 0.6567 |
+| o4-mini-2025-04-16 | 0.6557 | 0.6434 | 0.6565 | 0.5927 | 0.6635 | 0.6423 | 0.6565 |
+| qwen-max-2025-01-25 | 0.6536 | 0.6585 | 0.6330 | 0.6529 | 0.6681 | 0.6532 | 0.6699 |
+| qwen3-235b-a22b | 0.6526 | 0.6379 | 0.6150 | 0.7017 | 0.6855 | 0.6585 | 0.6728 |
+| qwen3-235b-a22b-no-thinking | 0.6522 | 0.6614 | 0.6337 | 0.6266 | 0.6372 | 0.6422 | 0.6553 |
+| qwen3-30b-a3b | 0.6545 | 0.6441 | 0.6810 | 0.5956 | 0.6277 | 0.6406 | 0.6564 |
+| qwq-32b | 0.6704 | 0.5885 | 0.6713 | 0.6349 | 0.6299 | 0.6390 | 0.6549 |
+
+*Source: code/output/03_B_auc_48x7_match.csv. The table is rounded to four decimals; the underlying CSV contains full precision.*
+
+# Appendix B: evidence map
+
+The following links identify the specific archived outputs behind the report. The complete repository is needed to rerun the pipeline; this paper explains the analysis and presents the recorded results rather than embedding the full dataset.
+
+| Evidence | Repository source |
+|---|---|
+| Sample counts | [01_data_steps.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/01_data_steps.csv) |
+| Fitted coefficients and significance | [02_coefficients.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/02_coefficients.csv), [02_significance.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/02_significance.csv) |
+| Five-fold, AUC and probability accuracy | [03_A_per_vote.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/03_A_per_vote.csv) |
+| Calibration and confidence | [03_A_calibration.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/03_A_calibration.csv), [03_A_confidence.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/03_A_confidence.csv) |
+| Confusion matrix and simulated benchmark | [03_A_confusion_and_ceiling.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/03_A_confusion_and_ceiling.csv) |
+| Model-level AUC | [03_B_auc_48x7_match.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/03_B_auc_48x7_match.csv), [question-only table](https://github.com/jfridzon/Capstone/blob/main/code/output/03_B_auc_48x7_question_only.csv) |
+| Aggregated task ranking | [03_C_per_task.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/03_C_per_task.csv) |
+| Joint regression | [04_big_model.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/04_big_model.csv) |
+| Robustness and July | [05_robustness.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/05_robustness.csv) |
+| Token cost estimates | [06_prices_cost.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/06_prices_cost.csv) |
+| Newer scale calibration | [08_scale_slope.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/08_scale_slope.csv), [08_scale_check.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/08_scale_check.csv) |
+| Software consistency and routing estimates | [09_check_app.csv](https://github.com/jfridzon/Capstone/blob/main/code/output/09_check_app.csv) |
+| Newer recorded inputs and source exceptions | [data/2026/README.md](https://github.com/jfridzon/Capstone/blob/main/data/2026/README.md) |
+
+# Use of AI tools
+
+The course allows AI assistance with disclosure. The repository documents the following contributions and assistance: Jaime Fridzon used Claude Code (Anthropic) for the final project plan and documentation; Mark Benzaquen used Claude for dashboard development, verification scripts and the team guide; Marco Fnounou used Claude for cost documentation, the 2026 score and price data, the technical appendix and result checks; Eli Wulfsohn used ChatGPT/Codex for the opponent-strength analysis; Nessim Betesh used OpenAI Codex in data preparation, regression work, demonstration preparation and report drafting and verification. ChatGPT/Codex also assisted in preparing this expanded white paper from the final project records. The numerical results are based on the repository's published R outputs, not generated by AI. Team members should confirm their disclosures before submission.
+
+# References
+
+- Bradley, R. A., & Terry, M. E. (1952). Rank analysis of incomplete block designs: I. The method of paired comparisons. *Biometrika, 39*(3/4), 324–345.
+- BerriAI. (2025). *LiteLLM model prices and context window* (historical July 24, 2025 version). [Repository](https://github.com/BerriAI/litellm).
+- Chiang, W.-L., et al. (2024). *Chatbot Arena: An open platform for evaluating LLMs by human preference.* [arXiv:2403.04132](https://arxiv.org/abs/2403.04132).
+- Hand, D. J. (2020). *Dark Data: Why What You Don't Know Matters.* Princeton University Press.
+- LMArena. (2025). *Arena human preference 140k* [Data set]. [Hugging Face](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k).
+- ModelMatch Capstone Team. (2026). *ModelMatch: source code, data, results and project documentation.* [GitHub repository](https://github.com/jfridzon/Capstone).
+- ModelMatch Capstone Team. (2026). *2026 data sources and assumptions.* [Data source notes](https://github.com/jfridzon/Capstone/blob/main/data/2026/README.md).
+- OpenAI. (2026). *ChatGPT and Codex* [AI assistants]. https://openai.com/codex/.
+- Anthropic. (2026). *Claude* [AI assistant]. https://claude.ai/.
+
+Prepared with assistance from Claude (Anthropic) and ChatGPT/Codex (OpenAI).
+
