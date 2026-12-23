@@ -125,12 +125,12 @@ Las otras tres del apéndice actual (qué predecimos, dark data, de dónde salen
 
 ## 7. Lista final antes de mandar el email
 
-- [ ] El pptx abre, tiene 12 slides de pitch + 5 de apéndice, y el PDF coincide.
-- [ ] Cada número sale de `code/output/` o de `app/data.js`; lo de 2026 siempre dice "est.".
-- [ ] El white paper en HTML abre sin internet y hay PDF.
-- [ ] Desde un clon limpio, `Rscript code/00_run_all.R` termina en ALL CHECKS PASSED.
-- [ ] Cada entregable termina con la línea de uso de IA.
-- [ ] Todo lo que ve el profe está en inglés simple.
-- [ ] Nada de correos, notas ni claves en el repo (es público).
+- [x] El pptx abre, tiene 12 slides de pitch + 5 de apéndice, y el PDF coincide. (23/12, Mark: 17 slides en los dos, ninguna forma fuera de la diapositiva)
+- [x] Cada número sale de `code/output/` o de `app/data.js`; lo de 2026 siempre dice "est.". (23/12, Mark: cruce F.3)
+- [x] El white paper en HTML abre sin internet y hay PDF. (23/12, Mark: sin recursos externos; PDF de 14 páginas)
+- [x] Desde un clon limpio, `Rscript code/00_run_all.R` termina en ALL CHECKS PASSED. (23/12, Mark: 54 de 54 en `main` 0a67fa1)
+- [x] Cada entregable termina con la línea de uso de IA. (23/12, Mark: white paper, apéndice, README y código la traen; en el pitch está en los slides 12 y 17)
+- [x] Todo lo que ve el profe está en inglés simple. (23/12, Mark: pitch, apéndice, white paper, README y código sin texto en español)
+- [x] Nada de correos, notas ni claves en el repo (es público). (23/12, Mark: búsqueda en `.md`, `.R`, `.Rmd`, `.js` y `.html`; solo salió un correo de ejemplo dentro de una librería de JavaScript del HTML renderizado)
 
 *Prepared with assistance from Claude (Anthropic).*
