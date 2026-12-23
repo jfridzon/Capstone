@@ -13,7 +13,7 @@
 | 3. The data and the model | Mark | 6–7 | 3 |
 | 4. How accurate is it? (3 levels) | Eli | 8 | 3 |
 | 5. Price, savings and limits | Marco | 9–11 | 3 |
-| 6. Close and recommendation | Jaime | 12 | 1 |
+| 6. Close and recommendation | Eli | 12 | 1 |
 | Questions go to the appendix | everyone | | |
 
 ---
@@ -61,7 +61,7 @@ Same facts, built around the client's three questions. Each part ends with a one
 | 9 | What it saves: −73% (2025), 2026 estimate shown live | Marco |
 | 10 | Today's AI models (2026 estimate): official scores, similar 2025 task patterns, not accuracy-tested | Marco |
 | 11 | What we cannot see | Marco |
-| 12 | Recommendation | Jaime |
+| 12 | Recommendation | Eli |
 
 **Good:** the client hears their own questions, so it feels like a sales pitch. **Weak:** the demo comes early and the proof comes late, so the "why trust it" part feels far from the first claim.
 
@@ -80,7 +80,7 @@ Open with the live app for 90 seconds, then explain how it works.
 | 7 | What it saves: −73% (2025) | Marco |
 | 8 | Today's models (2026 estimate) | Marco |
 | 9 | What we cannot see | Marco |
-| 10 | Recommendation | Jaime |
+| 10 | Recommendation | Eli |
 
 **Good:** the professor sees the product in the first two minutes. **Weak:** the problem comes after the demo, and 10 slides leave less room for each part. If the live app fails on Zoom, the opening fails.
 
