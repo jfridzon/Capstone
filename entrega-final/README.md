@@ -6,11 +6,11 @@ Presentation: Monday, December 28, 2026, 9:30 AM (Zoom)
 
 | File | What it is |
 |---|---|
-| `ModelMatch_pitch.pptx` | The presentation: 12 pitch slides + 5 appendix slides (13–17) with the technical questions |
+| `ModelMatch_pitch.pptx` | The presentation: 12 pitch slides + 2 appendix slides (13–14) with technical questions |
 | `ModelMatch_pitch.pdf` | The same presentation as a PDF |
 | `ModelMatch_white_paper.html` | White paper: business problem, data, transformations, models, results, how to replicate and adapt. Opens without internet |
 | `ModelMatch_white_paper.pdf` | The same white paper as a PDF |
-| `ModelMatch_appendix.pdf` | The 5 appendix questions as a 2-page PDF (same text as slides 13–17 of the pitch) |
+| `ModelMatch_appendix.pdf` | The 5 appendix questions as a separate 2-page PDF (two of them appear on slides 13–14 of the pitch) |
 | `ModelMatch_code.zip` | All R code (`code/`, steps 00–10) with its results in `code/output/`. See "How to run the code" below |
 
 **Live app:** https://jfridzon.github.io/Capstone/
